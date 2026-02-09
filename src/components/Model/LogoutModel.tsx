@@ -1,0 +1,39 @@
+import React, { useEffect } from "react";
+import { LogOut } from "lucide-react";
+
+interface LogoutModalProps {
+  isOpen: boolean;
+  onAutoLogout: () => void;
+  delay?: number; // in ms, default 2000 (2 seconds)
+}
+
+const LogoutModal: React.FC<LogoutModalProps> = ({ isOpen, onAutoLogout, delay = 2000 }) => {
+  useEffect(() => {
+    if (isOpen) {
+      const timer = setTimeout(() => {
+        onAutoLogout();
+      }, delay);
+      return () => clearTimeout(timer);
+    }
+  }, [isOpen, onAutoLogout, delay]);
+
+  if (!isOpen) return null;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+      <div className="bg-white rounded-2xl shadow-lg p-6 w-full max-w-md text-center animate-fadeIn">
+        <div className="flex justify-center mb-4">
+          <LogOut className="h-12 w-12 text-red-500" />
+        </div>
+        <h2 className="text-xl font-semibold mb-2">
+          Password Changed Successfully
+        </h2>
+        <p className="text-gray-600">
+          For your security, you will be logged out automatically...
+        </p>
+      </div>
+    </div>
+  );
+};
+
+export default LogoutModal;

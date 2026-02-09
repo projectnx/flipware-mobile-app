@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Roster App</string>
+    <string name="title_activity_main">Roster App</string>
+    <string name="package_name">com.example.app</string>
+    <string name="custom_url_scheme">com.example.app</string>
+    <string name="default_notification_channel_id">
+    default_channel
+</string>
+
+</resources>

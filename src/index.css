@@ -1,0 +1,343 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+
+@keyframes slideUpSoft {
+  0% {
+    transform: translateY(40px) scale(0.96);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes glowIn {
+  0% { box-shadow: 0 0 0 rgba(255,255,255,0); }
+  100% { box-shadow: 0 20px 40px rgba(0,0,0,0.35); }
+}
+
+
+.animate-slideUpSoft {
+  animation: slideUpSoft 0.7s ease-out forwards;
+}
+
+
+/* Professional color variables */
+:root {
+  --primary-50: #f0f9ff;
+  --primary-100: #e0f2fe;
+  --primary-200: #bae6fd;
+  --primary-300: #7dd3fc;
+  --primary-400: #38bdf8;
+  --primary-500: #0ea5e9;
+  --primary-600: #0284c7;
+  --primary-700: #0369a1;
+  --primary-800: #075985;
+  --primary-900: #0c4a6e;
+  
+  --secondary-50: #f8fafc;
+  --secondary-100: #f1f5f9;
+  --secondary-200: #e2e8f0;
+  --secondary-300: #cbd5e1;
+  --secondary-400: #94a3b8;
+  --secondary-500: #64748b;
+  --secondary-600: #475569;
+  --secondary-700: #334155;
+  --secondary-800: #1e293b;
+  --secondary-900: #0f172a;
+  
+  --success-50: #f0fdf4;
+  --success-100: #dcfce7;
+  --success-200: #bbf7d0;
+  --success-300: #86efac;
+  --success-400: #4ade80;
+  --success-500: #22c55e;
+  --success-600: #16a34a;
+  --success-700: #15803d;
+  --success-800: #166534;
+  --success-900: #14532d;
+  
+  --warning-50: #fffbeb;
+  --warning-100: #fef3c7;
+  --warning-200: #fde68a;
+  --warning-300: #fcd34d;
+  --warning-400: #fbbf24;
+  --warning-500: #f59e0b;
+  --warning-600: #d97706;
+  --warning-700: #b45309;
+  --warning-800: #92400e;
+  --warning-900: #78350f;
+  
+  --error-50: #fef2f2;
+  --error-100: #fee2e2;
+  --error-200: #fecaca;
+  --error-300: #fca5a5;
+  --error-400: #f87171;
+  --error-500: #ef4444;
+  --error-600: #dc2626;
+  --error-700: #b91c1c;
+  --error-800: #991b1b;
+  --error-900: #7f1d1d;
+}
+
+/* Dark theme variables */
+.dark {
+  --primary-50: #0c4a6e;
+  --primary-100: #075985;
+  --primary-200: #0369a1;
+  --primary-300: #0284c7;
+  --primary-400: #0ea5e9;
+  --primary-500: #38bdf8;
+  --primary-600: #7dd3fc;
+  --primary-700: #bae6fd;
+  --primary-800: #e0f2fe;
+  --primary-900: #f0f9ff;
+  
+  --secondary-50: #0f172a;
+  --secondary-100: #1e293b;
+  --secondary-200: #334155;
+  --secondary-300: #475569;
+  --secondary-400: #64748b;
+  --secondary-500: #94a3b8;
+  --secondary-600: #cbd5e1;
+  --secondary-700: #e2e8f0;
+  --secondary-800: #f1f5f9;
+  --secondary-900: #f8fafc;
+}
+
+/* Custom theme variables */
+.custom {
+  --primary-50: color-mix(in srgb, var(--custom-primary) 5%, white);
+  --primary-100: color-mix(in srgb, var(--custom-primary) 10%, white);
+  --primary-200: color-mix(in srgb, var(--custom-primary) 20%, white);
+  --primary-300: color-mix(in srgb, var(--custom-primary) 30%, white);
+  --primary-400: color-mix(in srgb, var(--custom-primary) 40%, white);
+  --primary-500: var(--custom-primary);
+  --primary-600: color-mix(in srgb, var(--custom-primary) 80%, black);
+  --primary-700: color-mix(in srgb, var(--custom-primary) 70%, black);
+  --primary-800: color-mix(in srgb, var(--custom-primary) 60%, black);
+  --primary-900: color-mix(in srgb, var(--custom-primary) 50%, black);
+}
+
+/* Dark mode styles */
+.dark {
+  background-color: #0f172a;
+  color: #f8fafc;
+}
+
+.dark .bg-white {
+  background-color: #1e293b !important;
+}
+
+.dark .bg-gray-50 {
+  background-color: #0f172a !important;
+}
+
+.dark .bg-gray-100 {
+  background-color: #1e293b !important;
+}
+
+.dark .text-gray-900 {
+  color: #f8fafc !important;
+}
+
+.dark .text-gray-700 {
+  color: #cbd5e1 !important;
+}
+
+.dark .text-gray-600 {
+  color: #94a3b8 !important;
+}
+
+.dark .border-gray-200 {
+  border-color: #334155 !important;
+}
+
+.dark .border-gray-300 {
+  border-color: #475569 !important;
+}
+
+/* Custom theme styles */
+.custom {
+  background-color: var(--custom-background);
+  color: var(--custom-text);
+}
+
+.custom .bg-white {
+  background-color: var(--custom-surface) !important;
+}
+
+.custom .bg-gray-50 {
+  background-color: var(--custom-background) !important;
+}
+
+.custom .text-gray-900 {
+  color: var(--custom-text) !important;
+}
+
+.custom .text-gray-700 {
+  color: var(--custom-text) !important;
+}
+
+.custom .text-gray-600 {
+  color: var(--custom-text-secondary) !important;
+}
+
+.custom .border-gray-200 {
+  border-color: color-mix(in srgb, var(--custom-secondary) 30%, transparent) !important;
+}
+
+.custom .bg-blue-600 {
+  background-color: var(--custom-primary) !important;
+}
+
+.custom .hover\:bg-blue-700:hover {
+  background-color: color-mix(in srgb, var(--custom-primary) 90%, black) !important;
+}
+
+.custom .text-blue-600 {
+  color: var(--custom-primary) !important;
+}
+
+.custom .bg-green-600 {
+  background-color: var(--custom-accent) !important;
+}
+
+.custom .hover\:bg-green-700:hover {
+  background-color: color-mix(in srgb, var(--custom-accent) 90%, black) !important;
+}
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--secondary-100);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--secondary-300);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--secondary-400);
+}
+
+/* Professional form styles */
+.form-input {
+  @apply w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 bg-white;
+}
+
+.form-input:focus {
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.btn-primary {
+  @apply bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-medium transition-all duration-200 shadow-sm hover:shadow-md;
+}
+
+.btn-secondary {
+  @apply bg-gray-100 hover:bg-gray-200 text-gray-700 px-6 py-3 rounded-lg font-medium transition-all duration-200;
+}
+
+.btn-success {
+  @apply bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg font-medium transition-all duration-200 shadow-sm hover:shadow-md;
+}
+
+.card {
+  @apply bg-white rounded-xl shadow-sm border border-gray-200 p-6 transition-all duration-200 hover:shadow-md;
+}
+
+.table-container {
+  @apply overflow-x-auto;
+}
+
+/* Responsive utilities */
+.container-responsive {
+  @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+}
+
+.grid-responsive {
+  @apply grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6;
+}
+
+/* Professional shadows */
+.shadow-professional {
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.08), 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+}
+
+/* Remove extra spacing utilities */
+.min-h-screen-no-scroll {
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Professional form styling */
+.auth-form {
+  max-width: 28rem;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.auth-card {
+  background: white;
+  border-radius: 0.75rem;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  border: 1px solid #e5e7eb;
+}
+
+/* Hide scrollbar for Chrome, Safari and Edge */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Hide scrollbar for Firefox */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.quill-editor .ql-container {
+  height: 220px !important;   /* full height of editor area */
+}
+
+.quill-editor .ql-editor {
+  height: 180px !important;   /* actual typing area */
+  overflow-y: auto;
+}
+.email-preview * {
+  color: #1f2937 !important;
+}
+.email-preview a {
+  color: #2563eb !important;
+}
+
+/* Dark mode BarChart styles */
+.bar-chart-dark {
+  background-color: #1f2937; /* dark:bg-gray-800 */
+  padding: 1rem;
+  border-radius: 0.5rem;
+}
+
+.bar-chart-dark .recharts-cartesian-axis-tick-value {
+  fill: #f9fafb; /* dark:text-white for axis labels */
+}
+
+.bar-chart-dark .recharts-cartesian-grid line {
+  stroke: #374151; /* dark grid lines */
+}
+
+.bar-chart-dark .recharts-tooltip-wrapper .recharts-default-tooltip {
+  background-color: #1f2937; /* tooltip background */
+  color: #ffffff;             /* tooltip text */
+  border-radius: 0.5rem;
+  border: 1px solid #374151;
+}
+/* Dark mode for Recharts axis labels */
+.dark .recharts-cartesian-axis-tick-value {
+  fill: #F9FAFB !important; /* overrides default white/black */
+}
+
