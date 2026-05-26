@@ -49,7 +49,7 @@ interface FormData {
 const RequestServicePage = () => {
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [currentStep, setCurrentStep] = useState(3);
+  const [currentStep, setCurrentStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<any>({});
   const [categorie, setCategory] = useState<any[]>([]);

@@ -703,7 +703,7 @@ const CustomerApplicationPage = () => {
   console.log("mapCenter", mapCenter);
   console.log("vendor.serviceRadius", vendor.serviceRadius);
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen flex flex-col bg-gray-50">
       {/* Header */}
       <header className="sticky top-0 z-50 bg-gradient-to-b from-blue-50/95 to-[#f5f7fb]/90 px-4 pb-3 pt-3 backdrop-blur dark:from-slate-950 dark:to-[#020617]/90">
           <div className="mx-auto flex h-[62px] max-w-md items-center justify-between rounded-[22px] border border-white bg-white px-3.5 shadow-[0_10px_30px_rgba(37,99,235,0.12)] dark:border-gray-800 dark:bg-gray-950 lg:max-w-6xl">
@@ -736,7 +736,7 @@ const CustomerApplicationPage = () => {
         serviceRadius={20000}
       />
       {/* Main Content */}
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full">
         <div className="text-center mb-8">
           <div className="text-center mb-8">
             <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900 tracking-tight">
@@ -856,7 +856,7 @@ const CustomerApplicationPage = () => {
 
         {/* Form Content */}
         <div className="bg-white shadow-lg rounded-xl overflow-hidden border border-gray-200">
-          <div className="px-6 py-8">
+          <div className="px-6 py-8 max-h-[calc(100vh-220px)] overflow-y-auto touch-auto">
             {errors.general && (
               <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
                 <div className="flex">
