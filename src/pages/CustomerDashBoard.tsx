@@ -84,6 +84,7 @@ import VendorSettings from "../components/vendor/VendorSettings";
 import Header from "../components/layout/Header";
 import Sidebar from "../components/layout/Sidebar";
 import InvoiceManagement from "../components/admin/JobInvoiceManagment";
+import LocationWiseJobsMap from "../components/dashboard/LocationWiseJobsMap";
 
 const locales = { "en-US": enUS };
 
@@ -315,6 +316,8 @@ const CustomerDashboard = () => {
                         </div>
                     ))}
                 </div>
+
+                <LocationWiseJobsMap />
 
                 {/* Charts Section */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-4">
@@ -674,7 +677,7 @@ const CustomerDashboard = () => {
 
                     </Routes>
                 </main>
-                <PrivateFooter />
+                {/* <PrivateFooter /> */}
             </div>
         </div>
     );

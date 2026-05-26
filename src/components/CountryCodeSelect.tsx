@@ -70,7 +70,7 @@ const CountryCodeSelect = ({
         >
           {data.map((c) => (
             <option key={c.countryCode} value={c.dialCode}>
-              {c.isdCode}
+              {c.isdCode} ({c?.countryCode})
             </option>
           ))}
         </select>

@@ -554,7 +554,7 @@ const ClientDashboard = () => {
 
 
                 </main>
-                <PrivateFooter />
+                {/* <PrivateFooter /> */}
             </div>
         </div>
     );

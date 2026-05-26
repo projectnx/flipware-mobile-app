@@ -1,18 +1,27 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.example.app',
-  appName: 'Roster App',
+  appId: 'com.flipware.rostapp',
+  appName: 'Flipware Ops',
   webDir: 'dist',
-  plugins: {
-  CapacitorHttp: {
-    enabled: true,
-  },
-},
   server: {
+    androidScheme: 'https',
     cleartext: true,
-    allowNavigation: ['ltempurl.com']
-  }
+  },
+  plugins: {
+    CapacitorHttp: {
+      enabled: true,
+    },
+    StatusBar: {
+      overlay: false,
+      backgroundColor: '#ffffff',
+      style: 'dark',
+    },
+    SplashScreen: {
+      launchAutoHide: true,
+      launchShowDuration: 3000,
+    },
+  },
 };
 
 export default config;

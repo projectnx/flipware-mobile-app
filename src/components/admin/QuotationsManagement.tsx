@@ -55,7 +55,6 @@ const QuotationsManagement = () => {
   const [slectedQuotation, setSelectedQuotation] = useState<any>(null);
   const [quotations, SetQuotations] = useState<any[]>([]);
   const [categories, setCategory] = useState<any[]>([]);
-  const [vendor, setVendor] = useState<any>([]);
   const [selectedVendor, setSelectedVendor] = useState<any>([]);
   const [userRole, setUserRole] = useState<any>([]);
   const [loading, setLoading] = useState(false);
@@ -96,7 +95,7 @@ const QuotationsManagement = () => {
   const [vendors, setVendors] = useState();
   const [loadingVendor, setLoadingVendor] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [laodingAllocateView, setLaodingAllocateView] = useState(false);
+  const [laodingAllocateView, setLaodingAllocateView] = useState(null);
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
@@ -224,7 +223,7 @@ const QuotationsManagement = () => {
   };
 
   const CheckApprovelStatuByVendorId = async (user: any) => {
-    setLaodingAllocateView(true);
+    setLaodingAllocateView(user.jobAssignmentId);
     try {
       // API call
       const response = await apiService.CheckApprovelStatus(
@@ -232,15 +231,22 @@ const QuotationsManagement = () => {
         user?.jobId,
       );
       if (response?.data) {
-        setOpenModalWarning(true);
-        setwaringMessage(response?.data?.statusMessage);
-        setMaterialData(response?.data);
+        if (response?.data?.tempMaterials?.length === 0 &&
+          response?.data?.materials?.length === 0) {
+        await  handleAllotVendor(user)
+          setwaringMessage(response?.data?.statusMessage);
+          setMaterialData(response?.data);
+        } else {
+          setOpenModalWarning(true);
+          setwaringMessage(response?.data?.statusMessage);
+          setMaterialData(response?.data);
+        }
       }
     } catch (error) {
       console.error("Failed to fetch user details:", error);
       // showError("Error loading user details. Please try again.");
     } finally {
-      setLaodingAllocateView(false);
+      setLaodingAllocateView(null);
     }
   };
 
@@ -380,6 +386,9 @@ const QuotationsManagement = () => {
       return null;
     }
   };
+  const isMaterialWarning =
+    matetialData?.tempMaterials?.length === 0 &&
+    matetialData?.materials?.length > 0;
 
   useEffect(() => {
     const handler = setTimeout(() => {
@@ -413,17 +422,17 @@ const QuotationsManagement = () => {
     }
   };
 
-  const GetVendorList = async () => {
-    try {
-      const response = await apiService.getVendors();
-      console.log("User List:", response?.data);
-      setVendor(response?.data?.items);
-      return response;
-    } catch (error) {
-      console.error("Error fetching user list:", error.message || error);
-      return null;
-    }
-  };
+ 
+  //   try {
+  //     const response = await apiService.getVendors();
+  //     console.log("User List:", response?.data);
+  //     setVendor(response?.data?.items);
+  //     return response;
+  //   } catch (error) {
+  //     console.error("Error fetching user list:", error.message || error);
+  //     return null;
+  //   }
+  // };
 
   const GetUserRoleList = async () => {
     try {
@@ -528,8 +537,6 @@ const QuotationsManagement = () => {
 
   useEffect(() => {
     GetCategroiesList();
-    GetVendorList();
-    GetUserRoleList();
     GetSkillList();
     GetUserStatusList();
     GetJobStatusList();
@@ -554,7 +561,6 @@ const QuotationsManagement = () => {
     sortColumn,
     sortOrder,
   ]);
-
   return (
    <div className="">
   {/* ================= HEADER ================= */}
@@ -917,7 +923,7 @@ const QuotationsManagement = () => {
 
   {/* ================= QUOTATION COMPARE MODAL ================= */}
   {showModal && (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-sm sm:items-center sm:px-4">
       <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-full max-w-6xl max-h-[90vh] flex flex-col border border-gray-200 dark:border-gray-700 overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-gray-200 dark:border-gray-700 sticky top-0 bg-white dark:bg-gray-900 z-10">
@@ -1087,8 +1093,8 @@ const QuotationsManagement = () => {
                   {q.status !== 5 && q.status !== 6 && (
                     <button
                       onClick={() => {
+                        setSelectedJOb(q)
                         CheckApprovelStatuByVendorId(q);
-                        setSelectedJOb(q);
                       }}
                       disabled={laodingAllocateView}
                       className={`mt-5 w-full py-2.5 rounded-xl font-semibold text-white transition disabled:opacity-50

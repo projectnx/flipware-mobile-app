@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { X } from "lucide-react";
+import { ChevronRight, X } from "lucide-react";
 import { roleSidebarConfig } from "../../services/roleSidebarConfig";
 import { useAuth } from "../../contexts/AuthContext";
 import ThemeToggle from "../ThemeToggle";
@@ -18,175 +18,259 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
     existingUser?.firstName?.charAt(0)?.toUpperCase() || "U";
 
   return (
-  <>
-    {/* ================= OVERLAY (MOBILE) ================= */}
-    {sidebarOpen && (
-      <div className="fixed inset-0 z-40 lg:hidden">
-        <div
-          className="absolute inset-0 bg-black/50 backdrop-blur-sm"
-          onClick={() => setSidebarOpen(false)}
-        />
-      </div>
-    )}
+ <>
+  {/* ================= MOBILE OVERLAY ================= */}
+  {sidebarOpen && (
+    <div className="fixed inset-0 z-40 lg:hidden">
+      <div
+        className="absolute inset-0 bg-black/50 backdrop-blur-sm transition-opacity duration-300"
+        onClick={() => setSidebarOpen(false)}
+      />
+    </div>
+  )}
 
-    {/* ================= SIDENAV ================= */}
-    <aside
-      className={`
-        fixed inset-y-0 left-0 z-50
-        w-[82%] max-w-[320px]
-        flex flex-col
-        bg-white dark:bg-gray-950
-        border-r border-gray-200/60 dark:border-gray-800/60
-        shadow-[0_20px_60px_rgba(0,0,0,0.25)]
-        transition-transform duration-300
-        ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}
-        lg:translate-x-0 lg:static lg:w-72
-      `}
-    >
-      {/* ================= TOP USER CARD ================= */}
-      <div className="relative px-5 pt-6 pb-5">
-        {/* Gradient */}
-        <div className="absolute inset-0 bg-gradient-to-br from-blue-600/15 via-white to-white dark:from-blue-500/10 dark:via-gray-950 dark:to-gray-950" />
-        <div className="absolute inset-0 backdrop-blur-xl" />
+  {/* ================= SIDEBAR ================= */}
+  <aside
+    className={`
+      fixed inset-y-0 left-0 z-50
+      w-[84%] max-w-[320px]
+      lg:w-72
+      flex flex-col
+      bg-white/95 dark:bg-gray-950/95
+      backdrop-blur-2xl
+      border-r border-gray-200/60 dark:border-gray-800/60
+      shadow-[0_20px_60px_rgba(0,0,0,0.25)]
+      transition-all duration-300 ease-in-out
+      ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}
+      lg:translate-x-0 lg:static
+    `}
+  >
+    {/* ================= TOP USER CARD ================= */}
+    <div className="relative px-4 sm:px-5 pt-5 sm:pt-6 pb-4 sm:pb-5">
+      {/* Background */}
+      <div className="absolute inset-0 bg-gradient-to-br from-blue-600/15 via-white to-white dark:from-blue-500/10 dark:via-gray-950 dark:to-gray-950 rounded-b-[28px]" />
 
-        <div className="relative flex items-center gap-3">
-          {/* Avatar */}
-          <div className="w-12 h-12 rounded-2xl overflow-hidden bg-blue-600 ring-2 ring-white/70 dark:ring-gray-900/70 flex items-center justify-center text-white font-semibold shadow-md">
+      <div className="absolute inset-0 backdrop-blur-xl rounded-b-[28px]" />
+
+      <div className="relative flex items-center gap-3">
+        {/* Avatar */}
+        <div className="relative shrink-0">
+          <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl overflow-hidden bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white font-bold shadow-lg ring-2 ring-white/70 dark:ring-gray-900/70">
             {user?.profileImage ? (
               <img
                 src={`${BASE_URL}/${user.profileImage}`}
                 alt={existingUser?.firstName}
+                loading="lazy"
                 className="w-full h-full object-cover"
               />
             ) : (
-              <span className="text-base">{getInitial()}</span>
+              <span className="text-sm sm:text-base">
+                {getInitial()}
+              </span>
             )}
           </div>
 
-          {/* Info */}
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-semibold text-gray-900 dark:text-white truncate">
-              {existingUser?.firstName} {existingUser?.lastName}
-            </p>
-
-            <p className="text-xs text-gray-600 dark:text-gray-400 truncate">
-              {user?.displayName || "User"}
-            </p>
-
-            <div className="mt-2 flex items-center gap-2">
-              <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-600 text-white font-semibold">
-                v1.0.0
-              </span>
-            </div>
-          </div>
-
-          {/* Close */}
-          <button
-            onClick={() => setSidebarOpen(false)}
-            className="lg:hidden p-2 rounded-xl text-gray-600 dark:text-gray-300 hover:bg-white/70 dark:hover:bg-gray-900/70 transition"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          {/* Online Status */}
+          <span className="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-green-500 border-2 border-white dark:border-gray-950" />
         </div>
-      </div>
 
-      {/* Divider */}
-      <div className="mx-5 h-px bg-gray-200/70 dark:bg-gray-800/70" />
+        {/* User Details */}
+        <div className="flex-1 min-w-0">
+          <h2 className="text-[15px] sm:text-base font-bold text-gray-900 dark:text-white truncate leading-tight">
+            {existingUser?.firstName} {existingUser?.lastName}
+          </h2>
 
-      {/* ================= MENU ================= */}
-      <nav className="flex-1 px-3 py-4 overflow-y-auto">
-        <div className="space-y-1.5">
-          {menus
-            ?.filter((e) => !e.NotVisible)
-            ?.map((item) => {
-              const isActive = location.pathname === item.href;
-              const Icon = item.icon;
+          <p className="mt-0.5 text-[11px] sm:text-xs text-gray-500 dark:text-gray-400 truncate">
+            {user?.displayName || "User"}
+          </p>
 
-              return (
-                <Link
-                  key={item.name}
-                  to={item.href}
-                  onClick={() => {
-                    if (window.innerWidth < 1024) setSidebarOpen(false);
-                  }}
-                  className={`
-                    group relative flex items-center gap-3
-                    px-4 py-2
-                    rounded-3xl
-                    transition-all duration-200
-                    ${
-                      isActive
-                        ? "bg-blue-600 text-white shadow-md"
-                        : "text-gray-700 dark:text-gray-200 hover:bg-gray-100/70 dark:hover:bg-gray-900/60"
-                    }
-                  `}
-                >
-                  {/* Left Active Bar */}
-                  {isActive && (
-                    <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1.5 h-8 rounded-r-full bg-white" />
-                  )}
+          <div className="mt-2 flex items-center gap-2 flex-wrap">
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
+              PRO
+            </span>
 
-                  {/* Icon */}
-                  <div
-                    className={`
-                      w-11 h-11 rounded-2xl flex items-center justify-center
-                      transition-all duration-200
-                      ${
-                        isActive
-                          ? "bg-white/15"
-                          : "bg-gray-100 dark:bg-gray-900 group-hover:bg-gray-200 dark:group-hover:bg-gray-800"
-                      }
-                    `}
-                  >
-                    <Icon className="w-[20px] h-[20px]" />
-                  </div>
-
-                  {/* Label */}
-                  <div className="flex flex-col leading-tight">
-                    <span className="text-sm font-semibold">{item.name}</span>
-                    
-                  </div>
-                </Link>
-              );
-            })}
-        </div>
-      </nav>
-
-      {/* ================= BOTTOM FIXED PANEL ================= */}
-      <div className="px-4 pb-5">
-        <div className="rounded-2xl border border-gray-200/70 dark:border-gray-800/60 bg-gray-50 dark:bg-gray-950 p-4">
-          {/* Appearance */}
-          <div className="flex items-center justify-between">
-            <p className="text-sm font-semibold text-gray-800 dark:text-gray-200">
-              Appearance
-            </p>
-            <ThemeToggle />
-          </div>
-
-          <div className="my-3 h-px bg-gray-200/60 dark:bg-gray-800/60" />
-
-          {/* Country / Currency */}
-          <div className="flex items-center justify-between">
-            <p className="text-sm font-semibold text-gray-800 dark:text-gray-200">
-              Country / Currency
-            </p>
-            <CountryCurrencySelector />
-          </div>
-
-          <div className="mt-4 flex items-center justify-center gap-2 opacity-80">
-            <img
-              src={logo2}
-              alt="Augsta Logo"
-              className="h-6 w-auto object-contain"
-            />
-            <span className="text-[11px] font-semibold text-gray-600 dark:text-gray-400">
-              Augsta Infosystems
+            <span className="text-[10px] text-gray-500 dark:text-gray-400">
+              v1.0.0
             </span>
           </div>
         </div>
+
+        {/* Close */}
+        <button
+          aria-label="Close Sidebar"
+          onClick={() => setSidebarOpen(false)}
+          className="lg:hidden p-2 rounded-xl text-gray-600 dark:text-gray-300 hover:bg-white/70 dark:hover:bg-gray-900/70 transition shrink-0"
+        >
+          <X className="w-5 h-5" />
+        </button>
       </div>
-    </aside>
-  </>
+    </div>
+
+    {/* Divider */}
+    <div className="mx-4 sm:mx-5 h-px bg-gradient-to-r from-transparent via-gray-300 dark:via-gray-700 to-transparent" />
+
+    {/* ================= MENU ================= */}
+    <nav className="flex-1 overflow-y-auto px-2 sm:px-3 py-2 scrollbar-thin scrollbar-thumb-gray-300 dark:scrollbar-thumb-gray-700">
+      {/* Section Title */}
+     
+
+      {/* Menu Items */}
+      <div className="space-y-1 sm:space-y-1">
+        {menus
+          ?.filter((e) => !e.NotVisible)
+          ?.map((item) => {
+            const isActive = location.pathname === item.href;
+            const Icon = item.icon;
+
+            return (
+              <Link
+                key={item.name}
+                to={item.href}
+                onClick={() => {
+                  if (window.innerWidth < 1024) {
+                    setSidebarOpen(false);
+                  }
+                }}
+                className={`
+                  relative group
+                  flex items-center gap-3
+                  px-3 sm:px-4
+                  py-2 sm:py-2
+                  rounded-2xl
+                  transition-all duration-300
+                  hover:translate-x-1
+                  ${
+                    isActive
+                      ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-500/20"
+                      : "text-gray-700 dark:text-gray-200 hover:bg-gray-100/80 dark:hover:bg-gray-900/60"
+                  }
+                `}
+              >
+                {/* Active Bar */}
+                {isActive && (
+                  <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1.5 h-8 rounded-r-full bg-white" />
+                )}
+
+                {/* Icon */}
+                <div
+                  className={`
+                    relative shrink-0
+                    w-10 h-10 sm:w-11 sm:h-11
+                    rounded-2xl
+                    flex items-center justify-center
+                    transition-all duration-300
+                    ${
+                      isActive
+                        ? "bg-white/15"
+                        : "bg-gray-100 dark:bg-gray-900 group-hover:bg-gray-200 dark:group-hover:bg-gray-800"
+                    }
+                  `}
+                >
+                  <Icon className="w-[18px] h-[18px] sm:w-5 sm:h-5" />
+
+                  {/* Badge */}
+                  {item.count > 0 && (
+                    <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center">
+                      {item.count}
+                    </span>
+                  )}
+                </div>
+
+                {/* Text */}
+                <div className="flex flex-col flex-1 overflow-hidden min-w-0">
+                  <span className="text-[13px] sm:text-sm font-semibold truncate leading-tight">
+                    {item.name}
+                  </span>
+
+                  {item.description && (
+                    <span
+                      className={`mt-0.5 text-[11px] truncate ${
+                        isActive
+                          ? "text-blue-100"
+                          : "text-gray-500 dark:text-gray-400"
+                      }`}
+                    >
+                      {item.description}
+                    </span>
+                  )}
+                </div>
+
+                {/* Arrow */}
+                <ChevronRight
+                  className={`
+                    w-4 h-4 shrink-0
+                    transition-all duration-300
+                    ${
+                      isActive
+                        ? "opacity-100"
+                        : "opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0"
+                    }
+                  `}
+                />
+              </Link>
+            );
+          })}
+      </div>
+    </nav>
+
+    {/* ================= FOOTER ================= */}
+    <div className="px-3 sm:px-4 pb-4 sm:pb-5">
+      <div className="rounded-3xl border border-gray-200/70 dark:border-gray-800/60 bg-gray-50/90 dark:bg-gray-950/90 backdrop-blur-xl p-4 shadow-inner">
+        {/* Appearance */}
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-[13px] sm:text-sm font-semibold text-gray-800 dark:text-gray-200">
+              Appearance
+            </p>
+
+            <p className="text-[11px] text-gray-500 dark:text-gray-400">
+              Theme settings
+            </p>
+          </div>
+
+          <ThemeToggle />
+        </div>
+
+        {/* Divider */}
+        <div className="my-4 h-px bg-gradient-to-r from-transparent via-gray-300 dark:via-gray-700 to-transparent" />
+
+        {/* Country */}
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-[13px] sm:text-sm font-semibold text-gray-800 dark:text-gray-200">
+              Country / Currency
+            </p>
+
+            <p className="text-[11px] text-gray-500 dark:text-gray-400">
+              Regional preferences
+            </p>
+          </div>
+
+          <CountryCurrencySelector />
+        </div>
+
+        {/* Branding */}
+        <div className="mt-5 pt-4 border-t border-gray-200/60 dark:border-gray-800/60 flex items-center justify-center gap-2 opacity-80">
+          <img
+            src={logo2}
+            alt="Augsta Logo"
+            className="h-6 sm:h-7 w-auto object-contain"
+          />
+
+          <div className="leading-tight">
+            <p className="text-[11px] font-bold text-gray-700 dark:text-gray-300">
+              Augsta Infosystems
+            </p>
+
+            <p className="text-[10px] text-gray-500 dark:text-gray-500">
+              Enterprise Platform
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+</>
 );
 
 };

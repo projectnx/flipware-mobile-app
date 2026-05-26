@@ -58,6 +58,7 @@ import VendorLogs from "../components/vendor/VendorLogs";
 import VendorSettings from "../components/vendor/VendorSettings";
 import { roleSidebarConfig } from "../services/roleSidebarConfig";
 import CountryCurrencySelector from "../services/currencyButton";
+import LocationWiseJobsMap from "../components/dashboard/LocationWiseJobsMap";
 
 const TeamLeadDashboard = () => {
   const { user, logout } = useAuth();
@@ -254,6 +255,8 @@ const TeamLeadDashboard = () => {
             </div>
           ))}
         </div>
+
+        <LocationWiseJobsMap />
 
         {/* Charts Section */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-4">

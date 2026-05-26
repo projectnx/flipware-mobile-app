@@ -8,7 +8,7 @@ interface LogoProps {
 }
 
 const Logo: React.FC<LogoProps> = ({
-  className = "w-48 h-14",
+  className = "w-40 h-14",
   showText = true,
   variant,
 }) => {
@@ -22,7 +22,7 @@ const Logo: React.FC<LogoProps> = ({
       <img
         src={logoSrc}
         alt="Ops Management System Logo"
-        className={className}
+        className={`${className} object-contain`}
       />
     </div>
   );

@@ -16,6 +16,7 @@ import {
   LucideMapPinned,
   ChevronRight,
   ChevronLeft,
+  Home,
 } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
 import LoadingSpinner from "../components/LoadingSpinner";
@@ -704,113 +705,26 @@ const CustomerApplicationPage = () => {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <header className="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            {/* Logo */}
-            <div className="flex items-center">
-              <Link to="/">
-                <Logo />
-              </Link>
-            </div>
-            {/* Desktop Nav */}
-            <nav className="hidden lg:flex space-x-6">
-              <Link
-                to="/service-request"
-                className="block text-gray-700 dark:text-gray-300 custom:text-custom-text hover:text-blue-600 dark:hover:text-blue-400 custom:hover:text-custom-primary"
-              >
-                Raise a Complaint
-              </Link>
-              <a
-                href="/#services"
-                className="text-gray-700 hover:text-blue-600 transition-colors"
-              >
-                Services
-              </a>
-              <a
-                href="/#features"
-                className="text-gray-700 hover:text-blue-600 transition-colors"
-              >
-                Features
-              </a>
-              <a
-                href="/#testimonials"
-                className="text-gray-700 hover:text-blue-600 transition-colors"
-              >
-                Testimonials
-              </a>
-              <Link
-                to="/pricing"
-                className="block text-gray-700 dark:text-gray-300 custom:text-custom-text hover:text-blue-600 dark:hover:text-blue-400 custom:hover:text-custom-primary transition-colors"
-              >
-                Pricing
-              </Link>
-              <Link
-                to="/support"
-                className="text-gray-700 dark:text-gray-300 custom:text-custom-text hover:text-blue-600 dark:hover:text-blue-400 custom:hover:text-custom-primary transition-colors"
-              >
-                Contact
-              </Link>
-            </nav>
+      <header className="sticky top-0 z-50 bg-gradient-to-b from-blue-50/95 to-[#f5f7fb]/90 px-4 pb-3 pt-3 backdrop-blur dark:from-slate-950 dark:to-[#020617]/90">
+          <div className="mx-auto flex h-[62px] max-w-md items-center justify-between rounded-[22px] border border-white bg-white px-3.5 shadow-[0_10px_30px_rgba(37,99,235,0.12)] dark:border-gray-800 dark:bg-gray-950 lg:max-w-6xl">
+            <Link to="/home" className="flex min-w-0 items-center">
+              <Logo className="h-12 w-36 object-contain" />
+            </Link>
 
-            {/* Desktop Buttons */}
-            <div className="hidden lg:flex items-center space-x-4">
-              <ThemeToggle />
+            <div className="flex items-center gap-2">
               <Link
-                to="/"
-                className="text-gray-700 hover:text-blue-600 transition-colors"
+                to="/home"
+                aria-label="Go to home"
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-gray-100 text-gray-600 transition active:scale-[0.96] dark:bg-gray-800 dark:text-gray-300"
               >
-                Home
+                <Home className="h-5 w-5" />
               </Link>
-              <Link
-                to="/login"
-                className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition-colors"
-              >
-                Sign In
-              </Link>
-            </div>
-
-            {/* Mobile menu toggle */}
-            <div className="lg:hidden">
-              <button
-                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="text-gray-700"
-              >
-                {mobileMenuOpen ? (
-                  <X className="w-6 h-6" />
-                ) : (
-                  <Menu className="w-6 h-6" />
-                )}
-              </button>
+              {/* <div className="rounded-full border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
+                <ThemeToggle />
+              </div> */}
             </div>
           </div>
-        </div>
-
-        {/* Mobile Menu */}
-        {mobileMenuOpen && (
-          <div className="lg:hidden bg-white border-t border-gray-200 px-4 pt-4 pb-6 space-y-4 shadow-lg">
-            <Link
-              to="/service-request"
-              className="block text-gray-700 dark:text-gray-300 custom:text-custom-text hover:text-blue-600 dark:hover:text-blue-400 custom:hover:text-custom-primary"
-            >
-              Raise a Complaint
-            </Link>
-
-            <Link
-              to="/home"
-              className="block text-gray-700 hover:text-blue-600"
-            >
-              Home
-            </Link>
-            <Link
-              to="/login"
-              className="block text-gray-700 hover:text-blue-600"
-            >
-              Sign In
-            </Link>
-          </div>
-        )}
-      </header>
+        </header>
       <LocationPickerModal
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}
@@ -2157,7 +2071,7 @@ const CustomerApplicationPage = () => {
           </div>
         </div>
       </div>
-      <PrivateFooter />
+      // <PrivateFooter />
     </div>
   );
 };

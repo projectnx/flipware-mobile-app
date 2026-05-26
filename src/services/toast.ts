@@ -1,15 +1,19 @@
 // src/utils/toastService.ts
 import { toast, ToastOptions } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
-const isMobile = window.innerWidth < 640;
+const isMobile =
+  typeof window !== "undefined" ? window.innerWidth < 640 : false;
 
 const baseOptions: ToastOptions = {
-  position: isMobile ? "top-center" : "top-right",
-  autoClose: isMobile ? 2200 : 3000,
+  position: isMobile ? "bottom-center" : "top-right",
+  autoClose: isMobile ? 2200 : 2800,
   hideProgressBar: true,
   closeOnClick: true,
   pauseOnHover: false,
-  draggable: false,
+  draggable: true,
+  draggablePercent: isMobile ? 35 : 60,
+  closeButton: !isMobile,
   className:
     "rounded-xl px-4 py-2 text-sm shadow-lg flex items-center gap-2 max-w-[90vw]",
 };

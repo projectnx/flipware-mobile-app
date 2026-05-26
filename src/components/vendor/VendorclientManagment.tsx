@@ -789,7 +789,7 @@ const ClientManagement = () => {
   useEffect(() => {
     GetCategroiesList();
     GetVendorList();
-    GetUserRoleList();
+    // GetUserRoleList();
     GetSkillList();
     GetUserStatusList();
   }, []);
@@ -819,405 +819,300 @@ const ClientManagement = () => {
     <div className="">
       {/* Header */}
       <div className="bg-white rounded-xl p-4 sm:p-0 shadow-sm sm:shadow-none">
-  <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
 
-    {/* Title */}
-    <div>
-      <h1 className="text-lg sm:text-2xl font-semibold text-gray-900">
-        Client Management
-      </h1>
+          {/* Title */}
+          <div>
+            <h1 className="text-lg sm:text-2xl font-semibold text-gray-900">
+              Client Management
+            </h1>
 
-      <p className="text-xs sm:text-sm text-gray-500 mt-1 leading-relaxed">
-        Manage client accounts, permissions, and access levels efficiently.
-      </p>
-    </div>
-
-  </div>
-</div>
-
-
-      {/* Stats Cards */}
-      {/* <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mt-4">
-        <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
-          <div className="flex items-center">
-            <div className="bg-blue-100 p-3 rounded-lg">
-              <User className="w-6 h-6 text-blue-600" />
-            </div>
-            <div className="ml-4">
-              <p className="text-sm font-medium text-gray-600">Total Clients</p>
-              <p className="text-2xl font-semibold text-gray-900">1,024</p>
-            </div>
+            <p className="text-xs sm:text-sm text-gray-500 mt-1 leading-relaxed">
+              Manage client accounts, permissions, and access levels efficiently.
+            </p>
           </div>
+
         </div>
-        <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
-          <div className="flex items-center">
-            <div className="bg-green-100 p-3 rounded-lg">
-              <UserCheck className="w-6 h-6 text-green-600" />
-            </div>
-            <div className="ml-4">
-              <p className="text-sm font-medium text-gray-600">
-                Active Clients
-              </p>
-              <p className="text-2xl font-semibold text-gray-900">987</p>
-            </div>
-          </div>
-        </div>
-        <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
-          <div className="flex items-center">
-            <div className="bg-yellow-100 p-3 rounded-lg">
-              <UserX className="w-6 h-6 text-yellow-600" />
-            </div>
-            <div className="ml-4">
-              <p className="text-sm font-medium text-gray-600">
-                Inactive Users
-              </p>
-              <p className="text-2xl font-semibold text-gray-900">37</p>
-            </div>
-          </div>
-        </div>
-        <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
-          <div className="flex items-center">
-            <div className="bg-purple-100 p-3 rounded-lg">
-              <Shield className="w-6 h-6 text-purple-600" />
-            </div>
-            <div className="ml-4">
-              <p className="text-sm font-medium text-gray-600">Admins</p>
-              <p className="text-2xl font-semibold text-gray-900">12</p>
-            </div>
-          </div>
-        </div>
-      </div> */}
+      </div>
+
+
+
       <ModuleStatsTabs moduleId={6} />
       {/* Filters and Search */}
       {loading ? (
-        // Loader
         <TableSkeleton />
       ) : (
-        <div className="card mt-4">
-          <div className="p-6 border-b border-gray-200">
-            <div className="flex flex-col sm:flex-row gap-3">
-              <div className="flex-1 max-w-sm">
-                <div className="relative">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
-                  <input
-                    type="text"
-                    placeholder="Search users..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2 dark:text-white dark:bg-gray-700 
-                   border border-gray-300 rounded-lg 
-                   focus:ring-2 focus:ring-blue-500 
-                   focus:border-transparent text-sm"
-                  />
-                </div>
+        <div className="mt-4 bg-white rounded-2xl shadow-md border border-gray-200 overflow-hidden">
+
+          {/* ================= FILTER SECTION ================= */}
+          <div className="p-4 sm:p-6 border-b bg-white">
+            <div className="flex flex-col gap-3">
+
+              {/* Search */}
+              <div className="relative w-full">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                <input
+                  type="text"
+                  placeholder="Search users..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                />
               </div>
-              <div className="flex flex-wrap gap-2 items-center">
-                <select
-                  value={roleFilter}
-                  onChange={(e) => setRoleFilter(e.target.value)}
-                  className="px-3 py-2 border dark:text-white dark:bg-gray-700 border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm min-w-[120px]"
-                >
-                  <option value="all">All Roles</option>
-                  {userRole?.map((role) => {
-                    return (
-                      <option key={role.id} value={role.id}>
-                        {role.name}
-                      </option>
-                    );
-                  })}
-                </select>
+
+              {/* Filters */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                
+
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  className="px-3 py-2 border dark:text-white dark:bg-gray-700 border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm min-w-[120px]"
+                  className="px-3 py-2 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-blue-500"
                 >
                   <option value="all">All Status</option>
-                  {status?.map((role) => {
-                    return (
-                      <option key={role.id} value={role.id}>
-                        {role.name}
-                      </option>
-                    );
-                  })}
+                  {status?.map((role) => (
+                    <option key={role.id} value={role.id}>
+                      {role.name}
+                    </option>
+                  ))}
                 </select>
-                <button className="px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-medium transition-colors text-sm flex items-center">
-                  <Download className="w-4 h-4 mr-2" />
+
+                <button className="flex items-center justify-center gap-2 px-3 py-2 bg-gray-100 hover:bg-gray-200 rounded-xl text-sm font-medium">
+                  <Download className="w-4 h-4" />
                   Export
                 </button>
               </div>
             </div>
           </div>
 
-          {/* Users Table */}
-          <div className="table-container">
-            {users?.items?.length > 0 ? (
-              <table className="min-w-full divide-y divide-gray-200">
-                <thead className="bg-gray-50">
-                  <tr>
-                    {[
-                      { key: "firstName", label: "Client" },
-                      { key: "location", label: "Location" },
-                      { key: "totalJobs", label: "Jobs" },
-                      { key: "ongoingJobs", label: "Ongoing Jobs" },
-                      { key: "completedJobs", label: "Completed Jobs" },
-                      { key: "phone", label: "Phone" },
-                      // { key: "jobsCompleted", label: "Jobs Completed" },
-                      // { key: "updatedAt", label: "Last Login" },
-                    ].map((col) => (
-                      <th
-                        key={col.key}
-                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer select-none"
-                        onClick={() => handleSort(col.key)}
-                      >
-                        {col.label}
-                        {sortColumn === col.key && (
-                          <span className="ml-1">
-                            {sortOrder === "asc" ? "▲" : "▼"}
-                          </span>
-                        )}
-                      </th>
-                    ))}
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Actions
+          {/* ================= DESKTOP TABLE ================= */}
+          <div className="hidden md:block overflow-x-auto">
+            <table className="min-w-full divide-y divide-gray-200 text-sm">
+              <thead className="bg-gray-50">
+                <tr>
+                  {[
+                    { key: "firstName", label: "Client" },
+                    { key: "location", label: "Location" },
+                    { key: "totalJobs", label: "Jobs" },
+                    { key: "ongoingJobs", label: "Ongoing" },
+                    { key: "completedJobs", label: "Completed" },
+                    { key: "phone", label: "Phone" },
+                  ].map((col) => (
+                    <th
+                      key={col.key}
+                      onClick={() => handleSort(col.key)}
+                      className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase cursor-pointer"
+                    >
+                      {col.label}
                     </th>
-                  </tr>
-                </thead>
+                  ))}
+                  <th className="px-6 py-3 text-xs font-semibold text-gray-500 uppercase">
+                    Actions
+                  </th>
+                </tr>
+              </thead>
 
-                <tbody className="bg-white divide-y divide-gray-200">
-                  {users?.items &&
-                    users?.items?.map((user) => (
-                      <tr
-                        key={user.id}
-                        className="hover:bg-gray-100 dark:hover:bg-gray-700"
+              <tbody className="bg-white divide-y divide-gray-200">
+                {users?.items?.map((user) => (
+                  <tr key={user.id} className="hover:bg-gray-50">
+                    <td className="px-6 py-4">
+                      <div className="flex items-center">
+                        <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 font-medium">
+                          {user.firstName.charAt(0)}
+                          {user.lastName.charAt(0)}
+                        </div>
+                        <div className="ml-3">
+                          <div className="font-medium text-gray-900">
+                            {user.firstName} {user.lastName}
+                          </div>
+                          <div className="text-xs text-gray-500 flex items-center">
+                            <Mail className="w-3 h-3 mr-1" />
+                            {user.email}
+                          </div>
+                        </div>
+                      </div>
+                    </td>
+
+                    <td className="px-6 py-4">{user.location}</td>
+                    <td className="px-6 py-4 text-center">{user.totalJobs}</td>
+                    <td className="px-6 py-4 text-center">{user.ongoingJobs}</td>
+                    <td className="px-6 py-4 text-center">{user.completedJobs}</td>
+                    <td className="px-6 py-4">{user.phone}</td>
+
+                    <td className="px-6 py-4">
+                      <button
+                        onClick={() => handleViewUser(user)}
+                        className="text-blue-600"
                       >
-                        <td className="px-6 py-4 whitespace-nowrap">
-                          <div className="flex items-center">
-                            <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 font-medium">
-                              {user.firstName.charAt(0)}
-                              {user.lastName.charAt(0)}
-                            </div>
-                            <div className="ml-4">
-                              <div className="text-sm font-medium text-gray-900">
-                                {user.firstName} {user.lastName}
-                              </div>
-                              <div className="text-sm text-gray-500 flex items-center truncate max-w-xs">
-                                <Mail className="w-3 h-3 mr-1" />
-                                {user.email}
-                              </div>
-                            </div>
-                          </div>
-                        </td>
+                        <Eye className="w-4 h-4" />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
 
-                        <td className="px-6 py-4 text-sm text-gray-900 max-w-[200px]">
-                          <div className="truncate" title={user.location}>
-                            {user.location}
-                          </div>
-                        </td>
+          {/* ================= MOBILE CARD VIEW ================= */}
+          {/* ================= MOBILE CARD VIEW ================= */}
+          <div className="md:hidden divide-y">
+            {users?.items?.length > 0 ? (
+              users.items.map((user) => (
+                <div key={user.id} className="p-4 space-y-4">
 
-                        <td className="px-6 py-4 text-center">
-                          <div className="flex items-center justify-center space-x-2">
-                            <span className="w-2.5 h-2.5 bg-blue-500 rounded-full"></span>
-                            <span className="text-sm font-medium text-gray-800 dark:text-white">
-                              {user.totalJobs}
-                            </span>
-                          </div>
-                        </td>
+                  {/* Top Info */}
+                  <div className="flex items-center gap-3">
+                    <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 font-semibold">
+                      {user.firstName.charAt(0)}
+                      {user.lastName.charAt(0)}
+                    </div>
+                    <div>
+                      <p className="font-semibold text-gray-900">
+                        {user.firstName} {user.lastName}
+                      </p>
+                      <p className="text-xs text-gray-500">{user.email}</p>
+                    </div>
+                  </div>
 
-                        <td className="px-6 py-4 text-center">
-                          <div className="flex items-center justify-center space-x-2">
-                            <span className="w-2.5 h-2.5 bg-yellow-400 rounded-full"></span>
-                            <span className="text-sm font-medium text-gray-800 dark:text-white">
-                              {user.ongoingJobs}
-                            </span>
-                          </div>
-                        </td>
+                  {/* Details */}
+                  <div className="grid grid-cols-2 gap-3 text-xs text-gray-600">
+                    <div><span className="font-medium">Location:</span> {user.location}</div>
+                    <div><span className="font-medium">Phone:</span> {user.phone}</div>
+                    <div><span className="font-medium">Jobs:</span> {user.totalJobs}</div>
+                    <div><span className="font-medium">Ongoing:</span> {user.ongoingJobs}</div>
+                    <div><span className="font-medium">Completed:</span> {user.completedJobs}</div>
+                  </div>
 
-                        <td className="px-6 py-4 text-center">
-                          <div className="flex items-center justify-center space-x-2">
-                            <span className="w-2.5 h-2.5 bg-green-500 rounded-full"></span>
-                            <span className="text-sm font-medium text-gray-800 dark:text-white">
-                              {user.completedJobs}
-                            </span>
-                          </div>
-                        </td>
+                  {/* ================= ICON ACTION BUTTONS ================= */}
+                  <div className="flex items-center justify-between pt-3 border-t">
 
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                          {user.phone}
-                        </td>
+                    {/* View */}
+                    <button
+                      onClick={() => handleViewUser(user)}
+                      className="p-2 rounded-full bg-blue-100 text-blue-600 hover:bg-blue-200 transition"
+                    >
+                      <Eye className="w-4 h-4" />
+                    </button>
 
-                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                          <div className="flex items-center space-x-2">
-                            <button
-                              onClick={() => handleViewUser(user)}
-                              className="text-blue-600 hover:text-blue-900"
-                            >
-                              <Eye className="w-4 h-4" />
-                            </button>
+                    {/* Pending */}
+                    {user.jobs[0]?.statusName === "Pending" && (
+                      <>
+                        <button
+                          onClick={() => {
+                            setSelectedRow(user?.jobs[0]?.id);
+                            setActionType("approve");
+                            setOpenModal(true);
+                          }}
+                          className="p-2 rounded-full bg-green-100 text-green-600 hover:bg-green-200 transition"
+                        >
+                          <CheckCircle className="w-4 h-4" />
+                        </button>
 
-                            {user.jobs[0]?.statusName === "Pending" && (
-                              <>
-                                <button
-                                  onClick={() => {
-                                    console.log(
-                                      "Clicked approve for:",
-                                      user?.jobs[0]?.id,
-                                    );
+                        <button
+                          onClick={() => {
+                            setSelectedRow(user?.jobs[0]?.id);
+                            setActionType("reject");
+                            setOpenModal(true);
+                          }}
+                          className="p-2 rounded-full bg-red-100 text-red-600 hover:bg-red-200 transition"
+                        >
+                          <XCircle className="w-4 h-4" />
+                        </button>
+                      </>
+                    )}
 
-                                    setSelectedRow(user?.jobs[0]?.id);
-                                    setActionType("approve");
-                                    setOpenModal(true);
-                                  }}
-                                  className="text-green-600 hover:text-green-900"
-                                  title="Approve"
-                                >
-                                  <CheckCircle className="w-4 h-4" />
-                                </button>
-                                <button
-                                  onClick={() => {
-                                    setSelectedRow(user?.jobs[0]?.id);
-                                    setActionType("reject");
-                                    setOpenModal(true);
-                                  }}
-                                  className="text-red-600 hover:text-red-900"
-                                  title="Reject"
-                                >
-                                  <XCircle className="w-4 h-4" />
-                                </button>
-                              </>
-                            )}
-                            {user.jobs[0]?.statusName === "Rejected" && (
-                              <button
-                                onClick={() => {
-                                  setSelectedRow(user?.jobs[0]?.id);
-                                  setActionType("delete");
-                                  setOpenModal(true);
-                                }}
-                                className="text-red-600 hover:text-red-900"
-                              >
-                                <Trash2 className="w-4 h-4" />
-                              </button>
-                            )}
-                            {user.jobs[0]?.statusName === "Accepted" && (
-                              <button
-                                onClick={() => {
-                                  console.log(
-                                    "Clicked approve for:",
-                                    user?.jobs[0]?.id,
-                                  );
-                                  setAssign(true);
-                                  setSelectedRow(user?.jobs[0]?.id);
-                                  setOpenModalAssign(true);
-                                }}
-                                className="text-yellow-600 hover:text-yellow-900"
-                                title="Assign"
-                              >
-                                <Handshake className="w-4 h-4" />
-                              </button>
-                            )}
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                </tbody>
-              </table>
+                    {/* Rejected */}
+                    {user.jobs[0]?.statusName === "Rejected" && (
+                      <button
+                        onClick={() => {
+                          setSelectedRow(user?.jobs[0]?.id);
+                          setActionType("delete");
+                          setOpenModal(true);
+                        }}
+                        className="p-2 rounded-full bg-red-100 text-red-600 hover:bg-red-200 transition"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    )}
+
+                    {/* Accepted */}
+                    {user.jobs[0]?.statusName === "Accepted" && (
+                      <button
+                        onClick={() => {
+                          setAssign(true);
+                          setSelectedRow(user?.jobs[0]?.id);
+                          setOpenModalAssign(true);
+                        }}
+                        className="p-2 rounded-full bg-yellow-100 text-yellow-600 hover:bg-yellow-200 transition"
+                      >
+                        <Handshake className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))
             ) : (
-              // 🔹 Empty State
-              <div className="flex flex-col items-center justify-center py-10 text-gray-500">
+              <div className="flex flex-col items-center py-10 text-gray-400">
                 <Users className="w-6 h-6 mb-2" />
-                <p className="text-sm">No Sttaf found</p>
+                <p className="text-sm">No Staff Found</p>
               </div>
             )}
           </div>
-          <div className="flex items-center justify-between border-t border-gray-200 bg-white px-4 py-3 sm:px-6">
-            {/* Left side: Showing entries */}
-            <div className="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between">
-              <p className="text-sm text-gray-700">
-                Showing{" "}
-                <span className="font-medium">
-                  {(pageNumber - 1) * pageSize + 1}
-                </span>{" "}
-                to{" "}
-                <span className="font-medium">
-                  {Math.min(pageNumber * pageSize, totalCount)}
-                </span>{" "}
-                of <span className="font-medium">{totalCount}</span> results
-              </p>
-            </div>
 
-            {/* Right side: Pagination Controls */}
-            <div className="flex items-center space-x-2">
+          {/* ================= MOBILE FRIENDLY PAGINATION ================= */}
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t p-4 bg-gray-50">
+
+            <p className="text-xs sm:text-sm text-gray-600 text-center sm:text-left">
+              Showing {(pageNumber - 1) * pageSize + 1} to{" "}
+              {Math.min(pageNumber * pageSize, totalCount)} of {totalCount}
+            </p>
+
+            <div className="flex items-center gap-2">
               <button
                 onClick={() => setPageNumber((prev) => Math.max(prev - 1, 1))}
                 disabled={pageNumber === 1}
-                className="inline-flex items-center px-3 py-1 rounded-md border text-sm font-medium 
-                 border-gray-300 bg-white text-gray-500 hover:bg-gray-50 disabled:opacity-50"
+                className="px-3 py-1 text-xs border rounded-lg disabled:opacity-40"
               >
                 Prev
               </button>
 
-              {/* Page numbers */}
-              {Array.from(
-                { length: Math.ceil(totalCount / pageSize) },
-                (_, i) => i + 1,
-              )
-                .slice(
-                  Math.max(0, pageNumber - 3), // show few pages before current
-                  pageNumber + 2, // show few pages after current
-                )
-                .map((num) => (
-                  <button
-                    key={num}
-                    onClick={() => setPageNumber(num)}
-                    className={`px-3 py-1 rounded-md text-sm font-medium ${
-                      pageNumber === num
-                        ? "bg-blue-600 text-white"
-                        : "bg-white border border-gray-300 text-gray-700 hover:bg-gray-50"
-                    }`}
-                  >
-                    {num}
-                  </button>
-                ))}
-
               <button
                 onClick={() =>
                   setPageNumber((prev) =>
-                    prev < Math.ceil(totalCount / pageSize) ? prev + 1 : prev,
+                    prev < Math.ceil(totalCount / pageSize) ? prev + 1 : prev
                   )
                 }
                 disabled={pageNumber >= Math.ceil(totalCount / pageSize)}
-                className="inline-flex items-center px-3 py-1 rounded-md border text-sm font-medium 
-                 border-gray-300 bg-white text-gray-500 hover:bg-gray-50 disabled:opacity-50"
+                className="px-3 py-1 text-xs border rounded-lg disabled:opacity-40"
               >
                 Next
               </button>
-            </div>
 
-            {/* Page size dropdown */}
-            <div>
               <select
                 value={pageSize}
                 onChange={(e) => {
                   setPageNumber(1);
                   setPageSize(Number(e.target.value));
                 }}
-                className="ml-3 px-3 py-2 border rounded-md text-sm  dark:text-white dark:bg-gray-700"
+                className="px-2 py-1 text-xs border rounded-lg"
               >
-                <option value={5}>5 / page</option>
-                <option value={10}>10 / page</option>
-                <option value={20}>20 / page</option>
+                <option value={5}>5</option>
+                <option value={10}>10</option>
+                <option value={20}>20</option>
               </select>
             </div>
           </div>
+
         </div>
       )}
 
       {/* User Modal */}
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-          <div className="bg-white rounded-2xl shadow-2xl w-11/12 md:w-3/4 lg:w-2/3 max-h-[90vh] flex flex-col">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 px-0 sm:px-4">
+          <div className="relative bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl w-full sm:w-11/12 md:w-3/4 lg:w-2/3 max-h-[92dvh] sm:max-h-[90vh] flex flex-col overflow-hidden">
             {/* ===== Header (Fixed) ===== */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 rounded-t-2xl sticky top-0 bg-white z-10">
-              <h3 className="text-xl font-semibold text-gray-900">
+            <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-200 bg-white z-10 shrink-0">
+              <h3 className="text-lg sm:text-xl font-semibold text-gray-900 truncate">
                 {modalType === "add"
                   ? "Add New Client"
                   : modalType === "edit"
@@ -1226,14 +1121,15 @@ const ClientManagement = () => {
               </h3>
               <button
                 onClick={() => setShowModal(false)}
-                className="text-gray-400 hover:text-gray-600 text-2xl"
+                className="min-h-10 min-w-10 inline-flex items-center justify-center rounded-full text-gray-500 hover:text-gray-700 hover:bg-gray-100 text-2xl leading-none"
+                aria-label="Close"
               >
                 ×
               </button>
             </div>
 
             {/* ===== Body (Scrollable) ===== */}
-            <div className="p-6 overflow-y-auto flex-1 space-y-6">
+            <div className="px-4 sm:px-6 py-4 sm:py-6 overflow-y-auto flex-1 space-y-5 sm:space-y-6 overscroll-contain">
               {loadingModel && (
                 <div className="absolute inset-0 bg-white/40 backdrop-blur-sm flex flex-col items-center justify-center rounded-2xl z-20">
                   <div className="animate-spin rounded-full h-12 w-12 border-4 border-blue-500 border-t-transparent"></div>
@@ -1250,34 +1146,33 @@ const ClientManagement = () => {
                       {selectedUser.jobs.map((job) => (
                         <div
                           key={job.id}
-                          className="bg-white shadow-md rounded-2xl border border-gray-200 overflow-hidden mt-4"
+                          className="bg-white shadow-md rounded-xl sm:rounded-2xl border border-gray-200 overflow-hidden mt-4"
                         >
                           {/* Header */}
-                          <div className="flex justify-between items-center px-6 py-4 bg-gray-50 border-b">
-                            <h3 className="text-lg font-semibold text-gray-800 dark:text-white">
+                          <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 px-4 sm:px-6 py-3 sm:py-4 bg-gray-50 border-b">
+                            <h3 className="text-base sm:text-lg font-semibold text-gray-800 dark:text-white">
                               #{job.jobNumber}
                             </h3>
                             <span
-                              className={`px-3 py-1 rounded-full text-sm font-medium ${
-                                job.jobAssignStatusName === "Pending"
+                              className={`px-3 py-1 rounded-full text-sm font-medium ${job.jobAssignStatusName === "Pending"
                                   ? "bg-yellow-100 text-yellow-700"
                                   : job.jobAssignStatusName === "Completed"
                                     ? "bg-green-100 text-green-700"
                                     : job.jobAssignStatusName === "Assigned"
                                       ? "bg-blue-100 text-blue-700"
                                       : job.jobAssignStatusName ===
-                                            "Cancelled" ||
-                                          job.jobAssignStatusName === "Rejected"
+                                        "Cancelled" ||
+                                        job.jobAssignStatusName === "Rejected"
                                         ? "bg-red-100 text-red-700"
                                         : "bg-gray-100 text-gray-700"
-                              }`}
+                                }`}
                             >
                               {job.jobAssignStatusName}
                             </span>
                           </div>
 
                           {/* Content */}
-                          <div className="px-6 py-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                          <div className="px-4 sm:px-6 py-4 sm:py-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
                             {/* Client Name */}
                             <div>
                               <p className="text-sm text-gray-500">
@@ -1308,13 +1203,12 @@ const ClientManagement = () => {
                             <div>
                               <p className="text-sm text-gray-500">Priority</p>
                               <span
-                                className={`inline-block mt-1 px-3 py-1 rounded-full text-xs font-medium ${
-                                  job.priorityName === "High"
+                                className={`inline-block mt-1 px-3 py-1 rounded-full text-xs font-medium ${job.priorityName === "High"
                                     ? "bg-red-100 text-red-700"
                                     : job.priorityName === "Medium"
                                       ? "bg-orange-100 text-orange-700"
                                       : "bg-blue-100 text-blue-700"
-                                }`}
+                                  }`}
                               >
                                 {job.priorityName}
                               </span>
@@ -1445,7 +1339,7 @@ const ClientManagement = () => {
                           </div>
 
                           {/* Description */}
-                          <div className="px-6 py-4 bg-gray-50 border-t">
+                          <div className="px-4 sm:px-6 py-4 bg-gray-50 border-t">
                             <p className="text-sm text-gray-500 mb-1">
                               Description
                             </p>
@@ -1457,18 +1351,18 @@ const ClientManagement = () => {
                           {/* Action Bar */}
 
                           {Number(job?.status) !== 3 ? (
-                            <div className="flex justify-between items-center px-6 py-4 bg-white border-t">
+                            <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 px-4 sm:px-6 py-4 bg-white border-t">
                               {/* Left side buttons */}
                               {job?.isLocked === null &&
-                              job?.quotationCount !== 3 ? (
-                                <div className="flex items-center gap-3">
+                                job?.quotationCount !== 3 ? (
+                                <div className="flex flex-col sm:flex-row sm:items-center gap-3 w-full sm:w-auto">
                                   {user?.vendorType === "General" ? (
                                     <>
                                       {/* Show Accept if job is NOT accepted */}
                                       {job?.jobAssignStatusName ===
                                         "Assigned" &&
                                         job?.jobAssignStatusName !==
-                                          "Accepted" &&
+                                        "Accepted" &&
                                         job?.jobAssignStatusName !== "Quoted" &&
                                         job?.isLocked === null && (
                                           <button
@@ -1476,7 +1370,7 @@ const ClientManagement = () => {
                                               setShowModalAccept(true);
                                               setSelectedJob(job);
                                             }}
-                                            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition shadow-sm"
+                                            className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition shadow-sm"
                                           >
                                             <CheckCircle className="w-5 h-5" />
                                             Accept
@@ -1486,16 +1380,16 @@ const ClientManagement = () => {
                                       {/* Show Send for Quotation if job IS accepted */}
                                       {job?.jobAssignStatusName ===
                                         "Accepted" && (
-                                        <button
-                                          onClick={() =>
-                                            handleQuotationClick(job)
-                                          }
-                                          className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition shadow-sm"
-                                        >
-                                          <CheckCircle className="w-5 h-5" />
-                                          Send for Quotation
-                                        </button>
-                                      )}
+                                          <button
+                                            onClick={() =>
+                                              handleQuotationClick(job)
+                                            }
+                                            className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition shadow-sm"
+                                          >
+                                            <CheckCircle className="w-5 h-5" />
+                                            Send for Quotation
+                                          </button>
+                                        )}
                                     </>
                                   ) : (
                                     <button
@@ -1503,7 +1397,7 @@ const ClientManagement = () => {
                                         setShowModalAccept(true);
                                         setSelectedJob(job);
                                       }}
-                                      className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition shadow-sm"
+                                      className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition shadow-sm"
                                     >
                                       <CheckCircle className="w-5 h-5" />
                                       Accept
@@ -1520,9 +1414,9 @@ const ClientManagement = () => {
                                 </p>
                               )}
 
-                             {job?.status !==6 && <button
+                              {job?.status !== 6 && <button
                                 onClick={() => GetMaterialsList(job)}
-                                className="flex items-center gap-2 px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-500 transition shadow-sm"
+                                className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 bg-amber-600 text-white rounded-lg hover:bg-amber-500 transition shadow-sm"
                               >
                                 <Package className="w-5 h-5" />
                                 Materials
@@ -1532,13 +1426,13 @@ const ClientManagement = () => {
                               {job.jobAssignStatusName === "Assigned" &&
                                 job?.isLocked === null &&
                                 job?.quotationCount !== 3 && (
-                                  <div className="flex items-center gap-3">
+                                  <div className="flex items-center gap-3 w-full sm:w-auto">
                                     <button
                                       onClick={() => {
                                         setIsOpen(true);
                                         setSelectedJob(job);
                                       }}
-                                      className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition shadow-sm"
+                                      className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition shadow-sm"
                                     >
                                       <XCircle className="w-5 h-5" />
                                       Reject
@@ -1557,7 +1451,7 @@ const ClientManagement = () => {
                   {/* Quotation Modal */}
                   {/* Quotation Modal */}
                   {openModalQuetation && selectedJob && (
-                    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 ">
+                    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-sm sm:items-center sm:p-4">
                       <div className="bg-white w-full max-w-4xl rounded-2xl shadow-xl overflow-hidden animate-fadeIn max-h-[100vh] flex flex-col ">
                         {/* Header */}
                         <div
@@ -1621,8 +1515,8 @@ const ClientManagement = () => {
                                         name={field.name}
                                         accept={field.accept}
                                         ref={(el) =>
-                                          (fileInputRefs.current[field.name] =
-                                            el)
+                                        (fileInputRefs.current[field.name] =
+                                          el)
                                         }
                                         onChange={handleFileChange}
                                         className="block w-full text-sm text-gray-700 
@@ -1642,11 +1536,10 @@ const ClientManagement = () => {
                                               )
                                             }
                                             disabled={loadingExtect}
-                                            className={`px-4 py-2 rounded-md text-white ${
-                                              loadingExtect
+                                            className={`px-4 py-2 rounded-md text-white ${loadingExtect
                                                 ? "bg-gray-400 cursor-not-allowed"
                                                 : "bg-blue-600 hover:bg-blue-700"
-                                            }`}
+                                              }`}
                                           >
                                             {loadingExtect
                                               ? "Checking..."
@@ -1658,36 +1551,36 @@ const ClientManagement = () => {
                                     {/* Preview Section */}
                                     {previews[field.name] ===
                                       "imageAttachment" && (
-                                      <div className="relative w-28 h-28 flex-shrink-0 border border-gray-300 rounded-lg overflow-hidden bg-gray-50 dark:bg-gray-700 flex items-center justify-center shadow-sm">
-                                        {/* If it's an image preview (blob URL) */}
-                                        {previews[field.name].startsWith(
-                                          "blob:",
-                                        ) ? (
-                                          <img
-                                            src={previews[field.name]}
-                                            alt="Preview"
-                                            className="max-w-full max-h-full object-contain"
-                                          />
-                                        ) : (
-                                          // Otherwise, treat as PDF preview (show icon + filename)
-                                          <div className="flex flex-col items-center text-center p-2">
-                                            <span className="text-4xl">📄</span>
-                                            <p className="text-xs text-gray-700 dark:text-gray-300 truncate w-24">
-                                              {previews[field.name]}
-                                            </p>
-                                          </div>
-                                        )}
+                                        <div className="relative w-28 h-28 flex-shrink-0 border border-gray-300 rounded-lg overflow-hidden bg-gray-50 dark:bg-gray-700 flex items-center justify-center shadow-sm">
+                                          {/* If it's an image preview (blob URL) */}
+                                          {previews[field.name].startsWith(
+                                            "blob:",
+                                          ) ? (
+                                            <img
+                                              src={previews[field.name]}
+                                              alt="Preview"
+                                              className="max-w-full max-h-full object-contain"
+                                            />
+                                          ) : (
+                                            // Otherwise, treat as PDF preview (show icon + filename)
+                                            <div className="flex flex-col items-center text-center p-2">
+                                              <span className="text-4xl">📄</span>
+                                              <p className="text-xs text-gray-700 dark:text-gray-300 truncate w-24">
+                                                {previews[field.name]}
+                                              </p>
+                                            </div>
+                                          )}
 
-                                        {/* Remove Button */}
-                                        <button
-                                          type="button"
-                                          onClick={() => removeFile(field.name)}
-                                          className="absolute top-1 right-1 bg-red-500 text-white rounded-full p-1 shadow hover:bg-red-600"
-                                        >
-                                          <X className="w-4 h-4" />
-                                        </button>
-                                      </div>
-                                    )}
+                                          {/* Remove Button */}
+                                          <button
+                                            type="button"
+                                            onClick={() => removeFile(field.name)}
+                                            className="absolute top-1 right-1 bg-red-500 text-white rounded-full p-1 shadow hover:bg-red-600"
+                                          >
+                                            <X className="w-4 h-4" />
+                                          </button>
+                                        </div>
+                                      )}
                                   </div>
                                 ) : (
                                   // 🟢 Regular Input (text, number, date, etc.)
@@ -1705,9 +1598,8 @@ const ClientManagement = () => {
                                       }
                                       onChange={handleChange}
                                       placeholder={field.placeholder}
-                                      className={`w-full ${
-                                        field.prefix ? "pl-8" : "pl-3"
-                                      } ${field.suffix ? "pr-10" : "pr-3"} py-2 rounded-lg border border-gray-300 shadow-sm 
+                                      className={`w-full ${field.prefix ? "pl-8" : "pl-3"
+                                        } ${field.suffix ? "pr-10" : "pr-3"} py-2 rounded-lg border border-gray-300 shadow-sm 
               focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition 
               dark:bg-gray-800 dark:text-gray-100`}
                                     />
@@ -1726,7 +1618,7 @@ const ClientManagement = () => {
                           {openBOQModal &&
                             extractData &&
                             extractData.status === "Success" && (
-                              <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 animate-fadeIn">
+                              <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-sm animate-fadeIn sm:items-center sm:p-4">
                                 <div className="bg-white dark:bg-gray-900 w-full max-w-6xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] border border-gray-200 dark:border-gray-700 transition-all duration-300">
                                   {/* Header */}
                                   <div className="flex justify-between items-center px-6 py-4 border-b border-gray-200 dark:border-gray-700 bg-gradient-to-r from-blue-50 to-blue-100 dark:from-gray-800 dark:to-gray-900">
@@ -1931,11 +1823,10 @@ const ClientManagement = () => {
                             type="submit"
                             form="quotation-form"
                             disabled={loadingQuatation}
-                            className={`px-4 py-2 rounded-lg bg-green-600 text-white hover:bg-green-700 shadow-md transition ${
-                              loadingQuatation
+                            className={`px-4 py-2 rounded-lg bg-green-600 text-white hover:bg-green-700 shadow-md transition ${loadingQuatation
                                 ? "opacity-70 cursor-not-allowed"
                                 : ""
-                            }`}
+                              }`}
                           >
                             {loadingQuatation
                               ? "Submitting..."
@@ -1947,7 +1838,7 @@ const ClientManagement = () => {
                   )}
                 </div>
               ) : (
-                <form onSubmit={handleSubmit} className="space-y-6">
+                <form onSubmit={handleSubmit} className="space-y-5 sm:space-y-6">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {/* First Name */}
                     <div>
@@ -1963,8 +1854,7 @@ const ClientManagement = () => {
                             firstName: e.target.value,
                           })
                         }
-                        className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 dark:bg-gray-700 dark:text-white"
-                        className="mt-1 block w-full border rounded-lg px-3 py-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
+                        className="mt-1 block w-full min-h-11 border rounded-lg px-3 py-2 text-base sm:text-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
                         required
                       />
                     </div>
@@ -1979,8 +1869,7 @@ const ClientManagement = () => {
                         onChange={(e) =>
                           setFormData({ ...formData, lastName: e.target.value })
                         }
-                        className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 dark:bg-gray-700 dark:text-white"
-                        className="mt-1 block w-full border rounded-lg px-3 py-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
+                        className="mt-1 block w-full min-h-11 border rounded-lg px-3 py-2 text-base sm:text-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
                         required
                       />
                     </div>
@@ -1995,8 +1884,7 @@ const ClientManagement = () => {
                         onChange={(e) =>
                           setFormData({ ...formData, email: e.target.value })
                         }
-                        className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 dark:bg-gray-700 dark:text-white"
-                        className="mt-1 block w-full border rounded-lg px-3 py-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
+                        className="mt-1 block w-full min-h-11 border rounded-lg px-3 py-2 text-base sm:text-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
                         required
                       />
                     </div>
@@ -2011,8 +1899,7 @@ const ClientManagement = () => {
                         onChange={(e) =>
                           setFormData({ ...formData, phone: e.target.value })
                         }
-                        className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 dark:bg-gray-700 dark:text-white"
-                        className="mt-1 block w-full border rounded-lg px-3 py-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
+                        className="mt-1 block w-full min-h-11 border rounded-lg px-3 py-2 text-base sm:text-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
                         required
                       />
                     </div>
@@ -2029,8 +1916,7 @@ const ClientManagement = () => {
                             userRoleId: Number(e.target.value),
                           })
                         }
-                        className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 dark:bg-gray-700 dark:text-white"
-                        className="mt-1 block w-full border rounded-lg px-3 py-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
+                        className="mt-1 block w-full min-h-11 border rounded-lg px-3 py-2 text-base sm:text-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
                       >
                         <option value="">Select Role</option>
                         {userRole?.map((role) => (
@@ -2050,8 +1936,7 @@ const ClientManagement = () => {
                         onChange={(e) =>
                           setFormData({ ...formData, status: e.target.value })
                         }
-                        className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 dark:bg-gray-700 dark:text-white"
-                        className="mt-1 block w-full border rounded-lg px-3 py-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
+                        className="mt-1 block w-full min-h-11 border rounded-lg px-3 py-2 text-base sm:text-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
                       >
                         <option value="all">Select Status</option>
                         <option value="active">Active</option>
@@ -2075,8 +1960,7 @@ const ClientManagement = () => {
                             ),
                           })
                         }
-                        className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 dark:bg-gray-700 dark:text-white"
-                        className="mt-1 block w-full border rounded-lg px-3 py-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
+                        className="mt-1 block w-full min-h-11 border rounded-lg px-3 py-2 text-base sm:text-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
                       >
                         {" "}
                         <option value="">Select Category</option>
@@ -2100,8 +1984,7 @@ const ClientManagement = () => {
                             vendorId: Number(e.target.value),
                           })
                         }
-                        className="mt-1 block w-full border border-gray-300 rounded-md px-3 py-2 dark:bg-gray-700 dark:text-white"
-                        className="mt-1 block w-full border rounded-lg px-3 py-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
+                        className="mt-1 block w-full min-h-11 border rounded-lg px-3 py-2 text-base sm:text-sm focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
                       >
                         <option value="">Select Vendor</option>
                         {vendor?.map((v) => (
@@ -2118,7 +2001,7 @@ const ClientManagement = () => {
                     <label className="block text-sm font-medium text-gray-700 mb-2">
                       Skills
                     </label>
-                    <div className="flex flex-wrap gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       {skills?.map((skill) => {
                         // Find if this skill is selected; do NOT use fallback object
                         const selected = (formData.skills ?? []).find(
@@ -2127,7 +2010,7 @@ const ClientManagement = () => {
                         return (
                           <div
                             key={skill.id}
-                            className="flex flex-col sm:flex-row items-start sm:items-center gap-2 border rounded-lg px-3 py-2"
+                            className="flex flex-col sm:flex-row items-start sm:items-center gap-2 border rounded-lg px-3 py-3 sm:py-2"
                           >
                             <label className="flex items-center gap-2">
                               <input
@@ -2166,7 +2049,7 @@ const ClientManagement = () => {
                               <select
                                 value={
                                   selected.level !== undefined &&
-                                  selected.level !== null
+                                    selected.level !== null
                                     ? selected.level
                                     : ""
                                 }
@@ -2176,16 +2059,16 @@ const ClientManagement = () => {
                                   ).map((s) =>
                                     Number(s.id) === Number(skill.id)
                                       ? {
-                                          ...s,
-                                          level: Number(e.target.value),
-                                          levelName:
-                                            Object.keys(SkillLevel).find(
-                                              (key) =>
-                                                SkillLevel[
-                                                  key as keyof typeof SkillLevel
-                                                ] === Number(e.target.value),
-                                            ) || "",
-                                        }
+                                        ...s,
+                                        level: Number(e.target.value),
+                                        levelName:
+                                          Object.keys(SkillLevel).find(
+                                            (key) =>
+                                              SkillLevel[
+                                              key as keyof typeof SkillLevel
+                                              ] === Number(e.target.value),
+                                          ) || "",
+                                      }
                                       : s,
                                   );
                                   setFormData({
@@ -2193,7 +2076,7 @@ const ClientManagement = () => {
                                     skills: updatedSkills,
                                   });
                                 }}
-                                className="border border-gray-300 rounded-md px-2 py-1 dark:bg-gray-700 dark:text-white"
+                                className="w-full sm:w-auto border border-gray-300 rounded-md px-2 py-2 sm:py-1 dark:bg-gray-700 dark:text-white"
                               >
                                 <option value="">Level</option>
                                 {Object.entries(SkillLevel).map(
@@ -2224,25 +2107,25 @@ const ClientManagement = () => {
             )}
             {/* ===== Footer (Fixed) ===== */}
             {modalType !== "view" && (
-              <div className="flex justify-end gap-3 pt-4 px-4 py-4">
+              <div className="shrink-0 border-t bg-white px-4 sm:px-6 py-3 sm:py-4 flex flex-col-reverse sm:flex-row sm:justify-end gap-3">
                 <button
                   type="button"
                   onClick={() => setShowModal(false)}
-                  className="px-4 py-2 border rounded-md"
+                  className="w-full sm:w-auto px-4 py-2.5 border rounded-md"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   onClick={handleSubmit}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-md"
+                  className="w-full sm:w-auto px-4 py-2.5 bg-blue-600 text-white rounded-md"
                 >
                   {modalType === "add" ? "Add Client" : "Update Client"}
                 </button>
               </div>
             )}
             {isOpen && (
-              <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+              <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-sm sm:items-center sm:p-4">
                 <div className="bg-white rounded-xl shadow-lg w-full max-w-md p-6">
                   <h2 className="text-lg font-semibold text-gray-800 dark:text-white">
                     Reject Job
@@ -2285,7 +2168,7 @@ const ClientManagement = () => {
         </div>
       )}
       {openModal && selectedRow !== null && modalConfig && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-sm sm:items-center sm:p-4">
           <div className="bg-white rounded-2xl shadow-lg p-6 w-full max-w-md">
             <h2 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
               {modalConfig.icon}
@@ -2346,7 +2229,7 @@ const ClientManagement = () => {
       )}
 
       {openModalAssign && selectedRow !== null && assing && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-sm sm:items-center sm:p-4">
           <div className="bg-white rounded-2xl shadow-lg p-6 w-full max-w-md">
             <div className="mt-4">
               <label className="block text-sm font-medium text-gray-700 mb-2 dark:text-white">
@@ -2436,7 +2319,7 @@ const ClientManagement = () => {
       )}
 
       {showModalAccept && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-sm sm:items-center sm:p-4">
           <div className="bg-white rounded-xl shadow-lg w-full max-w-md p-6">
             {/* Header */}
             <div className="flex justify-between items-center mb-4">
@@ -2492,7 +2375,7 @@ const ClientManagement = () => {
 
       {/* Materials Modal */}
       {isMaterialsOpen && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-sm sm:items-center sm:p-4">
           <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-full max-w-2xl p-8 animate-fadeIn">
             {/* Header */}
             <div className="flex justify-between items-center border-b pb-4 mb-4">
@@ -2559,11 +2442,10 @@ const ClientManagement = () => {
                 <button
                   onClick={handleMaterialAdded}
                   disabled={loadingAdd}
-                  className={`w-full px-5 py-3 rounded-lg text-white font-semibold text-base transition shadow ${
-                    loadingAdd
+                  className={`w-full px-5 py-3 rounded-lg text-white font-semibold text-base transition shadow ${loadingAdd
                       ? "bg-gray-400 cursor-not-allowed"
                       : "bg-blue-600 hover:bg-blue-500"
-                  }`}
+                    }`}
                 >
                   {loadingAdd ? "Submitting..." : "Submit Selected Materials"}
                 </button>
@@ -2624,11 +2506,10 @@ const ClientManagement = () => {
                 <button
                   onClick={handleSubmitMaterial}
                   disabled={loadingUpload || !file}
-                  className={`mt-4 w-full px-4 py-2 rounded-md text-white font-medium transition ${
-                    loadingUpload || !file
+                  className={`mt-4 w-full px-4 py-2 rounded-md text-white font-medium transition ${loadingUpload || !file
                       ? "bg-gray-400 cursor-not-allowed"
                       : "bg-blue-600 hover:bg-blue-500"
-                  }`}
+                    }`}
                 >
                   {loadingUpload ? "Uploading..." : "Submit File"}
                 </button>

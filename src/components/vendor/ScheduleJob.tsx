@@ -540,88 +540,141 @@ export default function ScheduleJobDashboard() {
             <TableSkeleton />
           ) : (
             <div className="card">
-              <div className=" border-b border-gray-200">
-                {/* 🔎 Search + Filters + Export */}
-                <div className="p-4 border-b border-gray-200">
-                  <div className="flex flex-col sm:flex-row gap-3">
-                    <div className="flex-1 max-w-sm">
-                      <div className="relative">
-                        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
-                        <input
-                          type="text"
-                          placeholder="Search users..."
-                          value={searchTerm}
-                          onChange={(e) => setSearchTerm(e.target.value)}
-                          className="w-full pl-10 pr-4 py-2 dark:text-white dark:bg-gray-700 
-                   border border-gray-300 rounded-lg 
-                   focus:ring-2 focus:ring-blue-500 
-                   focus:border-transparent text-sm"
-                        />
-                      </div>
-                    </div>
-                    <div className="flex flex-wrap gap-2 items-center">
-                      <select
-                        value={priorityFilter}
-                        onChange={(e) => setPriorityFilter(e.target.value)}
-                        className="px-3 py-2 border dark:text-white dark:bg-gray-700 border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm min-w-[120px]"
-                      >
-                        <option value="">All Priority</option>
-                        {jobPrioriti?.map((role) => {
-                          return (
-                            <option key={role?.id} value={role?.id}>
-                              {role?.name}
-                            </option>
-                          );
-                        })}
-                      </select>
-                      <select
-                        value={statusFilter}
-                        onChange={(e) => setStatusFilter(e.target.value)}
-                        className="px-3 py-2 border dark:text-white dark:bg-gray-700 border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm min-w-[120px]"
-                      >
-                        <option value="">All Status</option>
-                        {status?.map((role) => {
-                          return (
-                            <option key={role.id} value={role.id}>
-                              {role.name}
-                            </option>
-                          );
-                        })}
-                      </select>
-                    </div>
-                    <div className="flex flex-wrap gap-2 items-center">
-                      <select
-                        value={priorityFilter}
-                        onChange={(e) => setPriorityFilter(e.target.value)}
-                        className="px-3 py-2 border dark:text-white dark:bg-gray-700 border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm min-w-[120px]"
-                      >
-                        <option value="">All Jobs</option>
-                        {jobOptions?.map((role) => {
-                          return (
-                            <option key={role?.id} value={role?.id}>
-                              {role?.title}
-                            </option>
-                          );
-                        })}
-                      </select>
-                      <select
-                        value={statusFilter}
-                        onChange={(e) => setStatusFilter(e.target.value)}
-                        className="px-3 py-2 border dark:text-white dark:bg-gray-700 border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm min-w-[120px]"
-                      >
-                        <option value="">All Status</option>
-                        {status?.map((role) => {
-                          return (
-                            <option key={role.id} value={role.id}>
-                              {role.name}
-                            </option>
-                          );
-                        })}
-                      </select>
-                    </div>
-                  </div>
-                </div>
-              </div>
+              <div className="border-b border-gray-200 bg-white dark:bg-gray-900">
+  {/* 🔎 Search + Filters + Export */}
+  <div className=" sm:p-4 border-b border-gray-200">
+    <div className="flex flex-col gap-3">
+
+      {/* 🔍 Search */}
+      <div className="w-full">
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+          <input
+            type="text"
+            placeholder="Search users..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="
+              w-full h-10
+              pl-10 pr-4
+              text-sm
+              border border-gray-300
+              rounded-xl
+              bg-white dark:bg-gray-700
+              dark:text-white
+              focus:ring-2 focus:ring-blue-500
+              focus:border-transparent
+              outline-none
+            "
+          />
+        </div>
+      </div>
+
+      {/* 🎯 Filters Group 1 */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <select
+          value={priorityFilter}
+          onChange={(e) => setPriorityFilter(e.target.value)}
+          className="
+            w-full h-10
+            px-3
+            text-sm
+            border border-gray-300
+            rounded-xl
+            bg-white dark:bg-gray-700
+            dark:text-white
+            focus:ring-2 focus:ring-blue-500
+            focus:border-transparent
+            outline-none
+          "
+        >
+          <option value="">All Priority</option>
+          {jobPrioriti?.map((role) => (
+            <option key={role?.id} value={role?.id}>
+              {role?.name}
+            </option>
+          ))}
+        </select>
+
+        <select
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+          className="
+            w-full h-10
+            px-3
+            text-sm
+            border border-gray-300
+            rounded-xl
+            bg-white dark:bg-gray-700
+            dark:text-white
+            focus:ring-2 focus:ring-blue-500
+            focus:border-transparent
+            outline-none
+          "
+        >
+          <option value="">All Status</option>
+          {status?.map((role) => (
+            <option key={role.id} value={role.id}>
+              {role.name}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {/* 🎯 Filters Group 2 */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <select
+          value={priorityFilter}
+          onChange={(e) => setPriorityFilter(e.target.value)}
+          className="
+            w-full h-10
+            px-3
+            text-sm
+            border border-gray-300
+            rounded-xl
+            bg-white dark:bg-gray-700
+            dark:text-white
+            focus:ring-2 focus:ring-blue-500
+            focus:border-transparent
+            outline-none
+          "
+        >
+          <option value="">All Jobs</option>
+          {jobOptions?.map((role) => (
+            <option key={role?.id} value={role?.id}>
+              {role?.title}
+            </option>
+          ))}
+        </select>
+
+        <select
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+          className="
+            w-full h-10
+            px-3
+            text-sm
+            border border-gray-300
+            rounded-xl
+            bg-white dark:bg-gray-700
+            dark:text-white
+            focus:ring-2 focus:ring-blue-500
+            focus:border-transparent
+            outline-none
+          "
+        >
+          <option value="">All Status</option>
+          {status?.map((role) => (
+            <option key={role.id} value={role.id}>
+              {role.name}
+            </option>
+          ))}
+        </select>
+      </div>
+
+    </div>
+  </div>
+</div>
               <ViewLocationModal
                 isOpen={isViewOpen}
                 onClose={() => setIsViewOpen(false)}
@@ -632,134 +685,182 @@ export default function ScheduleJobDashboard() {
                 }
               />
               {/* 📋 Job Table */}
-              <div className="table-container">
-                {jobs.length > 0 ? (
-                  <table className="min-w-full divide-y divide-gray-200">
-                    <thead className="bg-gray-50 dark:bg-gray-700">
-                      <tr>
-                        {[
-                          { key: "title", label: "Title" },
-                          { key: "category", label: "Category" },
-                          { key: "priority", label: "Priority" },
-                          { key: "status", label: "Status" },
-                          { key: "location", label: "Location" },
-                          { key: "client", label: "Client" },
-                          { key: "start", label: "Start" },
-                          { key: "end", label: "End" },
-                        ].map((col) => (
-                          <th
-                            key={col.key}
-                            className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer select-none"
-                          >
-                            {col.label}
-                          </th>
-                        ))}
-                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                          Actions
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200">
-                      {jobs.map((job) => (
-                        <tr
-                          key={job.id}
-                          className="hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-                        >
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">
-                            {job.title}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap">
-                            {job.categoryName}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap">
-                            <span
-                              className={`px-2 py-1 text-xs font-semibold rounded-full
-      ${
-        job.priorityName === "High"
-          ? "bg-red-100 text-red-700"
-          : job.priorityName === "Medium"
-            ? "bg-yellow-100 text-yellow-700"
-            : job.priorityName === "Low"
-              ? "bg-green-100 text-green-700"
-              : "bg-gray-100 text-gray-700"
-      }`}
-                            >
-                              {job.priorityName}
-                            </span>
-                          </td>
+           <div className="table-container">
 
-                          <td className="px-6 py-4 whitespace-nowrap">
-                            <span
-                              className={`px-2 py-1 text-xs font-semibold rounded-full
-      ${
-        job.statusName === "Completed"
-          ? "bg-green-100 text-green-700"
-          : job.statusName === "InProgress"
-            ? "bg-yellow-100 text-yellow-700"
-            : job.statusName === "Cancelled"
-              ? "bg-red-100 text-red-700"
-              : job.statusName === "Assigned"
-                ? "bg-blue-100 text-blue-700"
-                : job.statusName === "Pending"
-                  ? "bg-gray-100 text-gray-700"
-                  : "bg-purple-100 text-purple-700"
-      }`}
-                            >
-                              {job.statusName}
-                            </span>
-                          </td>
+  {jobs.length > 0 ? (
+    <>
+      {/* ================= DESKTOP TABLE ================= */}
+      <div className="hidden md:block overflow-x-auto">
+        <table className="min-w-full divide-y divide-gray-200">
+          <thead className="bg-gray-50 dark:bg-gray-700">
+            <tr>
+              {[
+                { key: "title", label: "Title" },
+                { key: "category", label: "Category" },
+                { key: "priority", label: "Priority" },
+                { key: "status", label: "Status" },
+                { key: "location", label: "Location" },
+                { key: "client", label: "Client" },
+                { key: "start", label: "Start" },
+                { key: "end", label: "End" },
+              ].map((col) => (
+                <th
+                  key={col.key}
+                  className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                >
+                  {col.label}
+                </th>
+              ))}
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                Actions
+              </th>
+            </tr>
+          </thead>
 
-                          <td className="px-6 py-4 whitespace-nowrap flex items-center">
-                            <MapPin
-                              onClick={() => {
-                                setIsViewOpen(true);
-                                setSelectedJob(job);
-                              }}
-                              className="w-4 h-4 mr-2 text-blue-500 cursor-pointer"
-                            />{" "}
-                            <span title={job?.location}>
-                              {job?.location?.length > 5
-                                ? `${job?.location?.substring(0, 15)}...`
-                                : job?.location}
-                            </span>
-                          </td>
+          <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200">
+            {jobs.map((job) => (
+              <tr
+                key={job.id}
+                className="hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+              >
+                <td className="px-6 py-4 text-sm dark:text-gray-100">
+                  {job.title}
+                </td>
+                <td className="px-6 py-4">{job.categoryName}</td>
 
-                          <td className="px-6 py-4 whitespace-nowrap">
-                            {job?.clientName}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap">
-                            {new Date(job.start).toLocaleString()}
-                          </td>
+                <td className="px-6 py-4">
+                  <span className={`px-2 py-1 text-xs font-semibold rounded-full
+                    ${job.priorityName === "High"
+                      ? "bg-red-100 text-red-700"
+                      : job.priorityName === "Medium"
+                      ? "bg-yellow-100 text-yellow-700"
+                      : "bg-green-100 text-green-700"
+                    }`}>
+                    {job.priorityName}
+                  </span>
+                </td>
 
-                          <td className="px-6 py-4 whitespace-nowrap">
-                            {new Date(job.end).toLocaleString()}
-                          </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm font-medium flex gap-2">
-                            <button
-                              onClick={() => handleEdit(job)}
-                              className="text-green-600 hover:text-green-800"
-                            >
-                              <Edit2 className="w-4 h-4" />
-                            </button>
-                            <button
-                              onClick={() => deleteJob(job.id)}
-                              className="text-red-600 hover:text-red-800"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                ) : (
-                  // Empty State
-                  <div className="flex flex-col items-center justify-center py-10 text-gray-500">
-                    <CalendarDays className="w-6 h-6 mb-2" />
-                    <p className="text-sm">No jobs scheduled yet</p>
-                  </div>
-                )}
-              </div>
+                <td className="px-6 py-4">
+                  <span className={`px-2 py-1 text-xs font-semibold rounded-full
+                    ${job.statusName === "Completed"
+                      ? "bg-green-100 text-green-700"
+                      : job.statusName === "InProgress"
+                      ? "bg-yellow-100 text-yellow-700"
+                      : job.statusName === "Cancelled"
+                      ? "bg-red-100 text-red-700"
+                      : job.statusName === "Assigned"
+                      ? "bg-blue-100 text-blue-700"
+                      : "bg-gray-100 text-gray-700"
+                    }`}>
+                    {job.statusName}
+                  </span>
+                </td>
+
+                <td className="px-6 py-4">{job.location}</td>
+                <td className="px-6 py-4">{job.clientName}</td>
+                <td className="px-6 py-4">{new Date(job.start).toLocaleString()}</td>
+                <td className="px-6 py-4">{new Date(job.end).toLocaleString()}</td>
+
+                <td className="px-6 py-4 flex gap-2">
+                  <button onClick={() => handleEdit(job)} className="text-green-600">
+                    <Edit2 className="w-4 h-4" />
+                  </button>
+                  <button onClick={() => deleteJob(job.id)} className="text-red-600">
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {/* ================= MOBILE CARD VIEW ================= */}
+      <div className="md:hidden  mt-2">
+        {jobs.map((job) => (
+          <div
+            key={job.id}
+            className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border p-4 space-y-3"
+          >
+            {/* Title + Priority */}
+            <div className="flex justify-between items-start">
+              <h3 className="font-semibold text-gray-800 dark:text-white text-sm">
+                {job.title}
+              </h3>
+
+              <span className={`px-2 py-1 text-xs rounded-full font-medium
+                ${job.priorityName === "High"
+                  ? "bg-red-100 text-red-700"
+                  : job.priorityName === "Medium"
+                  ? "bg-yellow-100 text-yellow-700"
+                  : "bg-green-100 text-green-700"
+                }`}>
+                {job.priorityName}
+              </span>
+            </div>
+
+            {/* Category + Status */}
+            <div className="flex justify-between text-xs">
+              <span className="text-gray-500">{job.categoryName}</span>
+              <span className={`px-2 py-1 rounded-full font-medium
+                ${job.statusName === "Completed"
+                  ? "bg-green-100 text-green-700"
+                  : job.statusName === "InProgress"
+                  ? "bg-yellow-100 text-yellow-700"
+                  : job.statusName === "Cancelled"
+                  ? "bg-red-100 text-red-700"
+                  : job.statusName === "Assigned"
+                  ? "bg-blue-100 text-blue-700"
+                  : "bg-gray-100 text-gray-700"
+                }`}>
+                {job.statusName}
+              </span>
+            </div>
+
+            {/* Location */}
+            <div className="flex items-center text-xs text-gray-600 dark:text-gray-300">
+              <MapPin
+                onClick={() => {
+                  setIsViewOpen(true);
+                  setSelectedJob(job);
+                }}
+                className="w-4 h-4 mr-2 text-blue-500"
+              />
+              {job.location}
+            </div>
+
+            {/* Client */}
+            <div className="text-xs text-gray-600 dark:text-gray-300">
+              Client: {job.clientName}
+            </div>
+
+            {/* Dates */}
+            <div className="text-xs text-gray-500">
+              Start: {new Date(job.start).toLocaleString()}
+              <br />
+              End: {new Date(job.end).toLocaleString()}
+            </div>
+
+            {/* Actions */}
+            <div className="flex justify-end gap-4 pt-2 border-t">
+              <button onClick={() => handleEdit(job)} className="text-green-600">
+                <Edit2 className="w-4 h-4" />
+              </button>
+              <button onClick={() => deleteJob(job.id)} className="text-red-600">
+                <Trash2 className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </>
+  ) : (
+    <div className="flex flex-col items-center justify-center py-10 text-gray-500">
+      <CalendarDays className="w-6 h-6 mb-2" />
+      <p className="text-sm">No jobs scheduled yet</p>
+    </div>
+  )}
+</div>
 
               {/* 📌 Pagination */}
               <div className="flex items-center justify-between border-t border-gray-200 bg-white px-4 py-3 sm:px-6">
@@ -1150,11 +1251,11 @@ export default function ScheduleJobDashboard() {
               /* -------------------- FORM VIEW -------------------- */
               <div className="h-[87vh]  flex flex-col">
 
-            <form onSubmit={handleSubmit} className=" flex-1 overflow-y-auto px-1 space-y-4 sm:space-y-6">
+            <form onSubmit={handleSubmit} className=" flex-1 overflow-y-auto px-1  sm:space-y-6">
 
   {/* ================= JOB CARD ================= */}
   <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm">
-    <label className="text-sm font-semibold text-gray-800 dark:text-gray-200 mb-2 block flex-1 overflow-y-auto px-1 space-y-4 sm:space-y-6">
+    <label className="text-sm font-semibold text-gray-800 dark:text-gray-200 mb-2 block flex-1 overflow-y-auto px-1  sm:space-y-6">
       {editingJobId ? "Job" : "Select Job"}
     </label>
 
@@ -1213,7 +1314,7 @@ export default function ScheduleJobDashboard() {
   </div>
 
   {/* ================= ASSIGN SECTION ================= */}
-  <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm space-y-4">
+  <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm ">
 
     <h3 className="font-semibold text-gray-800 dark:text-gray-200">
       Assignment
@@ -1289,7 +1390,7 @@ export default function ScheduleJobDashboard() {
   </div>
 
   {/* ================= DATE ================= */}
-  <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm space-y-4">
+  <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm ">
     <div>
       <label className="text-sm mb-1 block">Start Time</label>
       <input

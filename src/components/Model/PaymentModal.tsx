@@ -15,23 +15,24 @@ const PaymentModal = ({ amount, onClose, selectedPlan }) => {
     }
 
     return (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
-            <div className="bg-white p-6 rounded-2xl shadow-xl w-full max-w-md">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-sm sm:items-center sm:p-4">
+            <div className="w-full max-w-md rounded-t-[28px] bg-white p-5 shadow-2xl dark:bg-gray-950 sm:rounded-3xl sm:p-6">
+                <div className="mx-auto mb-5 h-1.5 w-12 rounded-full bg-gray-300 dark:bg-gray-700 sm:hidden" />
                 <h2 className="text-xl font-bold mb-4">Payment for {selectedPlan?.name}</h2>
 
-                <div className="border p-3 rounded-xl mb-4">
+                <div className="mb-4 rounded-2xl border p-4">
                     <CardElement />
                 </div>
 
                 <button
-                    className="w-full py-3 bg-blue-600 text-white rounded-xl font-semibold hover:bg-blue-700"
+                    className="h-12 w-full rounded-2xl bg-blue-600 px-4 font-semibold text-white hover:bg-blue-700"
                     onClick={handlePay}
                 >
                     Pay ${user?.currencySymbol} {amount}
                 </button>
 
                 <button
-                    className="w-full mt-3 py-2 text-gray-600 border border-gray-300 rounded-xl hover:bg-gray-50"
+                    className="mt-3 h-12 w-full rounded-2xl border border-gray-300 px-4 font-semibold text-gray-600 hover:bg-gray-50"
                     onClick={onClose}
                 >
                     Cancel

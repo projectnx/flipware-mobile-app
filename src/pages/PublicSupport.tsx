@@ -358,8 +358,9 @@ export default function PublicSupportPage() {
                     </form>
 
                     {showModal && (
-                        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
-                            <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 max-w-md w-full text-center">
+                        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-sm sm:items-center sm:p-4">
+                            <div className="w-full max-w-md rounded-t-[28px] bg-white p-5 text-center shadow-2xl dark:bg-gray-800 sm:rounded-3xl sm:p-6">
+                                <div className="mx-auto mb-5 h-1.5 w-12 rounded-full bg-gray-300 dark:bg-gray-600 sm:hidden" />
                                 <h2 className="text-xl font-semibold mb-4 text-gray-900 dark:text-gray-100">
                                     Your Ticket Number
                                 </h2>
@@ -376,7 +377,7 @@ export default function PublicSupportPage() {
                                 <div className="mt-6 flex justify-center gap-4">
                                     <button
                                         onClick={() => navigate("/")}
-                                        className="px-4 py-2 bg-green-600 text-white rounded"
+                                        className="h-12 w-full rounded-2xl bg-green-600 px-4 font-semibold text-white sm:w-auto"
                                     >
                                         Go Home
                                     </button>

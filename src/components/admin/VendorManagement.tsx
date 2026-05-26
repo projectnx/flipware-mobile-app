@@ -28,8 +28,17 @@ import ViewLocationModal from "../Model/MapViewLocationModel";
 import { useLocation } from "react-router-dom";
 import ModuleStatsTabs from "../../pages/ModulePage";
 import TableSkeleton from "../../services/TableSkeleton";
+import { useAuth } from "../../contexts/AuthContext";
+import {
+  MobileButton,
+  MobileCard,
+  MobileField,
+  MobileHeader,
+  MobileSelect,
+} from "../ui/mobile";
 const VendorManagement = () => {
   const { state } = useLocation();
+  const { user } = useAuth();
 
   const [searchTerm, setSearchTerm] = useState(state?.query || "");
   const [statusFilter, setStatusFilter] = useState(state?.status || "all");
@@ -313,7 +322,7 @@ const VendorManagement = () => {
       }
     } catch (error: any) {
       showError(
-        error?.response?.data?.message || "Error fetching supplier documents"
+        error?.response?.data?.message || "Error fetching supplier documents",
       );
       console.error("Error fetching supplier documents:", error);
       setSelectedVendor(null);
@@ -345,7 +354,7 @@ const VendorManagement = () => {
         formDataData.append("BusinessAddress", formData.businessAddress);
       formDataData.append(
         "WebSite",
-        formData?.webSite ? formData?.webSite : ""
+        formData?.webSite ? formData?.webSite : "",
       );
       formDataData.append("BusinessDescription", formData.businessDescription);
       formDataData.append("CompanyLogo", formData?.companyLogo);
@@ -371,7 +380,7 @@ const VendorManagement = () => {
           PageSize: pageSize,
           SortColumn: sortColumn,
           SortOrder: sortOrder,
-          Type: typeFilter
+          Type: typeFilter,
         });
         setShowModal(false);
       }
@@ -384,7 +393,7 @@ const VendorManagement = () => {
 
   const handleAction = async (
     id: number,
-    type: "approve" | "reject" | "delete"
+    type: "approve" | "reject" | "delete",
   ) => {
     try {
       setLoadingStatus(true);
@@ -404,7 +413,7 @@ const VendorManagement = () => {
             ? "Supplier approved successfully ✅"
             : type === "reject"
               ? "Supplier rejected ❌"
-              : "Supplier deleted 🗑️"
+              : "Supplier deleted 🗑️",
         );
         setOpenModal(false); // ✅ close modal
         GetVendorList();
@@ -460,7 +469,7 @@ const VendorManagement = () => {
       PageSize: pageSize,
       SortColumn: sortColumn,
       SortOrder: sortOrder,
-      Type: typeFilter
+      Type: typeFilter,
     });
   }, [
     categoryFilter,
@@ -470,19 +479,18 @@ const VendorManagement = () => {
     pageSize,
     sortColumn,
     sortOrder,
-    typeFilter
+    typeFilter,
   ]);
-
   console.log("selectedVendor", selectedVendor);
   return (
-   <div className="w-full">
+      <div className="w-full">
   {/* Header */}
   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-    <div>
-      <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
+        <div>
+          <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
         Supplier Management
       </h1>
-      <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400">
+          <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400">
         Manage supplier applications and partnerships
       </p>
     </div>
@@ -496,8 +504,7 @@ const VendorManagement = () => {
   {/* Loader */}
   {loading ? (
     <TableSkeleton />
-  ) : (
-    <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm mt-4 overflow-hidden">
+  ) : ( <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm mt-4 overflow-hidden">
       {/* Filters */}
       <div className="p-4 sm:p-6 border-b border-gray-200 dark:border-gray-700">
         <div className="flex flex-col lg:flex-row gap-3 lg:items-center">
@@ -572,7 +579,7 @@ const VendorManagement = () => {
 
       {/* ================== TABLE (Desktop) ================== */}
       <div className="hidden md:block overflow-x-auto">
-        {vendorsData?.items?.length > 0 ? (
+        {vendorsData?.length > 0 ? (
           <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
             <thead className="bg-gray-50 dark:bg-gray-800">
               <tr>
@@ -604,7 +611,7 @@ const VendorManagement = () => {
             </thead>
 
             <tbody className="bg-white dark:bg-gray-900 divide-y divide-gray-200 dark:divide-gray-700">
-              {vendorsData?.items?.map((vendor) => (
+              {vendorsData?.map((vendor) => (
                 <tr
                   key={vendor.id}
                   className="hover:bg-gray-50 dark:hover:bg-gray-800 transition"
@@ -737,9 +744,9 @@ const VendorManagement = () => {
 
       {/* ================== MOBILE CARD LIST ================== */}
       <div className="block md:hidden">
-  {vendorsData?.items?.length > 0 ? (
+  {vendorsData?.length > 0 ? (
     <div className="p-3 space-y-4">
-      {vendorsData?.items?.map((vendor) => (
+      {vendorsData?.map((vendor) => (
         <div
           key={vendor.id}
           className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-2xl shadow-sm overflow-hidden"
@@ -973,7 +980,7 @@ const VendorManagement = () => {
 
   {/* ================== MAIN VENDOR MODAL ================== */}
   {showModal && (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 px-3">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-sm sm:items-center sm:px-3">
       <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-full md:w-3/4 lg:w-2/3 max-h-[92vh] flex flex-col relative overflow-hidden">
         {/* ===== Loading Overlay ===== */}
         {loadingModel && (
@@ -1476,7 +1483,7 @@ const VendorManagement = () => {
 
           {/* ================= DOC PREVIEW MODAL ================= */}
           {openDoc && currentDoc && (
-            <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 px-3">
+            <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 backdrop-blur-sm sm:items-center sm:px-3">
               <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-full max-w-5xl h-[85vh] flex flex-col border border-gray-200 dark:border-gray-700 overflow-hidden">
                 {/* Header */}
                 <div className="flex justify-between items-center px-5 sm:px-6 py-4 border-b border-gray-200 dark:border-gray-700 bg-gray-900">
@@ -1561,7 +1568,7 @@ const VendorManagement = () => {
 
   {/* ================= CONFIRM ACTION MODAL ================= */}
   {openModal && selectedVendor !== null && modalConfig && (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 px-3">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-sm sm:items-center sm:px-3">
       <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-lg p-6 w-full max-w-md border border-gray-200 dark:border-gray-700">
         <h2 className="text-lg sm:text-xl font-semibold text-gray-800 dark:text-white flex items-center gap-2">
           {modalConfig.icon}

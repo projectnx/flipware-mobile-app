@@ -38,13 +38,14 @@ import {
   FileText,
   Edit2,
   Trash2,
+  AlertCircle,
 } from "lucide-react";
 import { apiService, BASE_URL } from "../../services/api";
 import { showError, showSuccess } from "../../services/toast";
 import { useAuth } from "../../contexts/AuthContext";
 import { formatDistanceToNow } from "date-fns";
 import TableSkeleton from "../../services/TableSkeleton";
-
+import ModuleStatsTabs from "../../pages/ModulePage";
 const tooltips = [
   "Terrible",
   "Bad",
@@ -164,13 +165,13 @@ const VendorJobManagement = () => {
   const [notes, setNotes] = useState([]);
   const [loadingModel, setLoadingModel] = useState(false);
   const [feedback, setFeedback] = useState({
-    jobId: selectedJob?.id,
-    vendorId: selectedJob?.vendorId,
-    clientId: selectedJob?.clientId,
     onTimeRate: 0,
     costingRate: 0,
     professionalismRate: 0,
     comments: "",
+     jobId: selectedJob?.id,
+    vendorId: selectedJob?.vendorId,
+    clientId: selectedJob?.clientId,
   });
 
   const [formData, setFormData] = useState({
@@ -309,6 +310,11 @@ const VendorJobManagement = () => {
         costingRate: 0,
         professionalismRate: 0,
         comments: "",
+        jobId: user?.id,
+        vendorId: user?.vendorId,
+        clientId: user?.clientId,
+        customerId: user?.customerId
+
       });
       return;
     } else {
@@ -339,13 +345,14 @@ const VendorJobManagement = () => {
     setOpenDoc(true);
   };
 
-  const handleFeeback = async () => {
+   const handleFeeback = async () => {
     try {
       setIsLoadingFeedback(true);
       const data = {
-        jobId: selectedJob?.id,
-        vendorId: selectedJob?.vendorId,
-        clientId: selectedJob?.clientId,
+        jobId: feedback?.jobId,
+        vendorId: feedback?.vendorId,
+        clientId: feedback?.clientId,
+        customerId:feedback?.customerId,
         onTimeRate: feedback?.onTimeRate,
         costingRate: feedback?.costingRate,
         professionalismRate: feedback?.professionalismRate,
@@ -369,6 +376,7 @@ const VendorJobManagement = () => {
         jobId: 0,
         vendorId: 0,
         clientId: 0,
+        customerId:0,
         onTimeRate: 0,
         costingRate: 0,
         professionalismRate: 0,
@@ -722,45 +730,9 @@ const VendorJobManagement = () => {
     GetJobProritiesList();
     GetCategroiesList();
     GetJobprioritiesList();
-    GetUserbyVendorId();
-    GetTeambyVendorId();
+    // GetUserbyVendorId();
+    // GetTeambyVendorId();
   }, []);
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    try {
-      setIsLoading(true);
-      const res = await apiService.createJob(formData); // ⬅️ send formData
-      if (res?.statusCode == 200) {
-        showSuccess("Job created successfully!");
-        setIsLoading(false);
-
-        setShowModalAdd(false); // close modal
-        setFormData({
-          title: "",
-          description: "",
-          location: "",
-          coordinates: "", // You might fill this later from a map input
-          categoryId: "",
-          priority: "",
-          dueDate: "",
-          estimatedHours: "",
-          vendorId: "", // add vendor dropdown if needed
-          teamId: 0,
-          assignedUserId: 0,
-          cost: "",
-        });
-      } else {
-        showError(res?.message || "Failed to create job");
-        setIsLoading(false);
-      }
-    } catch (error: any) {
-      console.error(error);
-      setIsLoading(false);
-
-      showError(error?.message || "Something went wrong!");
-    }
-  };
 
   useEffect(() => {
     GetJobList({
@@ -808,9 +780,9 @@ const VendorJobManagement = () => {
   };
 
   return (
-    <div className="">
+    <div className="w-full">
       {/* Header */}
-      <div className="flex items-center justify-between">
+       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Job Management</h1>
           <p className="text-gray-600">
@@ -819,343 +791,556 @@ const VendorJobManagement = () => {
         </div>
       </div>
 
-      {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-6 mt-4">
-        <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
-          <div className="flex items-center">
-            <div className="bg-green-100 p-3 rounded-lg">
-              <Briefcase className="w-6 h-6 text-green-600" />
-            </div>
-            <div className="ml-4">
-              <p className="text-sm font-medium text-gray-600">Total Jobs</p>
-              <p className="text-2xl font-semibold text-gray-900">47</p>
-            </div>
-          </div>
-        </div>
-        <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
-          <div className="flex items-center">
-            <div className="bg-yellow-100 p-3 rounded-lg">
-              <Clock className="w-6 h-6 text-yellow-600" />
-            </div>
-            <div className="ml-4">
-              <p className="text-sm font-medium text-gray-600">Pending</p>
-              <p className="text-2xl font-semibold text-gray-900">8</p>
-            </div>
-          </div>
-        </div>
-        <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
-          <div className="flex items-center">
-            <div className="bg-purple-100 p-3 rounded-lg">
-              <AlertTriangle className="w-6 h-6 text-purple-600" />
-            </div>
-            <div className="ml-4">
-              <p className="text-sm font-medium text-gray-600">In Progress</p>
-              <p className="text-2xl font-semibold text-gray-900">12</p>
-            </div>
-          </div>
-        </div>
-        <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
-          <div className="flex items-center">
-            <div className="bg-blue-100 p-3 rounded-lg">
-              <CheckCircle className="w-6 h-6 text-blue-600" />
-            </div>
-            <div className="ml-4">
-              <p className="text-sm font-medium text-gray-600">Completed</p>
-              <p className="text-2xl font-semibold text-gray-900">27</p>
-            </div>
-          </div>
-        </div>
-        <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
-          <div className="flex items-center">
-            <div className="bg-red-100 p-3 rounded-lg">
-              <AlertTriangle className="w-6 h-6 text-red-600" />
-            </div>
-            <div className="ml-4">
-              <p className="text-sm font-medium text-gray-600">Overdue</p>
-              <p className="text-2xl font-semibold text-gray-900">3</p>
-            </div>
-          </div>
-        </div>
+      <div className="mt-4">
+        <ModuleStatsTabs moduleId={5} />
       </div>
 
-      {/* Filters and Search */}
-    {loading ? (
-            // Loader
-            <TableSkeleton />
-          ) : (   <div className="card mt-4">
-        <div className="p-6 border-b border-gray-200">
-          <div className="flex flex-col sm:flex-row gap-3">
-            <div className="flex-1 max-w-sm">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
-                <input
-                  type="text"
-                  placeholder="Search jobs..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 dark:text-white dark:bg-gray-700 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
-                />
+      {/* ================= MAIN BODY ================= */}
+      {loading ? (
+        <div className="mt-4">
+          <TableSkeleton rows={7} columns={7} />
+        </div>
+      ) : (
+      
+     <div className="mt-4 space-y-4">
+              {/* ================= FILTERS CARD ================= */}
+              <div className="bg-white dark:bg-gray-950 rounded-3xl border border-gray-200 dark:border-gray-800 shadow-sm">
+                <div className="p-4 sm:p-6 border-b border-gray-100 dark:border-gray-800">
+                  <div className="flex flex-col gap-3">
+                    {/* Search */}
+                    <div className="w-full">
+                      <div className="relative">
+                        <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                        <input
+                          type="text"
+                          placeholder="Search jobs..."
+                          value={searchTerm}
+                          onChange={(e) => setSearchTerm(e.target.value)}
+                          className="
+                          w-full
+                          pl-11 pr-4 py-3
+                          rounded-2xl
+                          border border-gray-200 dark:border-gray-700
+                          bg-white dark:bg-gray-900
+                          text-gray-900 dark:text-white
+                          placeholder:text-gray-400
+                          focus:ring-2 focus:ring-blue-500 focus:border-transparent
+                          text-sm
+                          transition
+                        "
+                        />
+                      </div>
+                    </div>
+    
+                    {/* Filters */}
+                    <div className="flex flex-col sm:flex-row gap-2 sm:items-center sm:justify-between">
+                      <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+                        <select
+                          value={statusFilter}
+                          onChange={(e) => setStatusFilter(e.target.value)}
+                          className="
+                          w-full sm:w-auto
+                          px-4 py-3
+                          rounded-2xl
+                          border border-gray-200 dark:border-gray-700
+                          bg-white dark:bg-gray-900
+                          text-gray-800 dark:text-white
+                          text-sm
+                          focus:ring-2 focus:ring-blue-500
+                          transition
+                        "
+                        >
+                          <option value="all">All Status</option>
+                          {jobstatus?.map((role) => (
+                            <option key={role?.id} value={role?.id}>
+                              {role?.name}
+                            </option>
+                          ))}
+                        </select>
+    
+                        <select
+                          value={priorityFilter}
+                          onChange={(e) => setPriorityFilter(e.target.value)}
+                          className="
+                          w-full sm:w-auto
+                          px-4 py-3
+                          rounded-2xl
+                          border border-gray-200 dark:border-gray-700
+                          bg-white dark:bg-gray-900
+                          text-gray-800 dark:text-white
+                          text-sm
+                          focus:ring-2 focus:ring-blue-500
+                          transition
+                        "
+                        >
+                          <option value="all">All Priority</option>
+                          {jobPrioriti?.map((role) => (
+                            <option key={role?.id} value={role?.id}>
+                              {role?.name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+    
+                      <button
+                        className="
+                        mt-2 sm:mt-0
+                        inline-flex items-center justify-center
+                        gap-2
+                        px-4 py-3
+                        rounded-2xl
+                        bg-gray-100 dark:bg-gray-900
+                        text-gray-700 dark:text-gray-200
+                        border border-gray-200 dark:border-gray-800
+                        hover:bg-gray-200 dark:hover:bg-gray-800
+                        font-medium text-sm
+                        transition
+                      "
+                      >
+                        <Download className="w-4 h-4" />
+                        Export
+                      </button>
+                    </div>
+                  </div>
+                </div>
+    
+                {/* ================= LIST (APK STYLE) ================= */}
+                <div className="p-4 sm:p-6">
+                  {jobs?.length > 0 ? (
+                    <>
+                      {/* ===== Desktop Table (md+) ===== */}
+                      <div className="hidden md:block">
+                        <div className="overflow-hidden rounded-2xl border border-gray-200 dark:border-gray-800">
+                          <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-800">
+                            <thead className="bg-gray-50 dark:bg-gray-900">
+                              <tr>
+                                {[
+                                  { key: "title", label: "Job" },
+                                  { key: "location", label: "Location" },
+                                  { key: "priorityName", label: "Priority" },
+                                  { key: "statusName", label: "Status" },
+                                  { key: "assignedTo", label: "Assigned To" },
+                                  { key: "progress", label: "Progress" },
+                                  { key: "dueDate", label: "Due Date" },
+                                ].map((col) => (
+                                  <th
+                                    key={col.key}
+                                    onClick={() => handleSort(col.key)}
+                                    className="
+                                    px-6 py-3 text-left text-xs font-semibold
+                                    text-gray-500 dark:text-gray-300 uppercase tracking-wider
+                                    cursor-pointer select-none
+                                  "
+                                  >
+                                    <div className="flex items-center gap-1">
+                                      {col.label}
+                                      {sortColumn === col.key && (
+                                        <span className="ml-1 text-[10px]">
+                                          {sortOrder === "asc" ? "▲" : "▼"}
+                                        </span>
+                                      )}
+                                    </div>
+                                  </th>
+                                ))}
+                                <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                                  Actions
+                                </th>
+                              </tr>
+                            </thead>
+    
+                            <tbody className="bg-white dark:bg-gray-950 divide-y divide-gray-100 dark:divide-gray-800">
+                              {jobs?.map((job) => (
+                                <tr
+                                  key={job.id}
+                                  className="hover:bg-gray-50 dark:hover:bg-gray-900 transition"
+                                >
+                                  <td className="px-6 py-4">
+                                    <div>
+                                      <div className="text-sm font-semibold text-gray-900 dark:text-white">
+                                        {job.title}
+                                      </div>
+                                      <div className="text-xs text-gray-500 truncate max-w-xs">
+                                        #{job.jobNumber}
+                                      </div>
+                                    </div>
+                                  </td>
+    
+                                  <td className="px-6 py-4">
+                                    <div className="flex items-center text-sm text-gray-900 dark:text-white max-w-xs">
+                                      <MapPin className="w-4 h-4 mr-1 text-gray-400" />
+                                      <span className="truncate max-w-xs">
+                                        {job.location}
+                                      </span>
+                                    </div>
+                                  </td>
+    
+                                  <td className="px-6 py-4 whitespace-nowrap">
+                                    {getPriorityBadge(job.priorityName)}
+                                  </td>
+    
+                                  <td className="px-6 py-4 whitespace-nowrap">
+                                    {getStatusBadge(job.statusName)}
+                                  </td>
+    
+                                  <td className="px-6 py-4 whitespace-nowrap">
+                                    <div className="text-sm text-gray-900 dark:text-white">
+                                      {job.assignedUserName
+                                        ? job.assignedUserName
+                                        : job?.teamName || "Not yet"}
+                                    </div>
+                                    {job.team && (
+                                      <div className="text-xs text-gray-500">
+                                        {job.team}
+                                      </div>
+                                    )}
+                                  </td>
+    
+                                  <td className="px-6 py-4 whitespace-nowrap">
+                                    {job.progress ? (
+                                      <div className="flex items-center">
+                                        <div className="w-full bg-gray-200 dark:bg-gray-800 rounded-full h-2 mr-2">
+                                          <div
+                                            className="bg-green-600 h-2 rounded-full"
+                                            style={{
+                                              width: `${job.progress ? job.progress : 0}%`,
+                                            }}
+                                          />
+                                        </div>
+                                        <span className="text-xs text-gray-600 dark:text-gray-300">
+                                          {job.progress}%
+                                        </span>
+                                      </div>
+                                    ) : (
+                                      <div className="text-xs text-gray-500">
+                                        Not yet
+                                      </div>
+                                    )}
+                                  </td>
+    
+                                  <td className="px-6 py-4 whitespace-nowrap">
+                                    <div className="flex items-center text-sm text-gray-900 dark:text-white">
+                                      {job.dueDate ? (
+                                        <>
+                                          <Calendar className="w-4 h-4 mr-1 text-gray-400" />
+                                          {new Date(job.dueDate).toLocaleDateString()}
+                                        </>
+                                      ) : (
+                                        "N/A"
+                                      )}
+                                    </div>
+                                  </td>
+    
+                                  <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                    <div className="flex items-center space-x-2">
+                                      <button
+                                        onClick={() => handleViewJob(job)}
+                                        className="p-2 rounded-xl bg-blue-50 text-blue-600 hover:bg-blue-100 transition"
+                                        title="View"
+                                      >
+                                        <Eye className="w-4 h-4" />
+                                      </button>
+    
+                                      <button
+                                        onClick={() => handleAddJobDocument(job, "document")}
+                                        className="p-2 rounded-xl bg-gray-100 text-gray-700 hover:bg-gray-200 transition"
+                                        title="Document"
+                                      >
+                                        <Paperclip className="w-4 h-4" />
+                                      </button>
+    
+                                      <button
+                                        onClick={() => {
+                                          setShowModalNotes(true);
+                                          setSelectedJob(job);
+                                        }}
+                                        className="p-2 rounded-xl bg-blue-50 text-blue-600 hover:bg-blue-100 transition"
+                                        title="Notes"
+                                      >
+                                        <FileText className="w-4 h-4" />
+                                      </button>
+    
+                                      <button
+                                        onClick={() => {
+                                          setIsOpen(true);
+                                          setSelectedJob(job);
+                                          setStatus(job?.status);
+                                          setProgress(job?.progress === null ? 0 : job?.progress);
+                                        }}
+                                        className="p-2 rounded-xl bg-indigo-50 text-indigo-600 hover:bg-indigo-100 transition"
+                                        title="Status"
+                                      >
+                                        <AlertCircle className="w-4 h-4" />
+                                      </button>
+                                    </div>
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+    
+                      {/* ===== Mobile APK Cards (below md) ===== */}
+                      <div className="md:hidden space-y-3">
+                        {jobs?.map((job) => (
+                          <div
+                            key={job.id}
+                            className="
+                            rounded-3xl
+                            border border-gray-200 dark:border-gray-800
+                            bg-white dark:bg-gray-950
+                            shadow-sm
+                            p-4
+                          "
+                          >
+                            <div className="flex items-start justify-between gap-3">
+                              <div className="min-w-0">
+                                <p className="text-sm font-semibold text-gray-900 dark:text-white truncate">
+                                  {job.title}
+                                </p>
+                                <p className="text-xs text-gray-500 mt-0.5 truncate">
+                                  #{job.jobNumber} 
+                                </p>
+                              </div>
+    
+                              <div className="shrink-0 flex items-center gap-2">
+                                <button
+                                  onClick={() => handleViewJob(job)}
+                                  className="p-2 rounded-2xl bg-blue-50 text-blue-600"
+                                  title="View"
+                                >
+                                  <Eye className="w-4 h-4" />
+                                </button>
+    
+                                <button
+                                  onClick={() => handleAddJobDocument(job, "document")}
+                                  className="p-2 rounded-2xl bg-gray-100 text-gray-700"
+                                  title="Document"
+                                >
+                                  <Paperclip className="w-4 h-4" />
+                                </button>
+    
+                                <button
+                                  onClick={() => {
+                                    setIsOpen(true);
+                                    setSelectedJob(job);
+                                    setStatus(job?.status);
+                                    setProgress(job?.progress === null ? 0 : job?.progress);
+                                  }}
+                                  className="p-2 rounded-2xl bg-indigo-50 text-indigo-600"
+                                  title="Status"
+                                >
+                                  <AlertCircle className="w-4 h-4" />
+                                </button>
+                              </div>
+                            </div>
+    
+                            <div className="mt-3 space-y-2 text-sm">
+                              <div className="flex items-center gap-2 text-gray-700 dark:text-gray-200">
+                                <MapPin className="w-4 h-4 text-gray-400" />
+                                <span className="truncate">{job.location}</span>
+                              </div>
+    
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-xs text-gray-500">Priority</span>
+                                {getPriorityBadge(job.priorityName)}
+                              </div>
+    
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-xs text-gray-500">Status</span>
+                                {getStatusBadge(job.statusName)}
+                              </div>
+    
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-xs text-gray-500">Assigned</span>
+                                <span className="text-sm font-medium text-gray-900 dark:text-white truncate">
+                                  {job.assignedUserName
+                                    ? job.assignedUserName
+                                    : job?.teamName || "Not yet"}
+                                </span>
+                              </div>
+    
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-xs text-gray-500">Due</span>
+                                <span className="text-sm text-gray-900 dark:text-white">
+                                  {job.dueDate ? new Date(job.dueDate).toLocaleDateString() : "N/A"}
+                                </span>
+                              </div>
+    
+                              <div className="pt-2">
+                                {job.progress ? (
+                                  <div className="flex items-center gap-2">
+                                    <div className="w-full bg-gray-200 dark:bg-gray-800 rounded-full h-2">
+                                      <div
+                                        className="bg-green-600 h-2 rounded-full"
+                                        style={{ width: `${job.progress}%` }}
+                                      />
+                                    </div>
+                                    <span className="text-xs text-gray-600 dark:text-gray-300">
+                                      {job.progress}%
+                                    </span>
+                                  </div>
+                                ) : (
+                                  <p className="text-xs text-gray-500">Progress: Not yet</p>
+                                )}
+                              </div>
+    
+                              <div className="pt-2">
+                                <button
+                                  onClick={() => {
+                                    setShowModalNotes(true);
+                                    setSelectedJob(job);
+                                  }}
+                                  className="
+                                  w-full
+                                  px-4 py-2.5
+                                  rounded-2xl
+                                  bg-blue-600 hover:bg-blue-700
+                                  text-white
+                                  text-sm font-medium
+                                  transition
+                                  flex items-center justify-center gap-2
+                                "
+                                >
+                                  <FileText className="w-4 h-4" />
+                                  Notes
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </>
+                  ) : (
+                    <div className="flex flex-col items-center justify-center py-12 text-gray-500">
+                      <Users className="w-7 h-7 mb-2" />
+                      <p className="text-sm">No jobs found</p>
+                    </div>
+                  )}
+                </div>
+    
+                {/* ================= PAGINATION ================= */}
+                <div className="border-t border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-950 px-4 py-4 sm:px-6">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <p className="text-sm text-gray-600 dark:text-gray-300 hidden sm:block">
+                      Showing{" "}
+                      <span className="font-semibold text-gray-900 dark:text-white">
+                        {(pageNumber - 1) * pageSize + 1}
+                      </span>{" "}
+                      to{" "}
+                      <span className="font-semibold text-gray-900 dark:text-white">
+                        {Math.min(pageNumber * pageSize, totalCount)}
+                      </span>{" "}
+                      of{" "}
+                      <span className="font-semibold text-gray-900 dark:text-white">
+                        {totalCount}
+                      </span>{" "}
+                      results
+                    </p>
+    
+                    <div className="flex items-center justify-between sm:justify-end gap-2">
+                      <button
+                        onClick={() => setPageNumber((prev) => Math.max(prev - 1, 1))}
+                        disabled={pageNumber === 1}
+                        className="
+                        px-4 py-2
+                        rounded-2xl
+                        border border-gray-200 dark:border-gray-800
+                        bg-white dark:bg-gray-900
+                        text-gray-700 dark:text-gray-200
+                        hover:bg-gray-50 dark:hover:bg-gray-800
+                        disabled:opacity-50
+                        text-sm font-medium
+                        transition
+                      "
+                      >
+                        Prev
+                      </button>
+    
+                      <div className="flex items-center gap-1">
+                        {Array.from(
+                          { length: Math.ceil(totalCount / pageSize) },
+                          (_, i) => i + 1
+                        )
+                          .slice(Math.max(0, pageNumber - 3), pageNumber + 2)
+                          .map((num) => (
+                            <button
+                              key={num}
+                              onClick={() => setPageNumber(num)}
+                              className={`
+                              px-3 py-2
+                              rounded-2xl
+                              text-sm font-medium
+                              transition
+                              ${pageNumber === num
+                                  ? "bg-blue-600 text-white"
+                                  : "bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800"
+                                }
+                            `}
+                            >
+                              {num}
+                            </button>
+                          ))}
+                      </div>
+    
+                      <button
+                        onClick={() =>
+                          setPageNumber((prev) =>
+                            prev < Math.ceil(totalCount / pageSize) ? prev + 1 : prev
+                          )
+                        }
+                        disabled={pageNumber >= Math.ceil(totalCount / pageSize)}
+                        className="
+                        px-4 py-2
+                        rounded-2xl
+                        border border-gray-200 dark:border-gray-800
+                        bg-white dark:bg-gray-900
+                        text-gray-700 dark:text-gray-200
+                        hover:bg-gray-50 dark:hover:bg-gray-800
+                        disabled:opacity-50
+                        text-sm font-medium
+                        transition
+                      "
+                      >
+                        Next
+                      </button>
+    
+                      <select
+                        value={pageSize}
+                        onChange={(e) => {
+                          setPageNumber(1);
+                          setPageSize(Number(e.target.value));
+                        }}
+                        className="
+                        ml-1
+                        px-3 py-2
+                        rounded-2xl
+                        border border-gray-200 dark:border-gray-800
+                        bg-white dark:bg-gray-900
+                        text-gray-700 dark:text-gray-200
+                        text-sm
+                        focus:ring-2 focus:ring-blue-500
+                      "
+                      >
+                        <option value={5}>5 / page</option>
+                        <option value={10}>10 / page</option>
+                        <option value={20}>20 / page</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
-            <div className="flex flex-wrap gap-2 items-center">
-              <select
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
-                className="px-3 py-2 border dark:text-white dark:bg-gray-700 border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm min-w-[120px]"
-              >
-                <option value="all">All Status</option>
-                {jobstatus?.map((role) => {
-                  return (
-                    <option key={role?.id} value={role?.id}>
-                      {role?.name}
-                    </option>
-                  );
-                })}
-              </select>
-              <select
-                value={priorityFilter}
-                onChange={(e) => setPriorityFilter(e.target.value)}
-                className="px-3 py-2 border dark:text-white dark:bg-gray-700 border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm min-w-[120px]"
-              >
-                <option value="all">All Priority</option>
-                {jobPrioriti?.map((role) => {
-                  return (
-                    <option key={role?.id} value={role?.id}>
-                      {role?.name}
-                    </option>
-                  );
-                })}
-              </select>
-              <button className="px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-medium transition-colors text-sm flex items-center">
-                <Download className="w-4 h-4 mr-2" />
-                Export
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Jobs Table */}
-        <div className="table-container">
-          {  jobs?.length > 0 ? (
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
-                <tr>
-                  {[
-                    { key: "jobDetails", label: "Job Details" },
-                    { key: "location", label: "Location" },
-                    { key: "priority", label: "Priority" },
-                    { key: "status", label: "Status" },
-                    { key: "assignedTo", label: "Assigned To" },
-                    { key: "progress", label: "Progress" },
-                    { key: "dueDate", label: "Due Date" },
-                  ].map((col) => (
-                    <th
-                      key={col.key}
-                      onClick={() => handleSort(col.key)}
-                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer select-none"
-                    >
-                      <div className="flex items-center gap-1">
-                        {col.label}
-                        {sortColumn === col.key && (
-                          <span className="ml-1">
-                            {sortOrder === "asc" ? "▲" : "▼"}
-                          </span>
-                        )}
-                      </div>
-                    </th>
-                  ))}
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Actions
-                  </th>
-                </tr>
-              </thead>
-
-              <tbody className="bg-white divide-y divide-gray-200">
-                {jobs?.map((job) => (
-                  <tr
-                    key={job.id}
-                    className="hover:bg-gray-100 dark:hover:bg-gray-700"
-                  >
-                    <td className="px-6 py-4">
-                      <div>
-                        <div className="text-sm font-medium text-gray-900">
-                          {job.title}
-                        </div>
-                        <div className="text-xs text-gray-500 truncate max-w-xs">
-                          #{job.id} • {job.category}
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4">
-                      <div className="flex items-center text-sm text-gray-900 max-w-xs">
-                        <MapPin className="w-4 h-4 mr-1 text-gray-400" />
-                        <span className="truncate max-w-xs">
-                          {job.location}
-                        </span>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      {getPriorityBadge(job.priorityName)}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      {getStatusBadge(job.statusName)}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="text-sm text-gray-900">
-                        {job.teamName
-                          ? job.teamName
-                          : job.assignedUserName || "Not yet"}
-                      </div>
-                      {job.team && (
-                        <div className="text-xs text-gray-500">{job.team}</div>
-                      )}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="flex items-center">
-                        <div className="w-full bg-gray-200 rounded-full h-2 mr-2">
-                          <div
-                            className="bg-green-600 h-2 rounded-full"
-                            style={{ width: `${job.progress}%` }}
-                          />
-                        </div>
-                        <span className="text-xs text-gray-600">
-                          {job.progress}%
-                        </span>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="flex items-center text-sm text-gray-900">
-                        {job.dueDate ? (
-                          <>
-                            <Calendar className="w-4 h-4 mr-1 text-gray-400" />
-                            {new Date(job.dueDate).toLocaleDateString()}
-                          </>
-                        ) : (
-                          "N/A"
-                        )}
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                      <div className="flex items-center space-x-2">
-                        <button
-                          onClick={() => handleViewJob(job)}
-                          className="text-blue-600 hover:text-blue-900"
-                          title="View"
-                        >
-                          <Eye className="w-4 h-4" />
-                        </button>
-                        <button
-                          onClick={() => {
-                            handleAddAndView(job);
-                          }}
-                          className="text-blue-600 hover:text-blue-800 ml-3"
-                          title="Give Feedback"
-                        >
-                          <MessageCircle className="w-4 h-4" />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          ) : (
-            // 🔹 Empty State
-            <div className="flex flex-col items-center justify-center py-10 text-gray-500">
-              <Users className="w-6 h-6 mb-2" />
-              <p className="text-sm">No jobs found</p>
-            </div>
-          )}
-        </div>
-        <div className="flex items-center justify-between border-t border-gray-200 bg-white px-4 py-3 sm:px-6">
-          {/* Left side: Showing entries */}
-          <div className="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between">
-            <p className="text-sm text-gray-700">
-              Showing{" "}
-              <span className="font-medium">
-                {(pageNumber - 1) * pageSize + 1}
-              </span>{" "}
-              to{" "}
-              <span className="font-medium">
-                {Math.min(pageNumber * pageSize, totalCount)}
-              </span>{" "}
-              of <span className="font-medium">{totalCount}</span> results
-            </p>
-          </div>
-
-          {/* Right side: Pagination Controls */}
-          <div className="flex items-center space-x-2">
-            <button
-              onClick={() => setPageNumber((prev) => Math.max(prev - 1, 1))}
-              disabled={pageNumber === 1}
-              className="inline-flex items-center px-3 py-1 rounded-md border text-sm font-medium 
-                 border-gray-300 bg-white text-gray-500 hover:bg-gray-50 disabled:opacity-50"
-            >
-              Prev
-            </button>
-
-            {/* Page numbers */}
-            {Array.from(
-              { length: Math.ceil(totalCount / pageSize) },
-              (_, i) => i + 1,
-            )
-              .slice(
-                Math.max(0, pageNumber - 3), // show few pages before current
-                pageNumber + 2, // show few pages after current
-              )
-              .map((num) => (
-                <button
-                  key={num}
-                  onClick={() => setPageNumber(num)}
-                  className={`px-3 py-1 rounded-md text-sm font-medium ${
-                    pageNumber === num
-                      ? "bg-blue-600 text-white"
-                      : "bg-white border border-gray-300 text-gray-700 hover:bg-gray-50"
-                  }`}
-                >
-                  {num}
-                </button>
-              ))}
-
-            <button
-              onClick={() =>
-                setPageNumber((prev) =>
-                  prev < Math.ceil(totalCount / pageSize) ? prev + 1 : prev,
-                )
-              }
-              disabled={pageNumber >= Math.ceil(totalCount / pageSize)}
-              className="inline-flex items-center px-3 py-1 rounded-md border text-sm font-medium 
-                 border-gray-300 bg-white text-gray-500 hover:bg-gray-50 disabled:opacity-50"
-            >
-              Next
-            </button>
-          </div>
-
-          {/* Page size dropdown */}
-          <div>
-            <select
-              value={pageSize}
-              onChange={(e) => {
-                setPageNumber(1);
-                setPageSize(Number(e.target.value));
-              }}
-              className="ml-3 px-3 py-2 border rounded-md text-sm  dark:text-white dark:bg-gray-700"
-            >
-              <option value={5}>5 / page</option>
-              <option value={10}>10 / page</option>
-              <option value={20}>20 / page</option>
-            </select>
-          </div>
-        </div>
-      </div>)}
-
+      )}
       {/* Job Modal */}
       {showModal && selectedJob && (
-        <div className="fixed inset-0 bg-gray-600 bg-opacity-50 z-50 flex items-start justify-center p-4 overflow-y-auto">
-          <div className="relative w-full max-w-5xl bg-white rounded-2xl shadow-lg border border-gray-200 max-h-[90vh] flex flex-col">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-sm sm:items-center sm:p-4">
+          <div className="relative flex max-h-[92dvh] w-full max-w-5xl flex-col overflow-hidden rounded-t-[28px] border border-gray-200 bg-white shadow-2xl dark:border-gray-700 dark:bg-gray-950 sm:max-h-[90vh] sm:rounded-3xl">
             {/* Header */}
-            <div className="flex justify-between items-center px-6 py-4 border-b border-gray-200 sticky top-0 bg-white z-10 rounded-t-2xl">
-              <h3 className="text-lg font-medium text-gray-900">
+            <div className="sticky top-0 z-10 border-b border-gray-100 bg-white px-4 pb-3 pt-2 dark:border-gray-800 dark:bg-gray-950 sm:px-6 sm:py-4">
+              <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-gray-300 dark:bg-gray-700 sm:hidden" />
+              <div className="flex items-center justify-between gap-3">
+              <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
                 {modalType === "view"
                   ? "Job Details"
                   : modalType === "edit"
@@ -1164,29 +1349,31 @@ const VendorJobManagement = () => {
               </h3>
               <button
                 onClick={() => setShowModal(false)}
-                className="text-gray-400 hover:text-gray-600 text-xl"
+                aria-label="Close job details"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gray-100 text-gray-600 transition active:scale-95 dark:bg-gray-800 dark:text-gray-200"
               >
                 ×
               </button>
+              </div>
             </div>
 
             {/* Body */}
-            <div className="p-6 overflow-y-auto flex-1 space-y-6">
+            <div className="flex-1 space-y-4 overflow-y-auto bg-gray-50/70 p-4 dark:bg-gray-900/40 sm:space-y-6 sm:p-6">
               {/* Job & Assignment Info */}
 
-              <div className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="space-y-4 sm:space-y-6">
+                <div className="grid grid-cols-1 gap-3 sm:gap-6 md:grid-cols-2">
                   {/* Job Info */}
                   {(modalType === "view" ||
                     modalType === "edit" ||
                     modalType === "document") && (
                     <>
                       {/* Job Information */}
-                      <div className="bg-gray-50 p-4 rounded-lg border border-gray-100">
-                        <h4 className="font-semibold text-gray-900 mb-3 text-lg">
+                      <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-900">
+                        <h4 className="mb-3 text-base font-semibold text-gray-900 dark:text-white sm:text-lg">
                           Job Information
                         </h4>
-                        <div className="space-y-2 text-sm text-gray-700">
+                        <div className="space-y-3 text-sm text-gray-700 dark:text-gray-200">
                           <div>
                             <strong>Title:</strong>{" "}
                             <span className="text-gray-900">
@@ -1215,11 +1402,11 @@ const VendorJobManagement = () => {
                       </div>
 
                       {/* Assignment */}
-                      <div className="bg-gray-50 p-4 rounded-lg border border-gray-100">
-                        <h4 className="font-semibold text-gray-900 mb-3 text-lg">
+                      <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-900">
+                        <h4 className="mb-3 text-base font-semibold text-gray-900 dark:text-white sm:text-lg">
                           Assignment
                         </h4>
-                        <div className="space-y-2 text-sm text-gray-700">
+                        <div className="space-y-3 text-sm text-gray-700 dark:text-gray-200">
                           <div>
                             <strong>Assigned To:</strong>{" "}
                             {selectedJob.teamName
@@ -1252,27 +1439,27 @@ const VendorJobManagement = () => {
                   <>
                     {/* Description */}
                     {/* Description */}
-                    <div className="bg-gray-50 p-4 rounded-lg border border-gray-100">
-                      <h4 className="font-semibold text-gray-900 mb-2 text-lg">
+                    <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-900">
+                      <h4 className="mb-2 text-base font-semibold text-gray-900 dark:text-white sm:text-lg">
                         Description
                       </h4>
-                      <p className="text-gray-700 text-sm">
+                      <p className="text-sm leading-relaxed text-gray-700 dark:text-gray-200">
                         {selectedJob.description}
                       </p>
                     </div>
 
                     {/* Location */}
-                    <div className="bg-gray-50 p-4 rounded-lg border border-gray-100 flex items-center gap-2">
-                      <MapPin className="w-5 h-5 text-gray-400" />
-                      <span className="text-gray-700 text-sm">
+                    <div className="flex items-start gap-3 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-900">
+                      <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-blue-600" />
+                      <span className="text-sm text-gray-700 dark:text-gray-200">
                         {selectedJob.location}
                       </span>
                     </div>
 
                     {/* Time, Cost, Dates */}
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div className="grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-3">
                       {/* Time Tracking */}
-                      <div className="bg-gray-50 p-4 rounded-lg border border-gray-100">
+                      <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-900">
                         <h4 className="font-semibold text-gray-900 mb-2 text-sm">
                           Time Tracking
                         </h4>
@@ -1284,7 +1471,7 @@ const VendorJobManagement = () => {
                       </div>
 
                       {/* Cost */}
-                      <div className="bg-gray-50 p-4 rounded-lg border border-gray-100">
+                      <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-900">
                         <h4 className="font-semibold text-gray-900 mb-2 text-sm">
                           Cost
                         </h4>
@@ -1305,7 +1492,7 @@ const VendorJobManagement = () => {
                       </div>
 
                       {/* Dates */}
-                      <div className="bg-gray-50 p-4 rounded-lg border border-gray-100">
+                      <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-900">
                         <h4 className="font-semibold text-gray-900 mb-2 text-sm">
                           Dates
                         </h4>
@@ -1330,7 +1517,7 @@ const VendorJobManagement = () => {
 
               {/* Documents Section */}
               {modalType === "document" && (
-                <div className="bg-gray-50 border border-gray-200 rounded-lg p-4 space-y-6">
+                <div className="space-y-4 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-900 sm:space-y-6">
                   <div className="flex items-center justify-between mb-3">
                     <h4 className="font-medium text-gray-900">Documents</h4>
                     <button
@@ -1447,7 +1634,7 @@ const VendorJobManagement = () => {
 
               {/* Edit Progress */}
               {modalType === "edit" && (
-                <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
+                <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-900">
                   <h4 className="font-medium text-gray-900 mb-3">
                     Update Progress
                   </h4>
@@ -1475,15 +1662,15 @@ const VendorJobManagement = () => {
             </div>
 
             {/* Footer */}
-            <div className="px-6 py-3 border-t border-gray-200 flex justify-end gap-3 sticky bottom-0 bg-white rounded-b-2xl z-10">
+            <div className="sticky bottom-0 z-10 flex gap-3 border-t border-gray-100 bg-white p-4 dark:border-gray-800 dark:bg-gray-950 sm:justify-end sm:px-6 sm:py-3">
               <button
                 onClick={() => setShowModal(false)}
-                className="px-4 py-2 border border-gray-300 rounded-md text-sm text-gray-700 hover:bg-gray-50"
+                className="h-12 flex-1 rounded-2xl border border-gray-300 px-5 text-sm font-semibold text-gray-700 transition active:scale-[0.98] dark:border-gray-700 dark:text-gray-100 sm:h-10 sm:flex-none"
               >
                 Close
               </button>
               {modalType === "edit" && (
-                <button className="px-4 py-2 bg-green-600 text-white rounded-md text-sm hover:bg-green-700">
+                <button className="h-12 flex-1 rounded-2xl bg-green-600 px-5 text-sm font-semibold text-white transition active:scale-[0.98] sm:h-10 sm:flex-none">
                   Update Job
                 </button>
               )}
@@ -1492,7 +1679,7 @@ const VendorJobManagement = () => {
 
           {/* Add Document Modal */}
           {showAddModal && (
-            <div className="fixed inset-0 flex items-center justify-center z-[60]">
+            <div className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center sm:p-4">
               <div
                 className="absolute inset-0 bg-black opacity-50"
                 onClick={() => setShowAddModal(false)}
@@ -1561,7 +1748,7 @@ const VendorJobManagement = () => {
 
           {/* Document Preview Modal */}
           {openDoc && currentDoc && (
-            <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 transition-opacity duration-300">
+            <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 backdrop-blur-sm transition-opacity duration-300 sm:items-center sm:p-4">
               <div className="bg-white rounded-2xl shadow-2xl w-full max-w-5xl h-[85vh] flex flex-col animate-fadeIn border border-gray-200">
                 {/* Header */}
                 <div className="flex justify-between items-center px-6 py-4 border-b border-gray-200  rounded-t-2xl">
@@ -1632,300 +1819,8 @@ const VendorJobManagement = () => {
         </div>
       )}
 
-      {Add && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-          <div className="bg-white rounded-2xl shadow-2xl w-11/12 md:w-3/4 lg:w-2/3 max-h-[90vh] flex flex-col">
-            {/* ===== Header (Fixed) ===== */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 rounded-t-2xl sticky top-0 bg-white z-10">
-              <h3 className="text-xl font-semibold text-gray-900">
-                {modalType === "add"
-                  ? "Create New Job"
-                  : modalType === "edit"
-                    ? "Edit Job"
-                    : "Job Details"}
-              </h3>
-              <button
-                onClick={() => setShowModalAdd(false)}
-                className="text-gray-400 hover:text-gray-600 text-2xl"
-              >
-                ×
-              </button>
-            </div>
-
-            {/* ===== Body (Scrollable) ===== */}
-            <div className="p-6 overflow-y-auto flex-1 space-y-6">
-              <form className="space-y-4" onSubmit={handleSubmit}>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="md:col-span-2">
-                    <label className="block text-sm font-medium text-gray-700">
-                      Job Title
-                    </label>
-                    <input
-                      type="text"
-                      value={formData.title}
-                      onChange={(e) =>
-                        setFormData({ ...formData, title: e.target.value })
-                      }
-                      className="mt-1 block w-full dark:text-white dark:bg-gray-700 border border-gray-300 rounded-md px-3 py-2 focus:ring-blue-500 focus:border-blue-500"
-                      required
-                    />
-                  </div>
-                  <div className="md:col-span-2">
-                    <label className="block text-sm font-medium text-gray-700">
-                      Description
-                    </label>
-                    <textarea
-                      value={formData.description}
-                      onChange={(e) =>
-                        setFormData({
-                          ...formData,
-                          description: e.target.value,
-                        })
-                      }
-                      rows={3}
-                      className="mt-1 block w-full dark:text-white dark:bg-gray-700 border border-gray-300 rounded-md px-3 py-2 focus:ring-blue-500 focus:border-blue-500"
-                      required
-                    />
-                  </div>
-                  <div className="md:col-span-2">
-                    <label className="block text-sm font-medium text-gray-700">
-                      Location
-                    </label>
-                    <input
-                      type="text"
-                      value={formData.location}
-                      onChange={(e) =>
-                        setFormData({ ...formData, location: e.target.value })
-                      }
-                      className="mt-1 block w-full dark:text-white dark:bg-gray-700 border border-gray-300 rounded-md px-3 py-2 focus:ring-blue-500 focus:border-blue-500"
-                      required
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700">
-                      Coordinates
-                    </label>
-                    <div className="flex gap-2">
-                      <input
-                        type="text"
-                        value={formData.coordinates}
-                        onChange={(e) =>
-                          setFormData({
-                            ...formData,
-                            coordinates: e.target.value,
-                          })
-                        }
-                        placeholder="28.7041,77.1025"
-                        className="mt-1 block w-full dark:text-white dark:bg-gray-700 border border-gray-300 rounded-md px-3 py-2 focus:ring-blue-500 focus:border-blue-500"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700">
-                      Category
-                    </label>
-                    <select
-                      value={formData.categoryId}
-                      onChange={(e) =>
-                        setFormData({
-                          ...formData,
-                          categoryId: Number(e.target.value),
-                        })
-                      }
-                      className="mt-1 block w-full dark:text-white dark:bg-gray-700 border border-gray-300 rounded-md px-3 py-2 focus:ring-blue-500 focus:border-blue-500"
-                    >
-                      <option value="">Select Category</option>
-                      {categories.map((cat) => (
-                        <option key={cat.id} value={cat.id}>
-                          {cat.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700">
-                      Priority
-                    </label>
-                    <select
-                      value={formData.priority}
-                      onChange={(e) =>
-                        setFormData({
-                          ...formData,
-                          priority: Number(e.target.value),
-                        })
-                      }
-                      className="mt-1 block w-full dark:text-white dark:bg-gray-700 border border-gray-300 rounded-md px-3 py-2 focus:ring-blue-500 focus:border-blue-500"
-                    >
-                      <option value="">Select Priority</option>
-                      {priorities?.map((cat) => (
-                        <option key={cat.id} value={cat.id}>
-                          {cat.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700">
-                      Due Date
-                    </label>
-                    <input
-                      type="date"
-                      value={formData.dueDate}
-                      onChange={(e) =>
-                        setFormData({ ...formData, dueDate: e.target.value })
-                      }
-                      className="mt-1 block w-full dark:text-white dark:bg-gray-700 border border-gray-300 rounded-md px-3 py-2 focus:ring-blue-500 focus:border-blue-500"
-                      required
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700">
-                      Estimated Hours
-                    </label>
-                    <input
-                      type="number"
-                      step="0.5"
-                      value={formData.estimatedHours}
-                      onChange={(e) =>
-                        setFormData({
-                          ...formData,
-                          estimatedHours: Number(e.target.value),
-                        })
-                      }
-                      className="mt-1 block w-full dark:text-white dark:bg-gray-700 border border-gray-300 rounded-md px-3 py-2 focus:ring-blue-500 focus:border-blue-500"
-                      required
-                    />
-                  </div>
-
-                  <div className="">
-                    {/* Assign to Team */}
-                    <label className="block text-sm font-medium text-gray-700">
-                      Assign to Team
-                    </label>
-                    <select
-                      value={formData.teamId}
-                      onChange={(e) => {
-                        const teamId = Number(e.target.value);
-                        setFormData({
-                          ...formData,
-                          teamId,
-                          assignedUserId: 0, // reset user if team changes
-                        });
-                      }}
-                      className="mt-1 dark:text-white dark:bg-gray-700 block w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-blue-500 focus:border-blue-500"
-                      disabled={formData.assignedUserId !== 0}
-                    >
-                      <option value={0}>Select Team</option>
-                      {Array.isArray(team) &&
-                        team.map((cat) => (
-                          <option key={cat.id} value={cat.id}>
-                            {cat.name} - {cat.teamLeadName}
-                          </option>
-                        ))}
-                    </select>
-                  </div>
-
-                  <div className="mt-4">
-                    {/* Assign to User */}
-                    <label className="block text-sm font-medium text-gray-700">
-                      Assign to User
-                    </label>
-                    <select
-                      value={formData.assignedUserId}
-                      onChange={(e) => {
-                        const userId = Number(e.target.value);
-                        setFormData({
-                          ...formData,
-                          assignedUserId: userId,
-                          teamId: 0, // reset team if user selected
-                        });
-                      }}
-                      className="mt-1 dark:text-white dark:bg-gray-700 block w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-blue-500 focus:border-blue-500"
-                      disabled={formData.teamId !== 0}
-                    >
-                      <option value={0}>Select User</option>
-                      {Array.isArray(userData) &&
-                        userData.map((user) => (
-                          <option key={user.id} value={user.id}>
-                            {user.firstName} {user.lastName}
-                          </option>
-                        ))}
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700">
-                      Cost
-                    </label>
-                    <input
-                      type="number"
-                      value={formData.cost}
-                      onChange={(e) =>
-                        setFormData({
-                          ...formData,
-                          cost: Number(e.target.value),
-                        })
-                      }
-                      className="mt-1 block w-full dark:text-white dark:bg-gray-700 border border-gray-300 rounded-md px-3 py-2 focus:ring-blue-500 focus:border-blue-500"
-                    />
-                  </div>
-                </div>
-
-                <div className="flex justify-end space-x-3 pt-4">
-                  <button
-                    type="button"
-                    onClick={() => setShowModalAdd(false)}
-                    disabled={isloading}
-                    className="px-4 py-2 dark:text-white dark:bg-gray-700 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    Cancel
-                  </button>
-
-                  <button
-                    type="submit"
-                    disabled={isloading}
-                    className="px-4 py-2 bg-blue-600 text-white rounded-md text-sm font-medium hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
-                  >
-                    {isloading ? (
-                      <>
-                        <svg
-                          className="animate-spin h-4 w-4 text-white"
-                          xmlns="http://www.w3.org/2000/svg"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                        >
-                          <circle
-                            className="opacity-25"
-                            cx="12"
-                            cy="12"
-                            r="10"
-                            stroke="currentColor"
-                            strokeWidth="4"
-                          ></circle>
-                          <path
-                            className="opacity-75"
-                            fill="currentColor"
-                            d="M4 12a8 8 0 018-8v4l3.5-3.5L12 0v4a8 8 0 100 16v-4l-3.5 3.5L12 24v-4a8 8 0 01-8-8z"
-                          ></path>
-                        </svg>
-                        Processing...
-                      </>
-                    ) : modalType === "add" ? (
-                      "Create Job"
-                    ) : (
-                      "Update Job"
-                    )}
-                  </button>
-                </div>
-              </form>
-            </div>
-          </div>
-        </div>
-      )}
-
       {isFeedbackOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-sm sm:items-center sm:p-4">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden">
             {/* HEADER */}
             <div className="bg-gradient-to-r from-indigo-500 to-purple-600 p-4 text-center">
@@ -2044,7 +1939,7 @@ const VendorJobManagement = () => {
       )}
 
       {showModalNotes && (
-        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-sm sm:items-center sm:p-4">
           <div className="bg-white dark:bg-gray-900 w-full max-w-xl rounded-3xl shadow-2xl flex flex-col overflow-hidden border border-gray-200 dark:border-gray-700 transition-all duration-300">
             {/* Header */}
             <div className="flex justify-between items-center px-5 py-3 bg-gradient-to-r from-blue-600 to-blue-500 text-white">
@@ -2215,7 +2110,7 @@ const VendorJobManagement = () => {
       )}
 
       {showConfirmModal && (
-        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-sm sm:items-center sm:p-4">
           <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-full max-w-sm transform transition-all duration-300 border border-gray-200 dark:border-gray-700">
             {/* Header */}
             <div className="flex items-center justify-between px-5 py-3 border-b border-gray-200 dark:border-gray-700">

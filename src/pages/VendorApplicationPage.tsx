@@ -16,6 +16,8 @@ import {
   LucideMapPinned,
   ChevronLeft,
   ChevronRight,
+  ArrowRight,
+  Home,
 } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
 import LoadingSpinner from "../components/LoadingSpinner";
@@ -28,8 +30,10 @@ import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import { Circle, MapContainer, Marker, TileLayer, useMap } from "react-leaflet";
 import LocationPickerModal from "../components/Model/MaplocationModel";
-import PaymentModal from "../components/Model/PaymentModal";
 import CountryCodeSelect from "../components/CountryCodeSelect";
+import Footer from "../components/Footer";
+import TermsModal from "../components/Model/TermModel";
+import PrivacyPolicyModal from "../components/Model/PrivacyModel";
 
 const customIcon = new L.Icon({
   iconUrl:
@@ -62,10 +66,13 @@ interface FormData {
   CompanyLogo: object;
   BranchId: number;
   PaymentTermId: any;
+  tenantId: any
 }
 
 const VendorApplicationPage = () => {
   const navigate = useNavigate();
+  const [showTermsModel, setShowTermsModel] = useState(false);
+  const [showPrivacy, setShowPrivacy] = useState(false);
 
   const { register, isLoading, user } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -84,8 +91,9 @@ const VendorApplicationPage = () => {
   const scrollRef = useRef(null);
 
   const [subscriptions, setSubscriptions] = useState([]);
-  const [activeBranch, setActiveBranch] = useState([]);
+  const [activeBranch, setActiveBranch] =  useState<any[]>([]);;
   const [terms, setTerms] = useState([]);
+  const [tenants, setTenants] = useState([])
   const [formData, setFormData] = useState<FormData>({
     firstName: "",
     lastName: "",
@@ -109,6 +117,7 @@ const VendorApplicationPage = () => {
     branchId: null,
     contactCountryCode: "+91",
     PaymentTermId: "",
+    tenantId: ""
   });
   const [mapCenter, setMapCenter] = React.useState([
     formData.latitude,
@@ -157,35 +166,20 @@ const VendorApplicationPage = () => {
   }, [selectedLocation]);
 
   useEffect(() => {
-    const fetchAddress = async () => {
-      if (!formData.latitude || !formData.longitude) return;
-
-      try {
-        const res = await fetch(
-          `https://photon.komoot.io/reverse?lat=${formData.latitude}&lon=${formData.longitude}`,
-        );
-
-        const data = await res.json();
-
-        const address =
-          data?.features?.[0]?.properties?.name ||
-          data?.features?.[0]?.properties?.street ||
-          data?.features?.[0]?.properties?.city ||
-          data?.features?.[0]?.properties?.state ||
-          "Address not found";
-
-        setFormData((prev) => ({
-          ...prev,
-          businessAddress: address,
-        }));
-
-        setErrors((prev) => ({ ...prev, businessAddress: "" }));
-      } catch (err) {
-        console.log("Reverse geocode failed", err);
-      }
-    };
-
-    fetchAddress();
+    if (formData.latitude && formData.longitude) {
+      fetch(
+        `https://nominatim.openstreetmap.org/reverse?lat=${formData.latitude}&lon=${formData.longitude}&format=json`,
+      )
+        .then((res) => res.json())
+        .then((data) => {
+          setFormData({
+            ...formData,
+            businessAddress: data.display_name || "Address not found",
+          });
+          setErrors((prev) => ({ ...prev, businessAddress: "" }));
+        })
+        .catch(() => console.log("Unable to fetch address"));
+    }
   }, [formData.latitude, formData.longitude]);
 
   const steps = [
@@ -200,13 +194,9 @@ const VendorApplicationPage = () => {
       name: "Business Details",
       description: "Enter your business-related information",
     },
+
     {
       id: 4,
-      name: "Subscription Plans",
-      description: "Choose the best plan for your needs",
-    },
-    {
-      id: 5,
       name: "Review",
       description: "Review all details before submitting",
     },
@@ -230,14 +220,14 @@ const VendorApplicationPage = () => {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  const getSubscriptionList = async () => {
-    try {
-      const list = await apiService.getSubscription();
-      setSubscriptions(list?.data || []);
-    } catch (error) {
-      console.error("Error fetching materials:", error);
-    }
-  };
+  // const getSubscriptionList = async () => {
+  //   try {
+  //     const list = await apiService.getSubscription();
+  //     setSubscriptions(list?.data || []);
+  //   } catch (error) {
+  //     console.error("Error fetching materials:", error);
+  //   }
+  // };
 
   const handleOpenPaymentDetail = async (data: any) => {
     setShowModal(true); // open modal first
@@ -256,12 +246,21 @@ const VendorApplicationPage = () => {
 
   const getActiveBranchList = async () => {
     try {
-      const list = await apiService.getActiveBranch(
-        formData.latitude,
-        formData.longitude,
+      const list = await apiService.getActiveBranchByTenant(
+        formData.tenantId
       );
 
-      setActiveBranch(list?.data || []);
+      setActiveBranch(list || []);
+    } catch (error) {
+      console.error("Error fetching materials:", error);
+    }
+  };
+
+  const getTenantsList = async () => {
+    try {
+      const list = await apiService.getTenants();
+
+      setTenants(list?.data || []);
     } catch (error) {
       console.error("Error fetching materials:", error);
     }
@@ -269,7 +268,7 @@ const VendorApplicationPage = () => {
 
   const getPaymentTermsList = async () => {
     try {
-      const list = await apiService.getPaymentTermsData();
+      const list = await apiService.tenantPaymentTerms(formData?.tenantId);
 
       setTerms(list?.data || []);
     } catch (error) {
@@ -278,7 +277,7 @@ const VendorApplicationPage = () => {
   };
 
   useEffect(() => {
-    if (formData.longitude && formData.latitude) {
+    if (formData.tenantId) {
       getActiveBranchList();
     }
   }, [formData]);
@@ -512,7 +511,7 @@ const VendorApplicationPage = () => {
       // -------------------------------------------------------
       // STEP 4: Terms Acceptance
       // -------------------------------------------------------
-      case 5:
+      case 4:
         if (!formData.termsAccepted)
           newErrors.termsAccepted = "You must accept the Terms & Conditions";
         break;
@@ -556,10 +555,17 @@ const VendorApplicationPage = () => {
 
   useLayoutEffect(() => {
     GetserviceCategoriesList();
-    getSubscriptionList();
-    getActiveBranchList();
-    getPaymentTermsList();
+    // getSubscriptionList();
+    // getActiveBranchList();
+    // getPaymentTermsList();
+    getTenantsList()
   }, []);
+
+  useEffect(() => {
+    if (formData?.tenantId) {
+      getPaymentTermsList();
+    }
+  }, [formData?.tenantId])
 
   const subscribe = async (id) => {
     try {
@@ -606,6 +612,7 @@ const VendorApplicationPage = () => {
       formDataUpload.append("Type", Number(formData?.type));
       formDataUpload.append("BusinessAddress", formData.businessAddress || "");
       formDataUpload.append("PaymentTermId", formData.PaymentTermId || "");
+      formDataUpload.append("TenantId", formData.tenantId || "");
 
       formDataUpload.append(
         "RegistrationNumber",
@@ -657,10 +664,18 @@ const VendorApplicationPage = () => {
           formDataUpload,
           response?.data?.id,
         );
+        showSuccess("Vendor application submitted successfully");
+
+        navigate("/login", {
+          state: {
+            message:
+              "Application submitted successfully! You will receive an email once your application is reviewed.",
+          },
+        });
         console.log("Upload response:", data);
-        if (data) {
-          subscribe(response?.data?.id);
-        }
+        // if (data) {
+        //   subscribe(response?.data?.id);
+        // }
       }
     } catch (error) {
       console.error("Submission error:", error);
@@ -692,11 +707,10 @@ const VendorApplicationPage = () => {
         </label>
 
         <div
-          className={`relative border-2 border-dashed rounded-lg p-6 text-center transition-colors duration-200 ${
-            hasError
-              ? "border-red-300 bg-red-50"
-              : "border-gray-300 hover:border-blue-400"
-          }`}
+          className={`relative border-2 border-dashed rounded-lg p-6 text-center transition-colors duration-200 ${hasError
+            ? "border-red-300 bg-red-50"
+            : "border-gray-300 hover:border-blue-400"
+            }`}
         >
           {file ? (
             <div className="space-y-2">
@@ -747,142 +761,30 @@ const VendorApplicationPage = () => {
   }
   console.log("mapCenter", mapCenter);
   console.log("vendor.serviceRadius", vendor.serviceRadius);
-  return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <header className="bg-white px-5 py-1 shadow-sm border-b border-gray-200 sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto  sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            {/* Logo */}
-            <div className="flex items-center">
-              <Link to="/">
-                <Logo />
-              </Link>
-            </div>
-            {/* Desktop Nav */}
-            <nav className="hidden lg:flex space-x-6">
-              <Link
-                to="/service-request"
-                className="block text-gray-700 dark:text-gray-300 custom:text-custom-text hover:text-blue-600 dark:hover:text-blue-400 custom:hover:text-custom-primary"
-              >
-                Raise a Complaint
-              </Link>
-              <a
-                href="/#services"
-                className="text-gray-700 hover:text-blue-600 transition-colors"
-              >
-                Services
-              </a>
-              <a
-                href="/#features"
-                className="text-gray-700 hover:text-blue-600 transition-colors"
-              >
-                Features
-              </a>
-              <a
-                href="/#testimonials"
-                className="text-gray-700 hover:text-blue-600 transition-colors"
-              >
-                Testimonials
-              </a>
-              <Link
-                to="/pricing"
-                className="text-gray-700 dark:text-gray-300 custom:text-custom-text hover:text-blue-600 dark:hover:text-blue-400 custom:hover:text-custom-primary transition-colors"
-              >
-                Pricing
-              </Link>
-              <Link
-                to="/support"
-                className="text-gray-700 dark:text-gray-300 custom:text-custom-text hover:text-blue-600 dark:hover:text-blue-400 custom:hover:text-custom-primary transition-colors"
-              >
-                Contact
-              </Link>
-            </nav>
 
-            {/* Desktop Buttons */}
-            <div className="hidden lg:flex items-center space-x-4">
-              <ThemeToggle />
+  return (
+    <div className="min-h-screen bg-gray-50 overflow-x-hidden">
+      {/* Header */}
+       <header className="sticky top-0 z-50 bg-gradient-to-b from-blue-50/95 to-[#f5f7fb]/90 px-4 pb-3 pt-3 backdrop-blur dark:from-slate-950 dark:to-[#020617]/90">
+          <div className="mx-auto flex h-[62px] max-w-md items-center justify-between rounded-[22px] border border-white bg-white px-3.5 shadow-[0_10px_30px_rgba(37,99,235,0.12)] dark:border-gray-800 dark:bg-gray-950 lg:max-w-6xl">
+            <Link to="/home" className="flex min-w-0 items-center">
+              <Logo className="h-12 w-36 object-contain" />
+            </Link>
+
+            <div className="flex items-center gap-2">
               <Link
                 to="/home"
-                className="text-gray-700 hover:text-blue-600 transition-colors"
+                aria-label="Go to home"
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-gray-100 text-gray-600 transition active:scale-[0.96] dark:bg-gray-800 dark:text-gray-300"
               >
-                Home
+                <Home className="h-5 w-5" />
               </Link>
-              <Link
-                to="/login"
-                className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition-colors"
-              >
-                Sign In
-              </Link>
-            </div>
-
-            {/* Mobile menu toggle */}
-            <div className="lg:hidden">
-              <button
-                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="text-gray-700"
-              >
-                {mobileMenuOpen ? (
-                  <X className="w-6 h-6" />
-                ) : (
-                  <Menu className="w-6 h-6" />
-                )}
-              </button>
+              {/* <div className="rounded-full border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
+                <ThemeToggle />
+              </div> */}
             </div>
           </div>
-        </div>
-
-        {/* Mobile Menu */}
-        {mobileMenuOpen && (
-          <div className="lg:hidden bg-white border-t border-gray-200 px-4 pt-4 pb-6 space-y-4 shadow-lg">
-            <Link
-              to="/service-request"
-              className="block text-gray-700 dark:text-gray-300 custom:text-custom-text hover:text-blue-600 dark:hover:text-blue-400 custom:hover:text-custom-primary"
-            >
-              Raise a Complaint
-            </Link>
-            {/* <a
-              href="/#services"
-              className="block text-gray-700 hover:text-blue-600"
-            >
-              Services
-            </a>
-            <a
-              href="/#features"
-              className="block text-gray-700 hover:text-blue-600"
-            >
-              Features
-            </a>
-            <a
-              href="/#testimonials"
-              className="block text-gray-700 hover:text-blue-600"
-            >
-              Testimonials
-            </a>
-            <Link
-              to="/pricing"
-              className="text-gray-700 dark:text-gray-300 custom:text-custom-text hover:text-blue-600 dark:hover:text-blue-400 custom:hover:text-custom-primary transition-colors"
-            >
-              Pricing
-            </Link> */}
-            {/* <Link
-              to="/support"
-              className="text-gray-700 dark:text-gray-300 custom:text-custom-text hover:text-blue-600 dark:hover:text-blue-400 custom:hover:text-custom-primary transition-colors"
-            >
-              Contact
-            </Link> */}
-            <Link to="/home" className="block text-gray-700 hover:text-blue-600">
-              Home
-            </Link>
-            <Link
-              to="/login"
-              className="block text-gray-700 hover:text-blue-600"
-            >
-              Sign In
-            </Link>
-          </div>
-        )}
-      </header>
+        </header>
       <LocationPickerModal
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}
@@ -894,8 +796,8 @@ const VendorApplicationPage = () => {
         serviceRadius={20000}
       />
       {/* Main Content */}
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="text-center mb-8">
+      <div className="max-w-4xl mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8">
+        <div className="text-center mb-6 sm:mb-8">
           <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">
             Vendor Application
           </h1>
@@ -1006,7 +908,7 @@ const VendorApplicationPage = () => {
 
         {/* Form Content */}
         <div className="bg-white shadow-lg rounded-xl overflow-hidden border border-gray-200">
-          <div className="px-6 py-8">
+          <div className="px-4 sm:px-6 py-6 sm:py-8">
             {errors.general && (
               <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
                 <div className="flex">
@@ -1018,11 +920,11 @@ const VendorApplicationPage = () => {
 
             {/* Step 1: Company Information */}
             {currentStep === 1 && (
-              <div className="p-4 border-b border-gray-200 sticky top-0 bg-white z-10">
-                <h2 className="text-2xl font-bold text-gray-900 mb-6">
+              <div className="p-0 sm:p-4 sm:border-b sm:border-gray-200 bg-white z-10">
+                <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-5 sm:mb-6">
                   Personal Information
                 </h2>
-                <div className="p-6 overflow-y-auto  flex-1">
+                <div className="p-0 sm:p-6 overflow-y-auto flex-1">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                       Company Logo
@@ -1128,6 +1030,27 @@ const VendorApplicationPage = () => {
                           {errors.lastName}
                         </p>
                       )}
+                    </div>
+                      <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2 ">
+                        Organization{" "}
+                      </label>
+                      <select
+                        name="tenantId"
+                        value={formData?.tenantId}
+                        onChange={handleInputChange}
+                         className={`form-input ${
+                          errors.name ? "border-red-300" : "border-gray-300"
+                        }`}
+                      >
+                        <option value="">Select organization</option>
+                        {Array.isArray(tenants) &&
+                          tenants?.map((e: any) => (
+                            <option key={e.id} value={e.id}>
+                              {e?.orgName}
+                            </option>
+                          ))}
+                      </select>
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -1355,7 +1278,9 @@ const VendorApplicationPage = () => {
                       )}
                     </div>
 
-                    <div>
+                   
+                  </div>
+                   <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2 ">
                         Nearest Branch{" "}
                       </label>
@@ -1363,21 +1288,17 @@ const VendorApplicationPage = () => {
                         name="branchId"
                         value={formData.branchId}
                         onChange={handleInputChange}
-                        className="form-input border border-gray-300 max-w-full truncate"
+                        className={`form-input  "border-gray-300"`}
                       >
                         <option value="">Select branch</option>
-
                         {Array.isArray(activeBranch) &&
-                          activeBranch.map((e) => (
+                          activeBranch?.map((e: any) => (
                             <option key={e.id} value={e.id}>
-                              {e.branchDisplayName.length > 25
-                                ? e.branchDisplayName.slice(0, 25) + "..."
-                                : e.branchDisplayName}
+                              {e?.name}
                             </option>
                           ))}
                       </select>
                     </div>
-                  </div>
                 </div>
               </div>
             )}
@@ -1658,173 +1579,18 @@ const VendorApplicationPage = () => {
               </div>
             )}
 
-            {currentStep === 4 && (
-              <div className="mt-4 relative">
-                <h2 className="text-2xl font-bold text-gray-900 mb-6">
-                  Subscription Plans
-                </h2>
-
-                {/* LEFT ARROW */}
-                <button
-                  onClick={scrollLeft}
-                  className="absolute left-0 top-1/2 -translate-y-1/2 z-20 
-                   bg-white shadow-lg p-2 rounded-full hover:bg-gray-100 transition"
-                >
-                  <ChevronLeft className="w-5 h-5 text-gray-700" />
-                </button>
-
-                {/* RIGHT ARROW */}
-                <button
-                  onClick={scrollRight}
-                  className="absolute right-0 top-1/2 -translate-y-1/2 z-20 
-                   bg-white shadow-lg p-2 rounded-full hover:bg-gray-100 transition"
-                >
-                  <ChevronRight className="w-5 h-5 text-gray-700" />
-                </button>
-
-                {/* SCROLLABLE AREA */}
-                <div
-                  ref={scrollRef}
-                  className="flex gap-8 overflow-x-auto no-scrollbar py-6 px-6 mt-6"
-                >
-                  {subscriptions?.map((plan) => {
-                    const isSelected = formData?.selectedPlan?.id === plan.id;
-
-                    return (
-                      <div
-                        key={plan.id}
-                        onClick={() => handlePlanSelect(plan)}
-                        className={`
-                         relative min-w-[280px] max-w-[280px] cursor-pointer 
-                         rounded-2xl border bg-white p-6 flex flex-col transition-all duration-300
-                         hover:shadow-xl hover:-translate-y-1
-                         ${
-                           isSelected
-                             ? "border-blue-600 shadow-lg ring-2 ring-blue-300"
-                             : "border-gray-200 shadow-sm"
-                         }
-                       `}
-                      >
-                        {/* FREE BADGE */}
-                        {plan.isFree && (
-                          <div
-                            className="
-                           absolute -top-3 left-1/2 -translate-x-1/2 
-                           bg-green-700 text-white text-[11px] px-4 py-1 
-                           rounded-full shadow-lg z-30 font-semibold
-                         "
-                          >
-                            Free Plan
-                          </div>
-                        )}
-
-                        {/* DAYS BADGE */}
-                        <span
-                          className="absolute top-4 right-4 bg-blue-600 text-white 
-                           text-[11px] px-3 py-1 rounded-full shadow-sm"
-                        >
-                          {plan.durationDays} Days
-                        </span>
-
-                        {/* NAME */}
-                        <h3 className="text-lg font-bold text-gray-900 mb-1">
-                          {plan.name}
-                        </h3>
-
-                        {/* DESCRIPTION */}
-                        <p className="text-sm text-gray-600 leading-relaxed line-clamp-3">
-                          {plan.description}
-                        </p>
-
-                        <div className="my-4 border-t border-gray-200"></div>
-
-                        {/* FEATURES */}
-                        <div className="space-y-2 text-sm">
-                          <div className="flex justify-between text-gray-700">
-                            <span>Job Limit</span>
-                            <span className="font-semibold">
-                              {plan.jobLimit}
-                            </span>
-                          </div>
-
-                          <div className="flex justify-between text-gray-700">
-                            <span>Vendor Limit</span>
-                            <span className="font-semibold">
-                              {plan.vendorLimit}
-                            </span>
-                          </div>
-
-                          <div className="flex justify-between text-gray-700">
-                            <span>Team Limit</span>
-                            <span className="font-semibold">
-                              {plan.teamLimit}
-                            </span>
-                          </div>
-
-                          <div className="flex justify-between text-gray-700">
-                            <span>Client Limit</span>
-                            <span className="font-semibold">
-                              {plan.clientLimit}
-                            </span>
-                          </div>
-
-                          <div className="flex justify-between text-gray-700">
-                            <span>Commission</span>
-                            <span className="font-semibold">
-                              {plan.commissionPercentage}%
-                            </span>
-                          </div>
-                        </div>
-
-                        {/* PRICE */}
-                        <div className="mt-6 text-center">
-                          <p className="text-3xl font-bold text-gray-900">
-                            {plan.isFree ? "FREE" : ` ${plan.price}`}
-                          </p>
-                          {!plan.isFree && (
-                            <p className="text-xs text-gray-500">
-                              for {plan.durationDays} days
-                            </p>
-                          )}
-                        </div>
-
-                        {/* BUTTON */}
-                        <button
-                          className={`
-                           mt-6 w-full py-3 rounded-xl font-semibold shadow-sm transition
-                           ${
-                             isSelected
-                               ? "bg-blue-600 text-white"
-                               : "bg-blue-50 text-blue-700 hover:bg-blue-100"
-                           }
-                         `}
-                        >
-                          {isSelected ? "Selected" : "Choose Plan"}
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
-                {showPayment && (
-                  <PaymentModal
-                    selectedPlan={formData?.selectedPlan}
-                    amount={formData?.selectedPlan?.price}
-                    onClose={() => setShowPayment(false)}
-                  />
-                )}
-              </div>
-            )}
+          
 
             {/* Step 4: Review */}
-            {currentStep === 5 && (
+            {currentStep === 4 && (
               <div className="">
                 {/* Step Title */}
-                <h2 className="text-3xl font-bold text-gray-900 mb-8">
+                <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-6 sm:mb-8">
                   Review Application
                 </h2>
 
                 {/* Review Card */}
-                <div className="bg-white shadow-md rounded-xl p-6 space-y-8 border border-gray-200 dark:bg-gray-800 dark:border-gray-700">
+                <div className="bg-white shadow-md rounded-xl p-4 sm:p-6 space-y-6 sm:space-y-8 border border-gray-200 dark:bg-gray-800 dark:border-gray-700">
                   {/* Company Logo */}
                   {formData.CompanyLogo && (
                     <div className="flex flex-col items-center">
@@ -1856,6 +1622,16 @@ const VendorApplicationPage = () => {
                           Registration:
                         </strong>{" "}
                         {formData.registrationNumber}
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-1 gap-6 text-sm ">
+                        <div className="p-3 bg-gray-50 dark:bg-gray-700 rounded-lg ">
+                          <strong className="text-gray-700 dark:text-gray-200">
+                            Organization:
+                          </strong>{" "}
+
+                          {tenants?.find(e => String(e?.id) === String(formData.tenantId))?.orgName || ""}
+
+                        </div>
                       </div>
                       <div className="p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
                         <strong className="text-gray-700 dark:text-gray-200">
@@ -1900,6 +1676,14 @@ const VendorApplicationPage = () => {
                           Address:
                         </strong>{" "}
                         {formData.businessAddress}
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-1 gap-6 text-sm ">
+                        <div className="p-3 bg-gray-50 dark:bg-gray-700 rounded-lg ">
+                          <strong className="text-gray-700 dark:text-gray-200">
+                            Nearest Branch:
+                          </strong>{" "}
+                          {activeBranch?.find(e => String(e?.id) === String(formData.branchId))?.name || ""}
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -2045,12 +1829,13 @@ const VendorApplicationPage = () => {
           </div>
 
           {showModal && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-              <div className="bg-white w-full max-w-xl rounded-xl shadow-lg p-6 relative">
+            <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-sm sm:items-center sm:p-4">
+              <div className="relative max-h-[92dvh] w-full max-w-xl overflow-y-auto rounded-t-[28px] bg-white p-5 pt-3 shadow-2xl sm:rounded-3xl sm:p-6">
+                <div className="mx-auto mb-5 h-1.5 w-12 rounded-full bg-gray-300 sm:hidden" />
                 {/* Close */}
                 <button
                   onClick={() => setShowModal(false)}
-                  className="absolute top-3 right-3 text-gray-500 hover:text-black"
+                  className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-full bg-gray-100 text-gray-500 hover:text-black"
                 >
                   ✕
                 </button>
@@ -2068,7 +1853,7 @@ const VendorApplicationPage = () => {
 
                 {/* Data */}
                 {!loadingPayment && termDetail && (
-                  <div className="border rounded-xl p-5 bg-white shadow-sm">
+                  <div className="rounded-2xl border bg-white p-4 shadow-sm sm:p-5">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-5 text-sm">
                       {/* Left Column */}
                       <div className="space-y-4">
@@ -2142,21 +1927,21 @@ const VendorApplicationPage = () => {
           )}
 
           {/* Navigation Buttons */}
-          <div className="bg-gray-50 px-6 py-4 flex justify-between items-center">
+          <div className="bg-gray-50 px-4 sm:px-6 py-4 flex flex-col-reverse sm:flex-row justify-between items-stretch sm:items-center gap-3">
             <button
               type="button"
               onClick={handlePrevious}
               disabled={currentStep === 1}
-              className="btn-secondary disabled:opacity-50 disabled:cursor-not-allowed dark:hover:bg-gray-500"
+              className="btn-secondary w-full sm:w-auto disabled:opacity-50 disabled:cursor-not-allowed dark:hover:bg-gray-500"
             >
               Previous
             </button>
 
-            {currentStep < 5 ? (
+            {currentStep < 4 ? (
               <button
                 type="button"
                 onClick={handleNext}
-                className="btn-primary"
+                className="btn-primary w-full sm:w-auto"
               >
                 Next
               </button>
@@ -2168,19 +1953,19 @@ const VendorApplicationPage = () => {
                 className="
       bg-green-500 hover:bg-green-600 text-white font-medium
       px-6 py-2 rounded-lg shadow-md h-11
-      flex items-center gap-2
+      w-full sm:w-auto flex items-center justify-center gap-2
       disabled:opacity-50 disabled:cursor-not-allowed
       transition-colors duration-200
     "
               >
                 {loading && <LoadingSpinner size="sm" />}
-                {loading ? "Submitting..." : "Submit Application"}
+                {loading ? "Submitting..." : "Submit "}
               </button>
             )}
           </div>
         </div>
       </div>
-      <PrivateFooter />
+      {/* <PrivateFooter /> */}
     </div>
   );
 };

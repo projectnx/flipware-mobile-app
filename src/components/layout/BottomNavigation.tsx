@@ -32,12 +32,12 @@ const BottomNavigation = ({ role }: { role: string }) => {
     return false;
   };
 
- return (
- <div className="fixed bottom-0 left-0 right-0 z-50 lg:hidden">
-  {/* Safe area spacing */}
-  <div className="px-2 pb-1">
-    <div
-      className="
+  return (
+    <div className="fixed bottom-0 left-0 right-0 z-50 lg:hidden">
+      {/* Safe area spacing */}
+
+      <div
+        className="
         mx-auto max-w-md
         rounded-[28px]
         border border-gray-200/70 dark:border-gray-800/60
@@ -46,73 +46,71 @@ const BottomNavigation = ({ role }: { role: string }) => {
         shadow-[0_20px_60px_rgba(0,0,0,0.22)]
         overflow-hidden
       "
-    >
-      <div className="flex items-center justify-between px-2 py-2">
-        {bottomMenu.map((item) => {
-          const Icon = item.icon;
-          const active = isTabActive(item.href);
+      >
+        <div className="flex items-center justify-between px-2 py-2">
+          {bottomMenu.map((item) => {
+            const Icon = item.icon;
+            const active = isTabActive(item.href);
 
-          return (
-            <NavLink key={item.name} to={item.href} className="flex-1">
+            return (
+              <NavLink key={item.name} to={item.href} className="flex-1">
               <div
                 className={`
                   relative flex flex-col items-center justify-center
                   py-2 rounded-3xl
                   transition-all duration-300
                   active:scale-95
-                  ${active ? "text-blue-600" : "text-gray-500 dark:text-gray-400"}
+                ${active ? "text-blue-600" : "text-gray-500 dark:text-gray-400"}
                 `}
-              >
-                {/* Premium Active Glow */}
-                {active && (
-                  <div className="absolute inset-0 rounded-3xl bg-blue-600/10 blur-xl" />
-                )}
+                >
+                  {active && (
+                    <div className="absolute inset-0 rounded-3xl bg-blue-600/10 blur-xl" />
+                  )}
 
-                {/* Active Notch Indicator */}
-                {active && (
-                  <div className="absolute -top-1.5 w-10 h-[5px] rounded-full bg-blue-600 shadow-[0_10px_25px_rgba(37,99,235,0.35)]" />
-                )}
+                  {/* Active Notch Indicator */}
+                  {active && (
+                    <div className="absolute -top-1.5 w-10 h-[5px] rounded-full bg-blue-600 shadow-[0_10px_25px_rgba(37,99,235,0.35)]" />
+                  )}
 
-                {/* Icon Bubble */}
-                <div
-                  className={`
+                  {/* Icon Bubble */}
+                  <div
+                    className={`
                     relative
                     w-11 h-11 flex items-center justify-center
                     rounded-2xl
                     transition-all duration-300
-                    ${
-                      active
+                    ${active
                         ? "bg-blue-600 text-white shadow-[0_15px_35px_rgba(37,99,235,0.35)]"
                         : "bg-gray-100/70 dark:bg-gray-900/70 text-gray-700 dark:text-gray-200"
-                    }
+                      }
                   `}
-                >
-                  {/* Inner highlight */}
-                  {active && (
-                    <div className="absolute inset-0 rounded-2xl bg-gradient-to-b from-white/25 to-transparent" />
-                  )}
+                  >
+                    {/* Inner highlight */}
+                    {active && (
+                      <div className="absolute inset-0 rounded-2xl bg-gradient-to-b from-white/25 to-transparent" />
+                    )}
 
-                  <Icon className="relative w-[20px] h-[20px]" />
-                </div>
+                    <Icon className="relative w-[20px] h-[20px]" />
+                  </div>
 
-                {/* Label */}
-                <span
-                  className={`
+                  {/* Label */}
+                  <span
+                    className={`
                     relative text-[10px] mt-1 font-semibold tracking-tight
                     transition-all duration-300
                     ${active ? "opacity-100" : "opacity-70"}
                   `}
-                >
-                  {item.name}
-                </span>
-              </div>
-            </NavLink>
-          );
-        })}
+                  >
+                    {item.name}
+                  </span>
+                </div>
+              </NavLink>
+            );
+          })}
+        </div>
       </div>
     </div>
-  </div>
-</div>
+
 
 );
 

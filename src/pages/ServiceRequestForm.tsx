@@ -12,6 +12,8 @@ import {
   MapPin,
   LucideMapPin,
   LucideMapPinned,
+  ArrowRight,
+  Home,
 } from "lucide-react";
 import LoadingSpinner from "../components/LoadingSpinner";
 import { apiService } from "../services/api";
@@ -23,6 +25,9 @@ import PrivateFooter from "../components/Privatefooter";
 import { MapContainer, Marker, TileLayer, useMap } from "react-leaflet";
 import LocationPickerModal from "../components/Model/MaplocationModel";
 import CountryCodeSelect from "../components/CountryCodeSelect";
+import JoinUsButton from "../services/joinsUsbutton";
+import Footer from "../components/Footer";
+import Header from "../components/layout/Header";
 
 interface FormData {
   firstName: string;
@@ -44,7 +49,7 @@ interface FormData {
 const RequestServicePage = () => {
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [currentStep, setCurrentStep] = useState(1);
+  const [currentStep, setCurrentStep] = useState(3);
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<any>({});
   const [categorie, setCategory] = useState<any[]>([]);
@@ -54,6 +59,7 @@ const RequestServicePage = () => {
   const [modalOpen, setModalOpen] = useState(false);
   const [activeBranch, setActiveBranch] = useState([]);
   const [selectedLocation, setSelectedLocation] = useState(null);
+  const [tenants, setTenants] = useState([])
   const [formData, setFormData] = useState<FormData>({
     firstName: "",
     lastName: "",
@@ -109,7 +115,7 @@ const RequestServicePage = () => {
   useEffect(() => {
     if (formData.latitude && formData.longitude) {
       fetch(
-        `https://photon.komoot.io/reverse?lat=${formData.latitude}&lon=${formData.longitude}`,
+        `https://nominatim.openstreetmap.org/reverse?lat=${formData.latitude}&lon=${formData.longitude}&format=json`,
       )
         .then((res) => res.json())
         .then((data) => {
@@ -123,20 +129,29 @@ const RequestServicePage = () => {
     }
   }, [formData.latitude, formData.longitude]);
 
+  const getTenantsList = async () => {
+    try {
+      const list = await apiService.getTenants();
+
+      setTenants(list?.data || []);
+    } catch (error) {
+      console.error("Error fetching materials:", error);
+    }
+  };
+
   const getActiveBranchList = async () => {
     try {
-      const list = await apiService.getActiveBranch(
-        formData.latitude,
-        formData.longitude,
+      const list = await apiService.getActiveBranchByTenant(
+        formData?.tenantId,
       );
-      setActiveBranch(list?.data || []);
+      setActiveBranch(list || []);
     } catch (error) {
       console.error("Error fetching materials:", error);
     }
   };
 
   useEffect(() => {
-    if (formData.longitude && formData.latitude) {
+    if (formData.tenantId) {
       getActiveBranchList();
     }
   }, [formData]);
@@ -191,7 +206,8 @@ const RequestServicePage = () => {
   useEffect(() => {
     GetJobprioritiesList();
     GetCategroiesList();
-    getActiveBranchList();
+    // getActiveBranchList();
+    getTenantsList()
   }, []);
 
   const validateStep = (step: number): boolean => {
@@ -246,32 +262,60 @@ const RequestServicePage = () => {
     setLoading(true);
 
     try {
+
+      const payload = {
+        "branchId": formData.branchId,
+        "firstName": formData.firstName,
+        "lastName": formData.lastName,
+        "email": formData.email,
+        "phone": `${formData?.contactCountryCode || ""}${formData?.phone?.trim() || ""}`,
+        "location": formData.location,
+        "tenantId": Number(formData.tenantId)
+      }
+      // Call API
+      const data = await apiService.createClinetRequest(payload);
+
+      if (data?.isSuccess) {
+        handleCreateJObSubmit(data?.data?.id)
+
+      }
+      // navigate("/");
+    } catch (error) {
+      setLoading(false);
+      setErrors({ general: "An error occurred. Please try again." });
+    }
+  };
+
+  const handleCreateJObSubmit = async (id) => {
+    if (!validateStep(currentStep)) return;
+    setLoading(true);
+
+    try {
       const formDataToSend = new FormData();
 
       // Simple fields
-      formDataToSend.append("FirstName", formData.firstName || "");
-      formDataToSend.append("LastName", formData.lastName || "");
-      formDataToSend.append("Email", formData.email || "");
-      formDataToSend.append(
-        "Phone",
-        `${formData?.contactCountryCode || ""}${formData?.phone?.trim() || ""}`,
-      );
+
       formDataToSend.append("Location", formData.location || "");
       formDataToSend.append("BranchId", formData.branchId || null);
+      formDataToSend.append("TenantId", formData.tenantId || "");
+      formDataToSend.append("ClientId", id || "");
       // Job fields (all required keys)
-      formDataToSend.append("Job.Title", formData.title || "");
-      formDataToSend.append("Job.Description", formData.description || "");
-      formDataToSend.append("Job.Location", formData.jobLocation || "");
-      formDataToSend.append("Job.Latitude", formData.latitude || "");
-      formDataToSend.append("Job.Longitude", formData.longitude || "");
-      formDataToSend.append("Job.Priority", formData.priority || "");
-      formDataToSend.append("Job.CategoryId", formData.category || "");
+      formDataToSend.append("Title", formData.title || "");
+      formDataToSend.append("Description", formData.description || "");
+      formDataToSend.append("Location", formData.jobLocation || "");
+      formDataToSend.append("Latitude", formData.latitude || "");
+      formDataToSend.append("Longitude", formData.longitude || "");
+      formDataToSend.append("Priority", formData.priority || "");
+      formDataToSend.append("CategoryId", formData.category || "");
       // Attachments (multiple)
       if (formData.documents && formData.documents.length > 0) {
         formData.documents.forEach((file) => {
           formDataToSend.append("Attachments", file);
         });
       }
+
+
+
       // Call API
       const data = await apiService.createJobRequest(formDataToSend);
 
@@ -285,124 +329,38 @@ const RequestServicePage = () => {
       setErrors({ general: "An error occurred. Please try again." });
     }
   };
+  const isAndroidNative = Capacitor.getPlatform() === "android";
 
   return (
     <>
       <div className="min-h-screen bg-gray-50">
         {/* Header */}
-        <header className="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex justify-between items-center h-16">
-              {/* Logo */}
-              <div className="flex items-center">
-                <Link to="/">
-                  <Logo />
-                </Link>
-              </div>
+     <header className="sticky top-0 z-50 bg-gradient-to-b from-blue-50/95 to-[#f5f7fb]/90 px-4 pb-3 pt-3 backdrop-blur dark:from-slate-950 dark:to-[#020617]/90">
+          <div className="mx-auto flex h-[62px] max-w-md items-center justify-between rounded-[22px] border border-white bg-white px-3.5 shadow-[0_10px_30px_rgba(37,99,235,0.12)] dark:border-gray-800 dark:bg-gray-950 lg:max-w-6xl">
+            <Link to="/home" className="flex min-w-0 items-center">
+              <Logo className="h-12 w-36 object-contain" />
+            </Link>
 
-              {/* Desktop Nav */}
-              <nav className="hidden lg:flex space-x-6">
-                <Link
-                  to="/service-request"
-                  className="block text-gray-700 dark:text-gray-300 custom:text-custom-text hover:text-blue-600 dark:hover:text-blue-400 custom:hover:text-custom-primary"
-                >
-                  Raise a Complaint
-                </Link>
-                <a
-                  href="/#services"
-                  className="text-gray-700 hover:text-blue-600 transition-colors"
-                >
-                  Services
-                </a>
-                <a
-                  href="/#features"
-                  className="text-gray-700 hover:text-blue-600 transition-colors"
-                >
-                  Features
-                </a>
-                <a
-                  href="/#testimonials"
-                  className="text-gray-700 hover:text-blue-600 transition-colors"
-                >
-                  Testimonials
-                </a>
-                <Link
-                  to="/pricing"
-                  className="text-gray-700 dark:text-gray-300 custom:text-custom-text hover:text-blue-600 dark:hover:text-blue-400 custom:hover:text-custom-primary transition-colors"
-                >
-                  Pricing
-                </Link>
-                <Link
-                  to="/support"
-                  className="text-gray-700 dark:text-gray-300 custom:text-custom-text hover:text-blue-600 dark:hover:text-blue-400 custom:hover:text-custom-primary transition-colors"
-                >
-                  Contact
-                </Link>
-              </nav>
-
-              {/* Desktop Buttons */}
-              <div className="hidden lg:flex items-center space-x-4">
-                <ThemeToggle />
-                <Link
-                  to="/"
-                  className="text-gray-700 hover:text-blue-600 transition-colors"
-                >
-                  Home
-                </Link>
-                <Link
-                  to="/login"
-                  className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition-colors"
-                >
-                  Sign In
-                </Link>
-              </div>
-
-              <div className="lg:hidden">
-                <button
-                  onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                  className="text-gray-700"
-                >
-                  {mobileMenuOpen ? (
-                    <X className="w-6 h-6" />
-                  ) : (
-                    <Menu className="w-6 h-6" />
-                  )}
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Mobile Menu */}
-          {mobileMenuOpen && (
-            <div className="lg:hidden bg-white border-t border-gray-200 px-4 pt-4 pb-6 space-y-4 shadow-lg">
-              <Link
-                to="/service-request"
-                className="block text-gray-700 dark:text-gray-300 custom:text-custom-text hover:text-blue-600 dark:hover:text-blue-400 custom:hover:text-custom-primary"
-              >
-                Raise a Complaint
-              </Link>
-
+            <div className="flex items-center gap-2">
               <Link
                 to="/home"
-                className="block text-gray-700 hover:text-blue-600"
+                aria-label="Go to home"
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-gray-100 text-gray-600 transition active:scale-[0.96] dark:bg-gray-800 dark:text-gray-300"
               >
-                Home
+                <Home className="h-5 w-5" />
               </Link>
-              <Link
-                to="/login"
-                className="block text-gray-700 hover:text-blue-600"
-              >
-                Sign In
-              </Link>
+              {/* <div className="rounded-full border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
+                <ThemeToggle />
+              </div> */}
             </div>
-          )}
+          </div>
         </header>
-
         {/* Stepper */}
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           {showModal && (
-            <div className="fixed inset-0 bg-black/40 flex items-center justify-center">
-              <div className="bg-white rounded-lg shadow-lg p-6 max-w-md w-full text-center">
+            <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-sm sm:items-center sm:p-4">
+              <div className="w-full max-w-md rounded-t-[28px] bg-white p-5 text-center shadow-2xl sm:rounded-3xl sm:p-6">
+                <div className="mx-auto mb-5 h-1.5 w-12 rounded-full bg-gray-300 sm:hidden" />
                 <h2 className="text-xl font-semibold mb-4">
                   Job Request Submitted
                 </h2>
@@ -419,8 +377,8 @@ const RequestServicePage = () => {
 
                 <div className="mt-6 flex justify-center gap-4">
                   <button
-                    onClick={() => navigate("/")}
-                    className="px-4 py-2 bg-green-600 text-white rounded"
+                    onClick={() => navigate("/home")}
+                    className="h-12 w-full rounded-2xl bg-green-600 px-4 font-semibold text-white sm:w-auto"
                   >
                     Go Home
                   </button>
@@ -519,11 +477,10 @@ const RequestServicePage = () => {
 
                         <div className="mt-2 text-center">
                           <p
-                            className={`text-sm font-medium ${
-                              step.id <= currentStep
-                                ? "text-gray-900"
-                                : "text-gray-500"
-                            }`}
+                            className={`text-sm font-medium ${step.id <= currentStep
+                              ? "text-gray-900"
+                              : "text-gray-500"
+                              }`}
                           >
                             {step.name}
                           </p>
@@ -552,7 +509,7 @@ const RequestServicePage = () => {
 
           {/* Form Card */}
           <div className="bg-white shadow rounded-lg border border-gray-200 overflow-hidden">
-            <div className="px-6 py-8">
+            <div className="px-3 py-6">
               {errors.general && (
                 <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg flex items-center">
                   <AlertCircle className="w-5 h-5 text-red-400 mr-2" />
@@ -580,11 +537,10 @@ const RequestServicePage = () => {
                                   contactCountryCode: val,
                                 }))
                               }
-                              className={`border rounded-l-md ${
-                                errors[field]
-                                  ? "border-red-300"
-                                  : "border-gray-300"
-                              }`}
+                              className={`border rounded-l-md ${errors[field]
+                                ? "border-red-300"
+                                : "border-gray-300"
+                                }`}
                             />
 
                             {/* Phone */}
@@ -593,11 +549,10 @@ const RequestServicePage = () => {
                               name={field}
                               value={formData[field as keyof FormData]}
                               onChange={handleInputChange}
-                              className={`flex-1 p-2 border-t border-b border-r rounded-r-md dark:bg-gray-800 ${
-                                errors[field]
-                                  ? "border-red-300"
-                                  : "border-gray-300"
-                              }`}
+                              className={`flex-1 p-2 border-t border-b border-r rounded-r-md dark:bg-gray-800 ${errors[field]
+                                ? "border-red-300"
+                                : "border-gray-300"
+                                }`}
                               placeholder="Enter phone"
                             />
                           </div>
@@ -607,11 +562,10 @@ const RequestServicePage = () => {
                             name={field}
                             value={formData[field as keyof FormData]}
                             onChange={handleInputChange}
-                            className={`w-full border dark:bg-gray-800 rounded-md p-2 ${
-                              errors[field]
-                                ? "border-red-300"
-                                : "border-gray-300"
-                            }`}
+                            className={`w-full border dark:bg-gray-800 rounded-md p-2 ${errors[field]
+                              ? "border-red-300"
+                              : "border-gray-300"
+                              }`}
                             placeholder={`Enter ${field}`}
                           />
                         )}
@@ -625,6 +579,27 @@ const RequestServicePage = () => {
                     ),
                   )}
 
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2 ">
+                      Organization{" "}
+                    </label>
+                    <select
+                      name="tenantId"
+                      value={formData.tenantId}
+                      onChange={handleInputChange}
+                      className={`w-full border dark:bg-gray-800 rounded-md p-2 ${errors.branchId ? "border-red-300" : "border-gray-300"
+                        }`}
+                    >
+                      <option value="">Select organization</option>
+                      {Array.isArray(tenants) &&
+                        tenants?.map((e: any) => (
+                          <option key={e.id} value={e.id}>
+                            {e?.orgName}
+                          </option>
+                        ))}
+                    </select>
+                  </div>
+
                   {/* ✅ Nearest Branch */}
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -635,14 +610,13 @@ const RequestServicePage = () => {
                       name="branchId"
                       value={formData.branchId}
                       onChange={handleInputChange}
-                      className={`w-full border dark:bg-gray-800 rounded-md p-2 ${
-                        errors.branchId ? "border-red-300" : "border-gray-300"
-                      }`}
+                      className={`w-full border dark:bg-gray-800 rounded-md p-2 ${errors.branchId ? "border-red-300" : "border-gray-300"
+                        }`}
                     >
                       <option value="">Select branch</option>
                       {activeBranch?.map((e: any) => (
                         <option key={e.id} value={e.id}>
-                          {e.branchName}
+                          {e.name}
                         </option>
                       ))}
                     </select>
@@ -659,7 +633,7 @@ const RequestServicePage = () => {
               {currentStep === 2 && (
                 <>
                   {" "}
-                  <div className="p-6 overflow-y-auto  flex-1">
+                  <div className=" overflow-y-auto ">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       {/* Job Title */}
                       <div>
@@ -671,9 +645,8 @@ const RequestServicePage = () => {
                           name="title"
                           value={formData.title}
                           onChange={handleInputChange}
-                          className={`form-input w-full border rounded-md p-2 ${
-                            errors.title ? "border-red-300" : "border-gray-300"
-                          }`}
+                          className={`form-input w-full border rounded-md p-2 ${errors.title ? "border-red-300" : "border-gray-300"
+                            }`}
                           placeholder="Enter job title"
                         />
                         {errors.title && (
@@ -691,11 +664,10 @@ const RequestServicePage = () => {
                           name="category"
                           value={formData.category}
                           onChange={handleInputChange}
-                          className={`form-input w-full border rounded-md p-2 ${
-                            errors.category
-                              ? "border-red-300"
-                              : "border-gray-300"
-                          }`}
+                          className={`form-input w-full border rounded-md p-2 ${errors.category
+                            ? "border-red-300"
+                            : "border-gray-300"
+                            }`}
                         >
                           <option value="">Select category</option>
                           {categorie.map((cat) => (
@@ -722,11 +694,10 @@ const RequestServicePage = () => {
                           value={formData.latitude}
                           disabled
                           // onChange={handleLocationChange}
-                          className={`form-input ${
-                            errors.latitude
-                              ? "border-red-300"
-                              : "border-gray-300"
-                          }`}
+                          className={`form-input ${errors.latitude
+                            ? "border-red-300"
+                            : "border-gray-300"
+                            }`}
                           placeholder="+27 11 123 4567"
                         />
                         {errors.latitude && (
@@ -780,11 +751,10 @@ const RequestServicePage = () => {
                           value={formData.jobLocation}
                           onChange={handleInputChange}
                           rows={2}
-                          className={`form-input ${
-                            errors.jobLocation
-                              ? "border-red-300"
-                              : "border-gray-300"
-                          }`}
+                          className={`form-input ${errors.jobLocation
+                            ? "border-red-300"
+                            : "border-gray-300"
+                            }`}
                           placeholder="Complete business address"
                         />
                         {errors.jobLocation && (
@@ -809,18 +779,19 @@ const RequestServicePage = () => {
                           name="priority"
                           value={formData.priority}
                           onChange={handleInputChange}
-                          className={`form-input w-full border rounded-md p-2 ${
-                            errors.priority
-                              ? "border-red-300"
-                              : "border-gray-300"
-                          }`}
+                          className={`form-input w-full border rounded-md p-2 ${errors.priority
+                            ? "border-red-300"
+                            : "border-gray-300"
+                            }`}
                         >
                           <option value="">Select priority</option>
-                          {prioritie.map((p) => (
-                            <option key={p?.id} value={p?.id}>
-                              {p?.name}
-                            </option>
-                          ))}
+                          {prioritie
+                            ?.sort((a, b) => a.id - b.id) // sort by id
+                            ?.map((p) => (
+                              <option key={p?.id} value={p?.id}>
+                                {p?.name}
+                              </option>
+                            ))}
                         </select>
                         {errors.priority && (
                           <p className="mt-1 text-sm text-red-600">
@@ -840,11 +811,10 @@ const RequestServicePage = () => {
                         value={formData.description}
                         onChange={handleInputChange}
                         rows={2}
-                        className={`form-input w-full border rounded-md p-2 ${
-                          errors.description
-                            ? "border-red-300"
-                            : "border-gray-300"
-                        }`}
+                        className={`form-input w-full border rounded-md p-2 ${errors.description
+                          ? "border-red-300"
+                          : "border-gray-300"
+                          }`}
                         placeholder="Enter job description"
                       />
                       {errors.description && (
@@ -937,14 +907,15 @@ const RequestServicePage = () => {
               )}
 
               {currentStep === 3 && (
-                <div className="max-w-4xl mx-auto px-4 py-8 space-y-8">
-                  <h2 className="text-3xl font-bold text-gray-800 text-center">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                  <h2 className="text-2xl font-bold text-gray-800 text-center">
                     Review Your Request
                   </h2>
 
                   {/* Personal Information Card */}
-                  <div className="bg-white shadow-md rounded-xl p-6 border border-gray-200">
-                    <h3 className="text-2xl font-semibold text-gray-700 mb-6">
+                  <div className="bg-white shadow-md rounded-xl p-3 border border-gray-200">
+                    <h3 className="text-2xl font-semibold text-gray-700 mb-3">
                       Personal Information
                     </h3>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
@@ -980,9 +951,15 @@ const RequestServicePage = () => {
                           {formData.location}
                         </p>
                       </div>
+                      <div>
+                        <p className="text-gray-400 text-sm">Organization</p>
+                        <p className="font-medium text-gray-900">
+                          {tenants?.find(e => String(e?.id) === String(formData.tenantId))?.orgName || ""}
+                        </p>
+                      </div>
                     </div>
                   </div>
-                  <div className="bg-white shadow-md rounded-xl p-6 border border-gray-200">
+                  <div className="bg-white shadow-md rounded-xl p-3 border border-gray-200">
                     <h3 className="text-2xl font-semibold text-gray-700 mb-6">
                       Job Information
                     </h3>
@@ -1032,15 +1009,14 @@ const RequestServicePage = () => {
                       <div>
                         <p className="text-gray-400 text-sm">Priority</p>
                         <span
-                          className={`inline-block   rounded-full  font-medium ${
-                            formData.priority === "3"
-                              ? "text-orange-500"
-                              : formData.priority === "2"
-                                ? "text-yellow-500"
-                                : formData.priority === "1"
-                                  ? "text-green-500"
-                                  : "text-red-500"
-                          }`}
+                          className={`inline-block   rounded-full  font-medium ${formData.priority === "3"
+                            ? "text-orange-500"
+                            : formData.priority === "2"
+                              ? "text-yellow-500"
+                              : formData.priority === "1"
+                                ? "text-green-500"
+                                : "text-red-500"
+                            }`}
                         >
                           {
                             prioritie?.find(
@@ -1048,6 +1024,12 @@ const RequestServicePage = () => {
                             )?.name
                           }
                         </span>
+                      </div>
+                      <div>
+                        <p className="text-gray-400 text-sm">Nearest Branch</p>
+                        <p className="font-medium text-gray-900">
+                          {activeBranch?.find(e => String(e?.id) === String(formData.branchId))?.name || ""}
+                        </p>
                       </div>
                     </div>
 
@@ -1118,7 +1100,7 @@ const RequestServicePage = () => {
           </div>
         </div>
       </div>
-      <PrivateFooter />
+      {/* <PrivateFooter /> */}
     </>
   );
 };

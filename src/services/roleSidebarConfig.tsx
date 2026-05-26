@@ -5,6 +5,7 @@ import {
   Building2,
   CalendarClock,
   ClipboardList,
+  CreditCard,
   Database,
   Factory,
   FileText,
@@ -22,26 +23,54 @@ import {
 
 export const roleSidebarConfig: Record<string, any[]> = {
   SuperAdmin: [
-    { name: "Home", href: "/admin", icon: LayoutDashboard  },
+    { name: "Home", href: "/admin", icon: LayoutDashboard },
+    { name: "BO Office", href: "http://bo.flipware.org/admin", icon: Building2 },
     // { name: "My Account", href: "/admin/settings", icon: UserCircle },
     { name: "Suppliers", href: "/admin/vendors", icon: Truck },
-    // { name: "Customer", href: "/admin/customers", icon: UserCircle },
+    { name: "Customer", href: "/admin/customers", icon: UserCircle },
     { name: "Staff", href: "/admin/users", icon: Users },
-    { name: "Team", href: "/admin/teams", icon: Users },
-    { name: "Jobs", href: "/admin/jobs", icon: ClipboardList ,NotVisible: true  },
+    // { name: "Team", href: "/admin/teams", icon: Users },
+    { name: "Jobs", href: "/admin/jobs", icon: ClipboardList },
     { name: "Clients", href: "/admin/client", icon: UserCheck },
     { name: "Quotations", href: "/admin/quotation", icon: FileText },
 
     { name: "Schedule", href: "/admin/schedule", icon: CalendarClock },
-    // { name: "Invoices", href: "/admin/invoices", icon: Receipt },
+    { name: "Invoices", href: "/admin/invoices", icon: Receipt },
     { name: "Products", href: "/admin/products", icon: Boxes },
     { name: "Branches", href: "/admin/branches", icon: Building2 },
-    { name: "EDR", href: "/admin/edr", icon: Database },
+    // { name: "EDR", href: "/admin/edr", icon: Database },
     { name: "Asset Tracking", href: "/admin/asset-tracking", icon: Monitor },
     { name: "Master Data", href: "/admin/master-data", icon: Factory },
     { name: "Reports", href: "/admin/reports", icon: BarChart2 },
     { name: "Support", href: "/admin/support", icon: HelpCircle },
-    { name: "Settings", href: "/admin/settings", icon: Settings ,NotVisible: true  },
+    { name: "Settings", href: "/admin/settings", icon: Settings },
+
+    { name: "global", href: "/admin/global-search", icon: Settings, NotVisible: true },
+  ],
+  TenantAdmin: [
+    { name: "Home", href: "/admin", icon: LayoutDashboard },
+    // { name: "My Account", href: "/admin/settings", icon: UserCircle },
+    { name: "Suppliers", href: "/admin/vendors", icon: Truck },
+    { name: "Customer", href: "/admin/customers", icon: UserCircle },
+    { name: "Staff", href: "/admin/users", icon: Users },
+    // { name: "Team", href: "/admin/teams", icon: Users },
+    { name: "Jobs", href: "/admin/jobs", icon: ClipboardList },
+    { name: "Clients", href: "/admin/client", icon: UserCheck },
+    { name: "Quotations", href: "/admin/quotation", icon: FileText },
+
+    // { name: "Schedule", href: "/admin/schedule", icon: CalendarClock },
+    { name: "Invoices", href: "/admin/invoices", icon: Receipt },
+    { name: "Products", href: "/admin/products", icon: Boxes },
+    { name: "Branches", href: "/admin/branches", icon: Building2 },
+    // { name: "EDR", href: "/admin/edr", icon: Database },
+    { name: "Asset Tracking", href: "/admin/asset-tracking", icon: Monitor },
+    { name: "Master Data", href: "/admin/master-data", icon: Factory },
+    { name: "Reports", href: "/admin/reports", icon: BarChart2 },
+    { name: "Support", href: "/admin/support", icon: HelpCircle },
+
+    { name: "Subscriptions", href: "/admin/subscription", icon: CreditCard },
+    { name: "Settings", href: "/admin/settings", icon: Settings },
+
     { name: "global", href: "/admin/global-search", icon: Settings, NotVisible: true },
   ],
   OfficeAdmin: [
@@ -70,12 +99,12 @@ export const roleSidebarConfig: Record<string, any[]> = {
     { name: "Reports", href: "#", icon: BarChart2 },
   ],
   Supervisor: [
-    { name: "Home", href: "/supervisor", icon: LayoutDashboard },
-    { name: "My Account", href: "#", icon: UserCircle },
+    // { name: "Home", href: "/supervisor", icon: LayoutDashboard },
     { name: "Jobs", href: "/supervisor/jobs", icon: ClipboardList },
-    { name: "Team", href: "/supervisor/teams", icon: Users },
-    { name: "Clients", href: "#", icon: UserCheck },
-    { name: "Reports", href: "#", icon: BarChart2 },
+        { name: "Schedule", href: "/supervisor/schedule", icon: CalendarClock },
+
+    { name: "Reports", href: "/supervisor/reports", icon: BarChart2 },
+
   ],
   FieldTechnician: [
     { name: "Home", href: "/technician", icon: LayoutDashboard },
@@ -94,11 +123,12 @@ export const roleSidebarConfig: Record<string, any[]> = {
     { name: "Schedule", href: "#", icon: CalendarClock },
   ],
   Auditor: [
-    { name: "Home", href: "/auditor", icon: LayoutDashboard },
-    { name: "My Account", href: "#", icon: UserCircle },
-    { name: "Reports", href: "#", icon: BarChart2 },
-    { name: "Invoices", href: "#", icon: Receipt },
-    // { name: "Quotations", href: "#", icon: FileText },
+    // { name: "Home", href: "/auditor", icon: LayoutDashboard },
+        { name: "Jobs", href: "/auditor/jobs", icon: ClipboardList },
+
+    { name: "Reports", href: "/auditor/reports", icon: BarChart2 },
+
+
   ],
   FinanceAdmin: [
     { name: "Home", href: "/finance", icon: LayoutDashboard },
@@ -137,11 +167,10 @@ export const roleSidebarConfig: Record<string, any[]> = {
     { name: "Branches", href: "#", icon: Building2 },
 
     { name: "Asset Tracking", href: "/vendor/asset-tracking", icon: Monitor },
-{ name: "Reports", href: "/vendor/reports", icon: BarChart2 },
+    { name: "Reports", href: "/vendor/reports", icon: BarChart2 },
     { name: "Support", href: "/vendor/support", icon: HelpCircle },
 
     { name: "Settings", href: "/vendor/settings", icon: Settings },
-    
   ],
   TeamLead: [
     { name: "Home", href: "/team-lead", icon: LayoutDashboard },
@@ -169,15 +198,27 @@ export const roleSidebarConfig: Record<string, any[]> = {
   BranchAdmin: [
     { name: "Home", href: "/branch-Admin", icon: LayoutDashboard },
     { name: "Products", href: "/branch-Admin/product", icon: Boxes },
+    { name: "Jobs", href: "/branch-Admin/jobs", icon: ClipboardList },
+    { name: "Staff", href: "/branch-Admin/users", icon: Users },
+    { name: "Team", href: "/branch-Admin/teams", icon: Users },
+    { name: "Customer", href: "/branch-Admin/customers", icon: UserCircle },
+    { name: "Clients", href: "/branch-Admin/client", icon: UserCheck },
     { name: "Branches", href: "/branch-Admin/branches", icon: Building2 },
-    { name: "Support", href: "#", icon: HelpCircle },
+    { name: "Support", href: "/branch-Admin/support", icon: HelpCircle },
     { name: "Settings", href: "/branch-Admin/settings", icon: Settings },
   ],
   BranchManager: [
     { name: "Home", href: "/branch-Manager", icon: LayoutDashboard },
+    { name: "Jobs", href: "/branch-Manager/jobs", icon: ClipboardList },
+    { name: "Staff", href: "/branch-Manager/users", icon: Users },
+    { name: "Team", href: "/branch-Manager/teams", icon: Users },
+
+    { name: "Customer", href: "/branch-Manager/customers", icon: UserCircle },
+    { name: "Clients", href: "/branch-Manager/client", icon: UserCheck },
+
     { name: "Products", href: "/branch-Manager/product", icon: Boxes },
     { name: "Branches", href: "/branch-Manager/branches", icon: Building2 },
-    { name: "Support", href: "#", icon: HelpCircle },
+    { name: "Support", href: "/branch-Manager/support", icon: HelpCircle },
     { name: "Settings", href: "/branch-Manager/settings", icon: Settings },
 
   ],

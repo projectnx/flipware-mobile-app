@@ -1,31 +1,24 @@
 import React, { useState } from "react";
-import { Link, useNavigate, useLocation } from "react-router-dom";
+import { Link } from "react-router-dom";
 import {
   Eye,
   EyeOff,
   Shield,
   Smartphone,
-  ArrowLeft,
-  Menu,
-  X,
   Phone,
   Mail,
   Home,
+  CheckCircle2,
 } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
-import { useTheme } from "../contexts/ThemeContext";
-import LoadingSpinner from "../components/LoadingSpinner";
 import Logo from "../components/PublicLogo";
 import ThemeToggle from "../components/ThemeToggle";
 import { showError, showSuccess } from "../services/toast";
 import PrivateFooter from "../components/Privatefooter";
-import JoinUsButton from "../services/joinsUsbutton";
 import { apiService } from "../services/api";
 import CountryCodeSelect from "../components/CountryCodeSelect";
 
 const LoginPage = () => {
-  const navigate = useNavigate();
-  const location = useLocation();
   const {
     login,
     loginWithMobileOtp,
@@ -33,8 +26,6 @@ const LoginPage = () => {
     requestPasswordReset,
     isLoading,
   } = useAuth();
-  const { theme } = useTheme();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
     email: "",
@@ -52,6 +43,16 @@ const LoginPage = () => {
   const [otpMethod, setOtpMethod] = useState("mobile");
   const [errors, setErrors] = useState<any>({});
   const [successMessage, setSuccessMessage] = useState("");
+
+  const inputClass = (hasError?: boolean) =>
+    `h-12 w-full rounded-2xl border bg-white px-4 text-sm text-gray-900 outline-none transition-all duration-200 placeholder:text-gray-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 dark:bg-gray-950 dark:text-white dark:placeholder:text-gray-500 ${
+      hasError
+        ? "border-red-300 dark:border-red-500"
+        : "border-gray-300 dark:border-gray-700"
+    }`;
+
+  const primaryButtonClass =
+    "h-12 w-full rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 px-5 text-sm font-semibold text-white shadow-lg shadow-blue-600/20 transition-all duration-200 hover:from-blue-700 hover:to-indigo-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60";
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value, type, checked } = e.target;
@@ -209,59 +210,62 @@ const LoginPage = () => {
   return (
     <>
       <div
-        className="
-  
-  bg-[#f5f9ff]
-  dark:bg-[#020617]
-  transition-colors duration-300
-"
+        className="min-h-screen bg-[#f5f7fb] text-gray-900 transition-colors duration-300 dark:bg-[#020617] dark:text-white"
       >
-        {/* Header */}
-       <header
-  className="sticky top-0 z-50 bg-white/80 px-5 py-1 dark:bg-gray-900/70 backdrop-blur-xl custom:bg-custom-surface
-  border-b border-gray-200 dark:border-gray-700 custom:border-gray-300 shadow-sm"
->
-  <div className="mx-auto max-w-7xl sm:px-4 lg:px-8">
-    <div className="flex h-16 items-center justify-between">
+        <header className="sticky top-0 z-50 bg-gradient-to-b from-blue-50/95 to-[#f5f7fb]/90 px-4 pb-3 pt-3 backdrop-blur dark:from-slate-950 dark:to-[#020617]/90">
+          <div className="mx-auto flex h-[62px] max-w-md items-center justify-between rounded-[22px] border border-white bg-white px-3.5 shadow-[0_10px_30px_rgba(37,99,235,0.12)] dark:border-gray-800 dark:bg-gray-950 lg:max-w-6xl">
+            <Link to="/home" className="flex min-w-0 items-center">
+              <Logo className="h-12 w-36 object-contain" />
+            </Link>
 
-      {/* LEFT: Home + Logo */}
-      <div className="flex items-center ">
-        
-        <Logo />
-      </div>
-
-      {/* RIGHT */}
-      <div className="flex items-center gap-4">
-         <Link
-          to="/home"
-          className=" rounded-lg text-gray-600 hover:bg-gray-100
-          dark:text-gray-300 dark:hover:bg-gray-800 transition"
-        >
-          <Home className="w-6 h-6" />
-        </Link>
-        <ThemeToggle />
-      </div>
-
-    </div>
-  </div>
-</header>
-        {/* Main Content */}
-        <div
-          className="
-   flex items-center justify-center min-h-[74svh]
-
-  "
-        >
-          <div className="w-full max-w-sm sm:max-w-md">
-            <div className="text-center mb-6 sm:mb-8 px-2">
-              <h2
-                className="
-  text-2xl sm:text-3xl
-  font-bold
-  tracking-tight
-  text-gray-900 dark:text-white
-"
+            <div className="flex items-center gap-2">
+              <Link
+                to="/home"
+                aria-label="Go to home"
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-gray-100 text-gray-600 transition active:scale-[0.96] dark:bg-gray-800 dark:text-gray-300"
               >
+                <Home className="h-5 w-5" />
+              </Link>
+              {/* <div className="rounded-full border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
+                <ThemeToggle />
+              </div> */}
+            </div>
+          </div>
+        </header>
+
+        <main className="mx-auto grid w-full max-w-6xl items-start gap-8 px-4 pb-8 pt-3 sm:px-6 lg:min-h-[calc(100svh-5rem)] lg:grid-cols-[1fr_28rem] lg:items-center lg:py-12">
+          <section className="hidden lg:block">
+            <div className="max-w-xl">
+              <p className="mb-4 inline-flex items-center rounded-full border border-blue-200 bg-white/70 px-3 py-1 text-sm font-medium text-blue-700 shadow-sm dark:border-blue-500/30 dark:bg-blue-950/40 dark:text-blue-200">
+                <Shield className="mr-2 h-4 w-4" />
+                Secure workforce operations
+              </p>
+              <h1 className="text-5xl font-bold leading-tight text-gray-950 dark:text-white">
+                Manage jobs, teams, and service requests in one place.
+              </h1>
+              <p className="mt-5 max-w-lg text-base leading-7 text-gray-600 dark:text-gray-300">
+                Sign in to continue to your dashboard with saved role access, faster mobile workflows, and real-time operational visibility.
+              </p>
+              <div className="mt-8 grid max-w-lg gap-3 text-sm text-gray-700 dark:text-gray-300">
+                {["Role-based dashboards", "Mobile-friendly field access", "Job and invoice tracking"].map((item) => (
+                  <div key={item} className="flex items-center gap-3">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-600 text-white">
+                      <CheckCircle2 className="h-4 w-4" />
+                    </span>
+                    <span className="font-medium">{item}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          <section className="w-full">
+            <div className="mx-auto w-full max-w-md">
+              <div className="mb-5 pt-2 text-left lg:pt-0">
+                <p className="mb-2 inline-flex rounded-full bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 dark:bg-blue-950/40 dark:text-blue-300">
+                  Welcome back
+                </p>
+                <h2 className="text-[28px] font-bold leading-tight tracking-tight text-gray-950 dark:text-white sm:text-3xl">
                 {loginMethod === "forgot"
                   ? "Reset Password"
                   : require2FA
@@ -269,18 +273,9 @@ const LoginPage = () => {
                     : loginMethod === "otp"
                       ? "Login with OTP"
                       : "Sign in to your account"}
-              </h2>
+                </h2>
 
-              <p
-                className="
-      mt-2
-      text-sm sm:text-base
-      text-gray-600
-      max-w-md
-      mx-auto
-      leading-relaxed
-    "
-              >
+                <p className="mt-2 max-w-sm text-sm leading-6 text-gray-600 dark:text-gray-300">
                 {loginMethod === "forgot"
                   ? "Enter your email to receive reset instructions"
                   : require2FA
@@ -288,79 +283,64 @@ const LoginPage = () => {
                     : loginMethod === "otp"
                       ? "We'll send a one-time password to your email"
                       : "Access your Ops Management System dashboard"}
-              </p>
-            </div>
+                </p>
+              </div>
 
             {/* Login Methods Tabs */}
             {!require2FA && loginMethod !== "forgot" && (
-              <div
-                className="
-  flex rounded-xl bg-gray-100 p-1.5
-  mb-5 sm:mb-6
-  gap-1
-"
-              >
+              <div className="mb-4 grid grid-cols-2 gap-1 rounded-2xl border border-white bg-white p-1.5 shadow-sm dark:border-gray-800 dark:bg-gray-950">
                 <button
                   type="button"
                   onClick={() => setLoginMethod("password")}
-                  className={`flex-1 py-2.5 px-3 text-sm  font-medium rounded-md transition-colors duration-200 ${
+                  className={`flex h-11 items-center justify-center rounded-xl px-3 text-sm font-semibold transition-all duration-200 ${
                     loginMethod === "password"
-                      ? "bg-white text-blue-600 shadow-sm"
-                      : "text-gray-500 hover:text-gray-700"
+                      ? "bg-blue-600 text-white shadow-sm"
+                      : "text-gray-500 hover:bg-white hover:text-gray-800 dark:text-gray-400 dark:hover:bg-gray-900 dark:hover:text-gray-200"
                   }`}
                 >
-                  <Shield className="w-4 h-4 inline mr-2" />
+                  <Shield className="mr-2 h-4 w-4" />
                   Password
                 </button>
                 <button
                   type="button"
                   onClick={() => setLoginMethod("otp")}
-                  className={`flex-1 py-2 px-4 text-sm font-medium rounded-md transition-colors duration-200 ${
+                  className={`flex h-11 items-center justify-center rounded-xl px-3 text-sm font-semibold transition-all duration-200 ${
                     loginMethod === "otp"
-                      ? "bg-white text-blue-600 shadow-sm"
-                      : "text-gray-500 hover:text-gray-700"
+                      ? "bg-blue-600 text-white shadow-sm"
+                      : "text-gray-500 hover:bg-white hover:text-gray-800 dark:text-gray-400 dark:hover:bg-gray-900 dark:hover:text-gray-200"
                   }`}
                 >
-                  <Smartphone className="w-4 h-4 inline mr-2" />
+                  <Smartphone className="mr-2 h-4 w-4" />
                   OTP
                 </button>
               </div>
             )}
 
             {/* Form */}
-            <div
-              className="
-  bg-white/80 dark:bg-gray-900/70
-  backdrop-blur-xl
-  border border-gray-200/60 dark:border-gray-700/60
-  shadow-[0_25px_60px_rgba(0,0,0,0.12)]
-  rounded-2xl
-  px-6 py-8
-"
-            >
+            <div className="rounded-[28px] border border-white bg-white px-5 py-6 shadow-[0_14px_38px_rgba(15,23,42,0.08)] dark:border-gray-800 dark:bg-gray-950 sm:px-6 sm:py-7">
               {successMessage && (
-                <div className="mb-4 p-4 bg-green-50 dark:bg-green-900 custom:bg-green-100 border border-green-200 dark:border-green-700 custom:border-green-300 rounded-lg">
-                  <p className="text-sm text-green-600 dark:text-green-400 custom:text-green-700">
+                <div className="mb-4 rounded-xl border border-green-200 bg-green-50 p-3 dark:border-green-800 dark:bg-green-950/40">
+                  <p className="text-sm font-medium text-green-700 dark:text-green-300">
                     {successMessage}
                   </p>
                 </div>
               )}
 
               {errors.general && (
-                <div className="mb-4 p-4 bg-red-50 dark:bg-red-900 custom:bg-red-100 border border-red-200 dark:border-red-700 custom:border-red-300 rounded-lg">
-                  <p className="text-sm text-red-600 dark:text-red-400 custom:text-red-700">
+                <div className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 dark:border-red-800 dark:bg-red-950/40">
+                  <p className="text-sm font-medium text-red-700 dark:text-red-300">
                     {errors.general}
                   </p>
                 </div>
               )}
 
-              <form className="space-y-6" onSubmit={handleSubmit}>
+              <form className="space-y-5" onSubmit={handleSubmit}>
                 {/* Email Field */}
                 {loginMethod === "password" && !require2FA && (
                   <div>
                     <label
                       htmlFor="email"
-                      className="block text-sm font-medium text-gray-700 dark:text-gray-300 custom:text-custom-text mb-2"
+                      className="mb-2 block text-sm font-semibold text-gray-700 dark:text-gray-300"
                     >
                       Email address
                     </label>
@@ -372,16 +352,7 @@ const LoginPage = () => {
                       required
                       value={formData.email}
                       onChange={handleInputChange}
-                      className={`w-full px-4 py-3
-  rounded-xl
-  border border-gray-300 dark:border-gray-700
-  bg-white dark:bg-gray-900
-  focus:outline-none
-  focus:ring-2 focus:ring-blue-500/40
-  focus:border-blue-500
-  transition-all duration-200 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200  ${
-    errors.email ? "border-red-300" : "border-gray-300"
-  }`}
+                      className={inputClass(Boolean(errors.email))}
                       placeholder="Enter your email address"
                     />
                     {errors.email && (
@@ -396,7 +367,7 @@ const LoginPage = () => {
                   <div>
                     <label
                       htmlFor="email"
-                      className="block text-sm font-medium text-gray-700 dark:text-gray-300 custom:text-custom-text mb-2"
+                      className="mb-2 block text-sm font-semibold text-gray-700 dark:text-gray-300"
                     >
                       Email address
                     </label>
@@ -408,16 +379,7 @@ const LoginPage = () => {
                       required
                       value={formData.email}
                       onChange={handleInputChange}
-                      className={`w-full px-4 py-3
-  rounded-xl
-  border border-gray-300 dark:border-gray-700
-  bg-white dark:bg-gray-900
-  focus:outline-none
-  focus:ring-2 focus:ring-blue-500/40
-  focus:border-blue-500
-   focus:ring-blue-500 focus:border-transparent transition-all duration-200  ${
-     errors.email ? "border-red-300" : "border-gray-300"
-   }`}
+                      className={inputClass(Boolean(errors.email))}
                       placeholder="Enter your email address"
                     />
                   </div>
@@ -425,18 +387,18 @@ const LoginPage = () => {
 
                 {(loginMethod === "otp" || require2FA) && (
                   <div>
-                    <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">
+                    <label className="mb-3 block text-sm font-semibold text-gray-700 dark:text-gray-300">
                       Choose OTP Method
                     </label>
 
-                    <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       {/* Mobile Option */}
                       <label
-                        className={`flex items-center justify-between w-full p-4 border rounded-lg cursor-pointer transition-all duration-200 
+                        className={`flex min-h-14 cursor-pointer items-center justify-between rounded-2xl border p-4 transition-all duration-200 
         ${
           otpMethod === "mobile"
-            ? "border-blue-500 bg-blue-50 dark:bg-blue-900/30 dark:border-blue-400"
-            : "border-gray-300 dark:border-gray-700 hover:border-blue-400 dark:hover:border-blue-500"
+            ? "border-blue-500 bg-blue-50 text-blue-700 dark:border-blue-400 dark:bg-blue-950/40 dark:text-blue-200"
+            : "border-gray-300 bg-white text-gray-700 hover:border-blue-300 dark:border-gray-700 dark:bg-gray-950 dark:text-gray-200"
         }`}
                       >
                         <div className="flex items-center space-x-3">
@@ -448,9 +410,9 @@ const LoginPage = () => {
                             onChange={() => {
                               (setOtpMethod("mobile"), setShowOtp(false));
                             }}
-                            className="form-radio text-blue-500 h-5 w-5"
+                            className="h-5 w-5 text-blue-600"
                           />
-                          <span className="text-gray-800 dark:text-gray-200 font-medium">
+                          <span className="font-semibold">
                             Mobile
                           </span>
                         </div>
@@ -459,11 +421,11 @@ const LoginPage = () => {
 
                       {/* Email Option */}
                       <label
-                        className={`flex items-center justify-between w-full p-4 border rounded-lg cursor-pointer transition-all duration-200 
+                        className={`flex min-h-14 cursor-pointer items-center justify-between rounded-2xl border p-4 transition-all duration-200 
         ${
           otpMethod === "email"
-            ? "border-blue-500 bg-blue-50 dark:bg-blue-900/30 dark:border-blue-400"
-            : "border-gray-300 dark:border-gray-700 hover:border-blue-400 dark:hover:border-blue-500"
+            ? "border-blue-500 bg-blue-50 text-blue-700 dark:border-blue-400 dark:bg-blue-950/40 dark:text-blue-200"
+            : "border-gray-300 bg-white text-gray-700 hover:border-blue-300 dark:border-gray-700 dark:bg-gray-950 dark:text-gray-200"
         }`}
                       >
                         <div className="flex items-center space-x-3">
@@ -473,9 +435,9 @@ const LoginPage = () => {
                             value="email"
                             checked={otpMethod === "email"}
                             onChange={() => setOtpMethod("email")}
-                            className="form-radio text-blue-500 h-5 w-5"
+                            className="h-5 w-5 text-blue-600"
                           />
-                          <span className="text-gray-800 dark:text-gray-200 font-medium">
+                          <span className="font-semibold">
                             Email
                           </span>
                         </div>
@@ -487,12 +449,12 @@ const LoginPage = () => {
                       <div className="mt-4">
                         <label
                           htmlFor="mobile"
-                          className="block text-sm font-medium text-gray-700 mb-2"
+                          className="mb-2 block text-sm font-semibold text-gray-700 dark:text-gray-300"
                         >
                           Mobile Number
                         </label>
                         <div
-                          className={`flex rounded-md overflow-hidden border ${
+                          className={`flex h-12 overflow-hidden rounded-2xl border bg-white dark:bg-gray-950 ${
                             errors.contactPhone
                               ? "border-red-300"
                               : "border-gray-300 dark:border-gray-600"
@@ -501,6 +463,7 @@ const LoginPage = () => {
                           {/* Country Code */}
                           <CountryCodeSelect
                             value={formData?.contactCountryCode}
+                            className="h-12 rounded-l-2xl"
                             onChange={(val) =>
                               setFormData((prev) => ({
                                 ...prev,
@@ -515,7 +478,7 @@ const LoginPage = () => {
                             name="contactPhone"
                             value={formData.mobile}
                             onChange={handleInputChange}
-                            className="flex-1 h-11 px-3 bg-white dark:bg-gray-800 text-sm outline-none"
+                            className="h-12 min-w-0 flex-1 bg-transparent px-3 text-sm outline-none"
                             placeholder="111234567"
                           />
                         </div>
@@ -531,7 +494,7 @@ const LoginPage = () => {
                       <div className="mt-4">
                         <label
                           htmlFor="email"
-                          className="block text-sm font-medium text-gray-700 mb-2"
+                          className="mb-2 block text-sm font-semibold text-gray-700 dark:text-gray-300"
                         >
                           Email Address
                         </label>
@@ -543,16 +506,7 @@ const LoginPage = () => {
                             required
                             value={formData?.email}
                             onChange={handleInputChange}
-                            className={`w-full px-4 py-3
-  rounded-xl
-  border border-gray-300 dark:border-gray-700
-  bg-white dark:bg-gray-900
-  focus:outline-none
-  focus:ring-2 focus:ring-blue-500/40
-  focus:border-blue-500
-  transition-all duration-200 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 ${
-    errors.email ? "border-red-300" : "border-gray-300"
-  }`}
+                            className={`${inputClass(Boolean(errors.email))} pr-11`}
                             placeholder="Enter your email address"
                           />
                           <span className="absolute inset-y-0 right-0 pr-3 flex items-center">
@@ -574,7 +528,7 @@ const LoginPage = () => {
                   <div>
                     <label
                       htmlFor="password"
-                      className="block text-sm font-medium text-gray-700 mb-2"
+                      className="mb-2 block text-sm font-semibold text-gray-700 dark:text-gray-300"
                     >
                       Password
                     </label>
@@ -587,21 +541,12 @@ const LoginPage = () => {
                         required
                         value={formData.password}
                         onChange={handleInputChange}
-                        className={`w-full px-4 py-3
-  rounded-xl
-  border border-gray-300 dark:border-gray-700
-  bg-white dark:bg-gray-900
-  focus:outline-none
-  focus:ring-2 focus:ring-blue-500/40
-  focus:border-blue-500
-  transition-all duration-200 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200  ${
-    errors.email ? "border-red-300" : "border-gray-300"
-  }`}
+                        className={`${inputClass(Boolean(errors.password))} pr-11`}
                         placeholder="Enter your password"
                       />
                       <button
                         type="button"
-                        className="absolute inset-y-0 right-0 pr-3 flex items-center"
+                        className="absolute inset-y-0 right-0 flex items-center px-3 text-gray-400 transition hover:text-blue-600"
                         onClick={() => setShowPassword(!showPassword)}
                       >
                         {showPassword ? (
@@ -624,7 +569,7 @@ const LoginPage = () => {
                   <div>
                     <label
                       htmlFor="otp"
-                      className="block text-sm font-medium text-gray-700 mb-2"
+                      className="mb-2 block text-sm font-semibold text-gray-700 dark:text-gray-300"
                     >
                       One-Time Password
                     </label>
@@ -636,16 +581,7 @@ const LoginPage = () => {
                       value={formData.otp}
                       onChange={handleInputChange}
                       maxLength={6}
-                      className={` w-full px-4 py-3
-  rounded-xl
-  border border-gray-300 dark:border-gray-700
-  bg-white dark:bg-gray-900
-  focus:outline-none
-  focus:ring-2 focus:ring-blue-500/40
-  focus:border-blue-500
-  transition-all duration-200 text-center text-2xl tracking-widest focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 ${
-    errors.otp ? "border-red-300" : "border-gray-300"
-  }`}
+                      className={`${inputClass(Boolean(errors.otp))} text-center text-2xl tracking-widest`}
                       placeholder="000000"
                     />
                     {errors.otp && (
@@ -659,14 +595,7 @@ const LoginPage = () => {
                     <button
                       type="submit"
                       disabled={loading}
-                      className=" w-full py-3 rounded-xl
-  bg-gradient-to-r from-blue-600 to-indigo-600
-  hover:from-blue-700 hover:to-indigo-700
-  text-white font-semibold
-  shadow-lg shadow-blue-500/20
-  transition-all duration-300
-  active:scale-[0.98]
-  disabled:opacity-50"
+                      className={primaryButtonClass}
                     >
                       {loading ? <span>Processing...</span> : "Sign in "}
                     </button>
@@ -679,19 +608,7 @@ const LoginPage = () => {
                         setErrors({});
                         setSuccessMessage("");
                       }}
-                      className="
-    w-full flex items-center justify-center gap-2
-    rounded-xl px-6 py-3
-    bg-gradient-to-r from-gray-500 to-gray-700
-    text-white font-semibold
-    shadow-md
-    transition-all duration-300
-    hover:from-gray-600 hover:to-gray-800
-    hover:shadow-lg
-    focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2
-    active:scale-[0.98]
-    disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none
-  "
+                      className="flex h-12 w-full items-center justify-center rounded-2xl border border-gray-200 bg-white px-5 text-sm font-semibold text-gray-700 shadow-sm transition hover:bg-gray-50 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:hover:bg-gray-800"
                     >
                       Reset
                     </button>
@@ -700,7 +617,7 @@ const LoginPage = () => {
 
                 {/* Remember Me & Forgot Password */}
                 {loginMethod === "password" && !require2FA && (
-                  <div className="flex flex-col sm:flex-row gap-3 sm:gap-0 sm:items-center sm:justify-between">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex items-center">
                       <input
                         id="remember-me"
@@ -708,11 +625,11 @@ const LoginPage = () => {
                         type="checkbox"
                         checked={formData.rememberMe}
                         onChange={handleInputChange}
-                        className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                        className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
                       />
                       <label
                         htmlFor="remember-me"
-                        className="ml-2 block text-sm text-gray-700"
+                        className="ml-2 block text-sm font-medium text-gray-700 dark:text-gray-300"
                       >
                         Remember me
                       </label>
@@ -720,7 +637,7 @@ const LoginPage = () => {
                     <button
                       type="button"
                       onClick={() => setLoginMethod("forgot")}
-                      className="text-sm text-blue-600 hover:text-blue-500"
+                      className="text-left text-sm font-semibold text-blue-600 hover:text-blue-500 dark:text-blue-300"
                     >
                       Forgot password?
                     </button>
@@ -735,14 +652,7 @@ const LoginPage = () => {
                     <button
                       type="submit"
                       disabled={isLoading}
-                      className=" w-full py-3 rounded-xl
-  bg-gradient-to-r from-blue-600 to-indigo-600
-  hover:from-blue-700 hover:to-indigo-700
-  text-white font-semibold
-  shadow-lg shadow-blue-500/20
-  transition-all duration-300
-  active:scale-[0.98]
-  disabled:opacity-50"
+                      className={primaryButtonClass}
                     >
                       {loading ? (
                         <span>Processing...</span>
@@ -763,14 +673,7 @@ const LoginPage = () => {
                     <button
                       type="submit"
                       disabled={loading}
-                      className=" w-full py-3 rounded-xl
-  bg-gradient-to-r from-blue-600 to-indigo-600
-  hover:from-blue-700 hover:to-indigo-700
-  text-white font-semibold
-  shadow-lg shadow-blue-500/20
-  transition-all duration-300
-  active:scale-[0.98]
-  disabled:opacity-50"
+                      className={primaryButtonClass}
                     >
                       {loading ? <span>Processing...</span> : "Send OTP"}
                     </button>
@@ -778,13 +681,13 @@ const LoginPage = () => {
                 )}
                 {/* Back to Login */}
                 {(require2FA || loginMethod === "forgot") && (
-                  <div className="mt-5 sm:mt-6 text-center">
+                  <div className="mt-5 text-center sm:mt-6">
                     <button
                       type="button"
                       onClick={handleBackToLogin}
-                      className="text-sm text-blue-600 hover:text-blue-500"
+                      className="text-sm font-semibold text-blue-600 hover:text-blue-500 dark:text-blue-300"
                     >
-                      ← Back to login
+                      Back to login
                     </button>
                   </div>
                 )}
@@ -793,11 +696,11 @@ const LoginPage = () => {
               {/* Register Link */}
               {!require2FA && loginMethod !== "forgot" && (
                 <div className="mt-6 text-center">
-                  <p className="text-sm text-gray-600">
+                  <p className="text-sm text-gray-600 dark:text-gray-300">
                     New contractor or vendor?{" "}
                     <Link
                       to="/vendor-application"
-                      className="font-medium text-blue-600 hover:text-blue-500"
+                      className="font-semibold text-blue-600 hover:text-blue-500 dark:text-blue-300"
                     >
                       Apply here
                     </Link>
@@ -806,9 +709,10 @@ const LoginPage = () => {
               )}
             </div>
           </div>
-        </div>
+          </section>
+        </main>
       </div>
-      <PrivateFooter />
+      {/* <PrivateFooter /> */}
     </>
   );
 };

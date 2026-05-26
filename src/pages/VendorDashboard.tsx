@@ -81,6 +81,7 @@ import TableSkeleton from "../services/TableSkeleton";
 import CalendarSkeleton from "../services/Calendar";
 import InvoiceManagement from "../components/admin/JobInvoiceManagment";
 import BottomNavigation from "../components/layout/BottomNavigation";
+import LocationWiseJobsMap from "../components/dashboard/LocationWiseJobsMap";
 
 const locales = { "en-US": enUS };
 
@@ -306,16 +307,20 @@ const VendorDashboard = () => {
     };
 
     return (
-      <div className="">
-        {/* Welcome Section */}
-        <div className="bg-gradient-to-r from-green-600 to-emerald-700 rounded-xl p-6 text-white">
-          <h1 className="text-2xl font-bold mb-2">
-            Welcome back, {user?.firstName}!
+      <div className="w-full space-y-4">
+        {/* ================= WELCOME ================= */}
+        <div className="rounded-3xl bg-gradient-to-r from-green-600 to-emerald-700 px-5 py-5 text-white shadow-sm">
+          <p className="text-xs text-green-100">Dashboard</p>
+
+          <h1 className="mt-1 text-xl font-semibold leading-tight">
+            Welcome back, {user?.firstName} 👋
           </h1>
-          <p className="text-green-100">
-            Here's your team's performance overview for today.
+
+          <p className="mt-1 text-sm text-green-100/90">
+            Here’s your team’s performance overview for today.
           </p>
         </div>
+
         <ViewLocationModal
           isOpen={isViewOpen}
           onClose={() => setIsViewOpen(false)}
@@ -323,36 +328,37 @@ const VendorDashboard = () => {
           longitude={Number(selectedJob?.longitude)}
           serviceRadius={Number(selectedJob?.serviceRange * 1000) || 20000}
         />
-        {/* Stats Grid */}
+
+        {/* ================= STATS ================= */}
         {loadingSkelton ? (
           <StatsSkeleton />
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mt-4">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             {stats.map((stat) => (
               <div
                 key={stat.name}
-                className="bg-white rounded-xl shadow-sm p-6 border border-gray-200"
+                className="rounded-2xl border border-gray-200 bg-white px-4 py-4 shadow-sm"
               >
-                <div className="flex items-center">
-                  <div className="flex-shrink-0">
-                    <div className="bg-green-100 p-3 rounded-lg">
-                      <stat.icon className="w-6 h-6 text-green-600" />
-                    </div>
+                <div className="flex items-start gap-3">
+                  <div className="w-11 h-11 rounded-2xl bg-green-50 flex items-center justify-center">
+                    <stat.icon className="w-5 h-5 text-green-600" />
                   </div>
-                  <div className="ml-4">
-                    <p className="text-sm font-medium text-gray-600">
+
+                  <div className="min-w-0">
+                    <p className="text-xs font-medium text-gray-500 truncate">
                       {stat.name}
                     </p>
-                    <div className="flex items-baseline">
-                      <p className="text-2xl font-semibold text-gray-900">
+
+                    <div className="mt-1 flex items-end gap-2">
+                      <p className="text-xl font-semibold text-gray-900">
                         {stat.value}
                       </p>
+
                       <p
-                        className={`ml-2 text-sm font-medium ${
-                          stat.changeType === "increase"
+                        className={`text-xs font-semibold ${stat.changeType === "increase"
                             ? "text-green-600"
                             : "text-red-600"
-                        }`}
+                          }`}
                       >
                         {stat.change}
                       </p>
@@ -364,179 +370,198 @@ const VendorDashboard = () => {
           </div>
         )}
 
-        {/* Charts Section */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-4">
-          {/* Weekly Jobs Chart */}
+        <LocationWiseJobsMap />
+
+        {/* ================= CHARTS ================= */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          {/* Weekly Jobs */}
           {loadingSkelton ? (
             <ChartSkeleton />
           ) : (
-            <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">
-                Weekly Job Status
-              </h3>
-              <ResponsiveContainer width="100%" height={300}>
-                <BarChart data={VendorDetail?.weeklyJobStatus}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="name" />
-                  <YAxis />
-                  <Tooltip />
-                  <Bar dataKey="completed" fill="#10B981" name="Completed" />
-                  <Bar dataKey="inProgress" fill="#3B82F6" name="In Progress" />
-                  <Bar dataKey="pending" fill="#F59E0B" name="Pending" />
-                </BarChart>
-              </ResponsiveContainer>
+            <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="text-sm font-semibold text-gray-900">
+                  Weekly Job Status
+                </h3>
+                <span className="text-xs text-gray-500">Last 7 days</span>
+              </div>
+
+              {VendorDetail?.weeklyJobStatus?.length > 0 ? (
+                <div className="w-full h-[240px]">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={VendorDetail?.weeklyJobStatus}>
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis dataKey="name" />
+                      <YAxis />
+                      <Tooltip />
+                      <Bar dataKey="completed" fill="#10B981" name="Completed" />
+                      <Bar dataKey="inProgress" fill="#3B82F6" name="In Progress" />
+                      <Bar dataKey="pending" fill="#F59E0B" name="Pending" />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              ) : (
+                <div className="flex flex-col items-center justify-center h-[240px] text-gray-400">
+                  <p className="text-sm">📊 No Data Available</p>
+
+                </div>
+              )}
             </div>
           )}
 
-          {/* Response Time Trend */}
-          {loadingSkelton ? (
-            <PieChartSkeleton />
-          ) : (
-            <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">
-                Response Time Trend
-              </h3>
-              <ResponsiveContainer width="100%" height={300}>
-                <LineChart data={VendorDetail?.responseTimeTrend}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="name" />
-                  <YAxis />
-                  <Tooltip />
-                  <Line
-                    type="monotone"
-                    dataKey="time"
-                    stroke="#3B82F6"
-                    strokeWidth={3}
-                  />
-                </LineChart>
-              </ResponsiveContainer>
-            </div>
-          )}
+          {/* Response Time */}
+         {loadingSkelton ? (
+  <PieChartSkeleton />
+) : (
+  <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
+    <div className="flex items-center justify-between mb-3">
+      <h3 className="text-sm font-semibold text-gray-900">
+        Response Time Trend
+      </h3>
+      <span className="text-xs text-gray-500">Avg time</span>
+    </div>
+
+    {Array.isArray(VendorDetail?.responseTimeTrend) &&
+    VendorDetail.responseTimeTrend.length > 0 ? (
+      <div className="w-full h-[240px]">
+        <ResponsiveContainer width="100%" height="100%">
+          <LineChart data={VendorDetail?.responseTimeTrend}>
+            <CartesianGrid strokeDasharray="3 3" />
+            <XAxis dataKey="name" />
+            <YAxis />
+            <Tooltip />
+            <Line
+              type="monotone"
+              dataKey="time"
+              stroke="#3B82F6"
+              strokeWidth={3}
+            />
+          </LineChart>
+        </ResponsiveContainer>
+      </div>
+    ) : (
+      <div className="flex flex-col items-center justify-center h-[240px] text-gray-400">
+        <p className="text-sm">📉 No Data Available</p>
+        
+      </div>
+    )}
+  </div>
+)}
         </div>
 
-        {/* Job Type Distribution & Team Performance */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-4">
+        {/* ================= PIE + TEAM ================= */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {/* Job Type Distribution */}
+         {loadingSkelton ? (
+  <TableSkeleton />
+) : (
+  <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
+    <div className="flex items-center justify-between mb-3">
+      <h3 className="text-sm font-semibold text-gray-900">
+        Job Type Distribution
+      </h3>
+      <span className="text-xs text-gray-500">By category</span>
+    </div>
+
+    {Array.isArray(VendorDetail?.jobTypeDistribution) &&
+    VendorDetail.jobTypeDistribution.length > 0 ? (
+      <div className="w-full h-[240px]">
+        <ResponsiveContainer width="100%" height="100%">
+          <PieChart>
+            <Pie
+              data={VendorDetail?.jobTypeDistribution}
+              cx="50%"
+              cy="50%"
+              labelLine={false}
+              label={({ name, percent }) =>
+                `${name}: ${(percent * 100).toFixed(0)}%`
+              }
+              outerRadius={80}
+              fill="#8884d8"
+              dataKey="value"
+            >
+              {VendorDetail.jobTypeDistribution.map((entry, index) => (
+                <Cell key={`cell-${index}`} fill={entry.color} />
+              ))}
+            </Pie>
+            <Tooltip />
+          </PieChart>
+        </ResponsiveContainer>
+      </div>
+    ) : (
+      <div className="flex flex-col items-center justify-center h-[240px] text-gray-400">
+        <p className="text-sm">🥧 No Data Available</p>
+       
+      </div>
+    )}
+  </div>
+)}
+
+          {/* Team Performance */}
           {loadingSkelton ? (
-            <TableSkeleton />
-          ) : (
-            <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">
-                Job Type Distribution
-              </h3>
-              <ResponsiveContainer width="100%" height={300}>
-                <PieChart>
-                  <Pie
-                    data={VendorDetail?.jobTypeDistribution}
-                    cx="50%"
-                    cy="50%"
-                    labelLine={false}
-                    label={({ name, percent }) =>
-                      `${name}: ${(percent * 100).toFixed(0)}%`
-                    }
-                    outerRadius={80}
-                    fill="#8884d8"
-                    dataKey="value"
-                  >
-                    {jobTypeData.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={entry.color} />
-                    ))}
-                  </Pie>
-                  <Tooltip />
-                </PieChart>
-              </ResponsiveContainer>
-            </div>
-          )}
-
-          {/* Team Performance Summary */}
-          {loadingSkelton ? (
-            <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-6 border border-gray-200 dark:border-gray-700 animate-pulse">
-              {/* Title */}
-              <div className="h-5 w-40 bg-gray-200 dark:bg-gray-700 rounded mb-6" />
-
-              <div className="space-y-4">
-                {/* Jobs Completed Card */}
-                <div className="flex items-center justify-between p-4 bg-gray-100 dark:bg-gray-700/40 rounded-lg">
-                  <div className="space-y-2">
-                    <div className="h-4 w-48 bg-gray-200 dark:bg-gray-600 rounded" />
-                    <div className="h-3 w-32 bg-gray-200 dark:bg-gray-600 rounded" />
-                  </div>
-                  <div className="h-8 w-14 bg-gray-200 dark:bg-gray-600 rounded" />
-                </div>
-
-                {/* Customer Satisfaction Card */}
-                <div className="flex items-center justify-between p-4 bg-gray-100 dark:bg-gray-700/40 rounded-lg">
-                  <div className="space-y-2">
-                    <div className="h-4 w-44 bg-gray-200 dark:bg-gray-600 rounded" />
-                    <div className="h-3 w-28 bg-gray-200 dark:bg-gray-600 rounded" />
-                  </div>
-                  <div className="h-8 w-14 bg-gray-200 dark:bg-gray-600 rounded" />
-                </div>
+            <div className="bg-white rounded-2xl p-4 border border-gray-200 animate-pulse">
+              <div className="h-4 w-40 bg-gray-200 rounded mb-4" />
+              <div className="space-y-3">
+                <div className="h-16 bg-gray-100 rounded-xl" />
+                <div className="h-16 bg-gray-100 rounded-xl" />
               </div>
             </div>
           ) : (
-            <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-6 border border-gray-200 dark:border-gray-700">
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+            <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
+              <h3 className="text-sm font-semibold text-gray-900 mb-3">
                 Team Performance
               </h3>
-              <div className="space-y-4">
-                <div className="flex items-center justify-between p-4 bg-green-50 dark:bg-green-900/20 rounded-lg">
-                  <div>
-                    <p className="font-medium text-gray-900 dark:text-white">
-                      Jobs Completed This Month
-                    </p>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">
-                      Target: {VendorDetail?.teamPerformance?.monthlyTarget}{" "}
-                      jobs
-                    </p>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-2xl font-bold text-green-600 dark:text-green-400">
-                      {VendorDetail?.teamPerformance?.jobsCompletedThisMonth}
-                    </p>
-                  </div>
+
+              <div className="space-y-3">
+                <div className="rounded-2xl bg-green-50 p-4">
+                  <p className="text-sm font-semibold text-gray-900">
+                    Jobs Completed This Month
+                  </p>
+                  <p className="text-xs text-gray-600 mt-0.5">
+                    Target: {VendorDetail?.teamPerformance?.monthlyTarget} jobs
+                  </p>
+
+                  <p className="mt-2 text-2xl font-bold text-green-600">
+                    {VendorDetail?.teamPerformance?.jobsCompletedThisMonth}
+                  </p>
                 </div>
 
-                <div className="flex items-center justify-between p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
-                  <div>
-                    <p className="font-medium text-gray-900 dark:text-white">
-                      Customer Satisfaction
-                    </p>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">
-                      Based on {VendorDetail?.teamPerformance?.ratingCount}{" "}
-                      reviews
-                    </p>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">
-                      {VendorDetail?.teamPerformance?.customerRating}
-                    </p>
-                  </div>
+                <div className="rounded-2xl bg-blue-50 p-4">
+                  <p className="text-sm font-semibold text-gray-900">
+                    Customer Satisfaction
+                  </p>
+                  <p className="text-xs text-gray-600 mt-0.5">
+                    Based on {VendorDetail?.teamPerformance?.ratingCount} reviews
+                  </p>
+
+                  <p className="mt-2 text-2xl font-bold text-blue-600">
+                    {VendorDetail?.teamPerformance?.customerRating}
+                  </p>
                 </div>
               </div>
             </div>
           )}
         </div>
 
+        {/* ================= SCHEDULE JOBS (CALENDAR) ================= */}
         {loadingSkelton ? (
           <TableSkeleton />
         ) : (
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 mt-4">
-            <div className="p-6 border-b border-gray-200">
-              <div className="flex items-center justify-between">
-                <h3 className="text-lg font-semibold text-gray-900">
-                  Recent Schedule Jobs
-                </h3>
-                <Link
-                  to="/vendor/Schedule"
-                  className="text-sm text-green-600 hover:text-green-700 font-medium"
-                >
-                  View all →
-                </Link>
-              </div>
+          <div className="rounded-2xl border border-gray-200 bg-white shadow-sm overflow-hidden">
+            <div className="px-4 py-4 border-b border-gray-200 flex items-center justify-between">
+              <h3 className="text-sm font-semibold text-gray-900">
+                Recent Schedule Jobs
+              </h3>
+              <Link
+                to="/vendor/Schedule"
+                className="text-xs font-semibold text-green-600"
+              >
+                View all →
+              </Link>
             </div>
-            <div className="overflow-x-auto">
-              <div className="p-4   bg-white dark:bg-gray-700 rounded-lg shadow">
+
+            <div className="p-3">
+              <div className="rounded-2xl border border-gray-200 overflow-hidden">
                 <Calendar
                   localizer={localizer}
                   events={jobs.map((job) => ({
@@ -545,48 +570,40 @@ const VendorDashboard = () => {
                   }))}
                   startAccessor="start"
                   endAccessor="end"
-                  style={{ height: 500 }}
-                  className={`
-      rounded-lg text-gray-900 dark:text-white
-      dark:[&_.rbc-toolbar]:bg-gray-800
-      dark:[&_.rbc-toolbar]:text-white
-      dark:[&_.rbc-time-view]:bg-gray-800
-      dark:[&_.rbc-month-view]:bg-gray-800
-      dark:[&_.rbc-day-bg]:bg-gray-800
-    `}
+                  style={{ height: 420 }}
                   selectable
                   onSelectEvent={(event) => handleEventClick(event)}
                   onSelectSlot={(slotInfo) => handleSlotSelect(slotInfo)}
                   eventPropGetter={(event) => {
-                    let bgColor = "#6b7280"; // default gray
+                    let bgColor = "#6b7280";
                     switch (event.statusId || event.status) {
                       case 1:
                         bgColor = "#fbbf24";
-                        break; // yellow
+                        break;
                       case 2:
                         bgColor = "#10b981";
-                        break; // green
+                        break;
                       case 3:
                         bgColor = "#ef4444";
-                        break; // red
+                        break;
                       case 4:
                         bgColor = "#3b82f6";
-                        break; // blue
+                        break;
                       case 5:
                         bgColor = "#f59e0b";
-                        break; // orange
+                        break;
                       case 6:
                         bgColor = "#22c55e";
-                        break; // light green
+                        break;
                       case 7:
                         bgColor = "#9ca3af";
-                        break; // gray
+                        break;
                       case 8:
                         bgColor = "#6366f1";
-                        break; // indigo
+                        break;
                       case 9:
                         bgColor = "#000000";
-                        break; // black
+                        break;
                       default:
                         bgColor = "#6b7280";
                     }
@@ -595,105 +612,38 @@ const VendorDashboard = () => {
                       style: {
                         backgroundColor: bgColor,
                         color: "white",
-                        borderRadius: "12px", // softer rounded corners
-                        padding: "4px 8px", // more breathing space
+                        borderRadius: "12px",
+                        padding: "4px 8px",
                         border: "none",
-                        boxShadow: "0 1px 3px rgba(0,0,0,0.2)", // subtle shadow
-                        fontSize: "13px", // slightly bigger for readability
-                        fontWeight: 400,
-                        lineHeight: 1.3,
+                        boxShadow: "0 1px 3px rgba(0,0,0,0.2)",
+                        fontSize: "12px",
+                        fontWeight: 500,
                         overflow: "hidden",
                         textOverflow: "ellipsis",
                         whiteSpace: "nowrap",
                       },
                     };
                   }}
-                  components={{
-                    toolbar: (toolbarProps) => (
-                      <div className="rbc-toolbar flex flex-wrap justify-between items-center mb-2 gap-2">
-                        <div className="space-x-2">
-                          <button
-                            className="px-3 py-1 rounded-md text-sm font-medium 
-                         bg-gray-200 text-gray-800 hover:bg-gray-300 
-                         dark:bg-gray-800 dark:text-white dark:hover:bg-gray-600"
-                            onClick={() => toolbarProps.onNavigate("TODAY")}
-                          >
-                            Today
-                          </button>
-                          <button
-                            className="px-3 py-1 rounded-md text-sm font-medium 
-                         bg-gray-200 text-gray-800 hover:bg-gray-300 
-                         dark:bg-gray-800 dark:text-white dark:hover:bg-gray-600"
-                            onClick={() => toolbarProps.onNavigate("PREV")}
-                          >
-                            Back
-                          </button>
-                          <button
-                            className="px-3 py-1 rounded-md text-sm font-medium 
-                         bg-gray-200 text-gray-800 hover:bg-gray-300 
-                         dark:bg-gray-800 dark:text-white dark:hover:bg-gray-600"
-                            onClick={() => toolbarProps.onNavigate("NEXT")}
-                          >
-                            Next
-                          </button>
-                        </div>
-
-                        <h2 className="font-semibold text-lg">
-                          {toolbarProps.label}
-                        </h2>
-
-                        <div className="space-x-2">
-                          {["month", "week", "day", "agenda"].map((view) => (
-                            <button
-                              key={view}
-                              onClick={() => toolbarProps.onView(view)}
-                              className={`px-3 py-1 rounded-md text-sm font-medium
-                  bg-gray-200 text-gray-800 hover:bg-gray-300
-                  dark:bg-gray-800 dark:text-white dark:hover:bg-gray-600
-                  ${toolbarProps.view === view ? "ring-2 ring-blue-400 dark:ring-blue-300" : ""}`}
-                            >
-                              {view.charAt(0).toUpperCase() + view.slice(1)}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    ),
-
-                    event: ({ event }) => (
-                      <div
-                        className="max-h-16 overflow-y-auto"
-                        title={`${event.title} - ${event.statusName || event.status}`} // native tooltip
-                      >
-                        <strong className="block truncate">
-                          {event.title}
-                        </strong>
-                      </div>
-                    ),
-                  }}
                 />
               </div>
             </div>
           </div>
         )}
-        {/* Recent Jobs */}
+
+        {/* ================= RECENT JOBS (MOBILE CARD LIST) ================= */}
         {loadingSkelton ? (
           <CalendarSkeleton />
         ) : (
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 mt-4">
-            <div className="p-6 border-b border-gray-200">
-              <div className="flex items-center justify-between">
-                <h3 className="text-lg font-semibold text-gray-900">
-                  Recent Jobs
-                </h3>
-                <Link
-                  to="/vendor/jobs"
-                  className="text-sm text-green-600 hover:text-green-700 font-medium"
-                >
-                  View all →
-                </Link>
-              </div>
+          <div className="rounded-2xl border border-gray-200 bg-white shadow-sm overflow-hidden">
+            <div className="px-4 py-4 border-b border-gray-200 flex items-center justify-between">
+              <h3 className="text-sm font-semibold text-gray-900">Recent Jobs</h3>
+              <Link to="/vendor/jobs" className="text-xs font-semibold text-green-600">
+                View all →
+              </Link>
             </div>
-            <div className="overflow-x-auto">
+
+            {/* Desktop table */}
+            <div className="hidden md:block overflow-x-auto">
               <table className="min-w-full divide-y divide-gray-200">
                 <thead className="bg-gray-50">
                   <tr>
@@ -714,22 +664,19 @@ const VendorDashboard = () => {
                     </th>
                   </tr>
                 </thead>
-                <tbody className="bg-white divide-y divide-gray-200 ">
+
+                <tbody className="bg-white divide-y divide-gray-200">
                   {notifications?.slice(0, 5).map((job) => (
-                    <tr
-                      key={job.id}
-                      className="hover:bg-gray-50 dark:hover:bg-gray-600"
-                    >
+                    <tr key={job.id} className="hover:bg-gray-50">
                       <td className="px-6 py-4">
                         <div>
                           <div className="text-sm font-medium text-gray-900">
                             {job.title}
                           </div>
-                          <div className="text-xs text-gray-500">
-                            Job #{job.id}
-                          </div>
+                          <div className="text-xs text-gray-500">Job #{job.id}</div>
                         </div>
                       </td>
+
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="flex items-center text-sm text-gray-900">
                           <MapPin
@@ -739,20 +686,20 @@ const VendorDashboard = () => {
                             }}
                             className="w-4 h-4 mr-2 text-blue-500 cursor-pointer"
                           />
-                          <span
-                            className="max-w-[150px] truncate block"
-                            title={job.location} // shows full text on hover
-                          >
+                          <span className="max-w-[150px] truncate block">
                             {job.location}
                           </span>
                         </div>
                       </td>
+
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                         {job.technician || "N/A"}
                       </td>
+
                       <td className="px-6 py-4 whitespace-nowrap">
                         {getPriorityBadge(job.priorityName)}
                       </td>
+
                       <td className="px-6 py-4 whitespace-nowrap">
                         {getStatusBadge(job.statusName)}
                       </td>
@@ -761,25 +708,70 @@ const VendorDashboard = () => {
                 </tbody>
               </table>
             </div>
+
+            {/* Mobile cards */}
+            <div className="md:hidden p-3 space-y-3">
+              {notifications?.slice(0, 5).map((job) => (
+                <div
+                  key={job.id}
+                  className="rounded-2xl border border-gray-200 bg-white p-4"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-gray-900 truncate">
+                        {job.title}
+                      </p>
+                      <p className="text-xs text-gray-500 mt-0.5">Job #{job.id}</p>
+                    </div>
+
+                    <div className="shrink-0">{getStatusBadge(job.statusName)}</div>
+                  </div>
+
+                  <div className="mt-3 space-y-2 text-sm text-gray-700">
+                    <div className="flex items-center gap-2">
+                      <MapPin
+                        onClick={() => {
+                          setIsViewOpen(true);
+                          setSelectedJob(job);
+                        }}
+                        className="w-4 h-4 text-blue-500 cursor-pointer"
+                      />
+                      <span className="truncate">{job.location}</span>
+                    </div>
+
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs text-gray-500">
+                        Technician:{" "}
+                        <span className="text-gray-800 font-medium">
+                          {job.technician || "N/A"}
+                        </span>
+                      </span>
+
+                      <span>{getPriorityBadge(job.priorityName)}</span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         )}
 
-        {/* Quick Actions */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-4">
+        {/* ================= QUICK ACTIONS ================= */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <Link
             to="/vendor/users"
-            className="bg-white rounded-xl shadow-sm p-6 border border-gray-200 hover:shadow-md transition-shadow duration-200"
+            className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm active:scale-[0.99] transition"
           >
-            <div className="flex items-center">
-              <div className="bg-green-100 p-3 rounded-lg">
-                <UserPlus className="w-6 h-6 text-green-600" />
+            <div className="flex items-center gap-3">
+              <div className="w-11 h-11 rounded-2xl bg-green-50 flex items-center justify-center">
+                <UserPlus className="w-5 h-5 text-green-600" />
               </div>
-              <div className="ml-4">
-                <h3 className="text-lg font-semibold text-gray-900">
+              <div>
+                <h3 className="text-sm font-semibold text-gray-900">
                   Add Team Member
                 </h3>
-                <p className="text-sm text-gray-600">
-                  Invite new technicians to your team
+                <p className="text-xs text-gray-500">
+                  Invite technicians to your team
                 </p>
               </div>
             </div>
@@ -787,44 +779,41 @@ const VendorDashboard = () => {
 
           <Link
             to="/vendor/jobs"
-            className="bg-white rounded-xl shadow-sm p-6 border border-gray-200 hover:shadow-md transition-shadow duration-200"
+            className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm active:scale-[0.99] transition"
           >
-            <div className="flex items-center">
-              <div className="bg-blue-100 p-3 rounded-lg">
-                <Briefcase className="w-6 h-6 text-blue-600" />
+            <div className="flex items-center gap-3">
+              <div className="w-11 h-11 rounded-2xl bg-blue-50 flex items-center justify-center">
+                <Briefcase className="w-5 h-5 text-blue-600" />
               </div>
-              <div className="ml-4">
-                <h3 className="text-lg font-semibold text-gray-900">
+              <div>
+                <h3 className="text-sm font-semibold text-gray-900">
                   View All Jobs
                 </h3>
-                <p className="text-sm text-gray-600">
-                  Manage and track job progress
-                </p>
+                <p className="text-xs text-gray-500">Manage job progress</p>
               </div>
             </div>
           </Link>
 
           <Link
             to="/vendor/teams"
-            className="bg-white rounded-xl shadow-sm p-6 border border-gray-200 hover:shadow-md transition-shadow duration-200"
+            className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm active:scale-[0.99] transition"
           >
-            <div className="flex items-center">
-              <div className="bg-purple-100 p-3 rounded-lg">
-                <Users className="w-6 h-6 text-purple-600" />
+            <div className="flex items-center gap-3">
+              <div className="w-11 h-11 rounded-2xl bg-purple-50 flex items-center justify-center">
+                <Users className="w-5 h-5 text-purple-600" />
               </div>
-              <div className="ml-4">
-                <h3 className="text-lg font-semibold text-gray-900">
+              <div>
+                <h3 className="text-sm font-semibold text-gray-900">
                   Manage Teams
                 </h3>
-                <p className="text-sm text-gray-600">
-                  Organize and assign team members
-                </p>
+                <p className="text-xs text-gray-500">Organize team members</p>
               </div>
             </div>
           </Link>
         </div>
       </div>
     );
+
   };
 
   const menus = roleSidebarConfig[user?.userRoleName] || [];
@@ -946,212 +935,8 @@ const VendorDashboard = () => {
     <div className="flex min-h-screen bg-gray-50">
       {/* Mobile sidebar backdrop */}
       {/* Sidebar */}
-
-      {open && (
-        <div className="absolute right-0 mt-14 mr-4 w-96 bg-white dark:bg-gray-900 shadow-2xl rounded-2xl border border-gray-100 dark:border-gray-700 z-50 overflow-hidden transition-all duration-200">
-          {/* Header */}
-          <div className="flex items-center justify-between px-5 py-3 bg-gray-50 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
-            <h4 className="text-gray-900 dark:text-gray-100 font-semibold text-sm uppercase tracking-wide">
-              Notifications
-            </h4>
-            <span className="text-xs font-semibold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/40 px-2 py-0.5 rounded-full">
-              {notifications.filter((note) => note.status === 5).length} New
-            </span>
-          </div>
-
-          {/* List */}
-          <div className="max-h-96 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 dark:scrollbar-thumb-gray-700 divide-y divide-gray-100 dark:divide-gray-700">
-            {notifications.filter((note) => note.status === 5).length > 0 ? (
-              notifications
-                .filter((note) => note.status === 5)
-                .sort((a, b) => new Date(b.startedAt) - new Date(a.startedAt))
-                .map((note) => {
-                  const statusColors = {
-                    InProgress:
-                      "text-yellow-600 bg-yellow-100 dark:text-yellow-300 dark:bg-yellow-900/40",
-                    Completed:
-                      "text-green-600 bg-green-100 dark:text-green-300 dark:bg-green-900/40",
-                    Cancelled:
-                      "text-red-600 bg-red-100 dark:text-red-300 dark:bg-red-900/40",
-                    Assigned:
-                      "text-blue-600 bg-blue-100 dark:text-blue-300 dark:bg-blue-900/40",
-                  };
-                  const badgeColor =
-                    statusColors[note.statusName] || statusColors.InProgress;
-
-                  return (
-                    <div
-                      key={note.id}
-                      className="group px-5 py-4 transition-all duration-200 hover:bg-gray-300 dark:hover:bg-gray-800"
-                    >
-                      {/* Title & Time */}
-                      <div className="flex justify-between items-start mb-1">
-                        <div>
-                          <h5 className="text-sm font-semibold text-gray-900 dark:text-gray-100 group-hover:text-blue-600 dark:group-hover:text-blue-400">
-                            {note.title}
-                          </h5>
-                          {note.categoryName && (
-                            <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                              {note.categoryName}
-                            </p>
-                          )}
-                        </div>
-                        <p className="text-[11px] text-gray-400 dark:text-gray-500 whitespace-nowrap">
-                          {new Date(note.createdAt).toLocaleDateString()}
-                        </p>
-                      </div>
-
-                      {/* Description */}
-                      <p className="text-xs text-gray-700 dark:text-gray-300 line-clamp-2 leading-relaxed mb-3">
-                        {note.description}
-                      </p>
-
-                      {/* Footer */}
-                      <div className="flex justify-between items-center text-[11px]">
-                        <span className="text-gray-500 dark:text-gray-400">
-                          {note.clientName}
-                        </span>
-                        <span
-                          className={`px-2 py-0.5 rounded-full font-medium border border-transparent ${badgeColor}`}
-                        >
-                          {note.statusName || "InProgress"}
-                        </span>
-                      </div>
-                    </div>
-                  );
-                })
-            ) : (
-              <div className="p-10 text-center text-gray-500 dark:text-gray-400 text-sm">
-                No active notifications
-              </div>
-            )}
-          </div>
-
-          {/* Footer */}
-          {notifications.filter((note) => note.status === 5).length > 0 && (
-            <div className="px-5 py-3 bg-gray-50 dark:bg-gray-800 text-center border-t border-gray-200 dark:border-gray-700">
-              <button className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline">
-                View All Notifications
-              </button>
-            </div>
-          )}
-        </div>
-      )}
-
-      {showModal && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
-          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl w-full max-w-4xl p-8 overflow-y-auto max-h-[90vh]">
-            {/* Header */}
-            <div className="flex justify-between items-center mb-6 border-b pb-3">
-              <h2 className="text-2xl font-semibold text-gray-800 dark:text-white">
-                Schedule Job Detail
-              </h2>
-              <button
-                onClick={() => {
-                  setShowModal(false);
-                }}
-                className="text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
-              >
-                ✕
-              </button>
-            </div>
-
-            {/* -------------------- DETAIL VIEW -------------------- */}
-            <div className="space-y-6">
-              <div>
-                <p className="text-sm text-gray-500">Job Title</p>
-                <p className="text-lg font-medium text-gray-900 dark:text-white">
-                  {formData.title}
-                </p>
-              </div>
-
-              <div>
-                <p className="text-sm text-gray-500">Description</p>
-                <p className="text-gray-800 dark:text-gray-300">
-                  {formData.description}
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {/* Show Assign Team only if teamLeadName exists */}
-                {formData.teamName && (
-                  <div>
-                    <p className="text-sm text-gray-500">Assign Team</p>
-                    <p className="text-gray-800 dark:text-gray-300">
-                      {formData.teamName}
-                    </p>
-                  </div>
-                )}
-
-                {/* Show Assign User only if assignedUserId exists */}
-                {formData.assignedUserName && (
-                  <div>
-                    <p className="text-sm text-gray-500">Assign User</p>
-                    <p className="text-gray-800 dark:text-gray-300">
-                      {formData?.assignedUserName}
-                    </p>
-                  </div>
-                )}
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                  <p className="text-sm text-gray-500">Start Time</p>
-                  <p className="text-gray-800 dark:text-gray-300">
-                    {getLocalDateTime(formData.startedAt).toLocaleString()}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-sm text-gray-500">End Time</p>
-                  <p className="text-gray-800 dark:text-gray-300">
-                    {getLocalDateTime(formData.endDate).toLocaleString()}
-                  </p>
-                </div>
-              </div>
-
-              <div>
-                <div>
-                  <p className="text-sm text-gray-500">Status</p>
-
-                  {(() => {
-                    const status = formData.statusName?.toLowerCase();
-
-                    const statusStyles = {
-                      completed: "bg-green-100 text-green-700",
-                      pending: "bg-yellow-100 text-yellow-700",
-                      "in progress": "bg-blue-100 text-blue-700",
-                      cancelled: "bg-red-100 text-red-700",
-                      failed: "bg-red-100 text-red-700",
-                    };
-
-                    const colorClass =
-                      statusStyles[status] || "bg-gray-100 text-gray-700";
-
-                    return (
-                      <span
-                        className={`inline-block px-3 py-1 rounded-full text-sm font-medium capitalize ${colorClass}`}
-                      >
-                        {formData.statusName || "Unknown"}
-                      </span>
-                    );
-                  })()}
-                </div>
-              </div>
-
-              <div className="flex justify-end pt-6 border-t">
-                <button
-                  onClick={() => {
-                    setShowModal(false);
-                  }}
-                  className="px-5 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700"
-                >
-                  Close
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      <BottomNavigation role={"VendorAdmin"} />
+      <Sidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
 
       {/* Main content */}
       <div className="flex-1 min-w-0">
@@ -1181,8 +966,7 @@ const VendorDashboard = () => {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </main>
-        <BottomNavigation role={"VendorAdmin"} />
-              <Sidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
+
 
       </div>
     </div>

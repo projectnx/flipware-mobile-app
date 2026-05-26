@@ -11,53 +11,43 @@ import Logo from "../components/PublicLogo";
 
 const PublicHome = () => {
   return (
-    <div className="lg:hidden min-h-screen bg-[#f8fafc] dark:bg-[#020617]">
+    <div className="min-h-screen bg-[#f5f7fb] pb-6 text-gray-900 dark:bg-[#020617] dark:text-white">
       {/* ================= HEADER ================= */}
-      <div className="sticky top-0 z-20 bg-white/90 dark:bg-gray-900/90 backdrop-blur border-b border-gray-200 dark:border-gray-800 px-5 py-2 flex items-center justify-between">
-        {/* Left */}
-        <div>
-          <Logo />
+      <div className="sticky top-0 z-20 bg-gradient-to-b from-blue-50/95 to-[#f5f7fb]/90 px-4 pb-3 pt-3 backdrop-blur dark:from-slate-950 dark:to-[#020617]">
+          <div className="mx-auto flex min-h-[62px] max-w-lg items-center justify-between rounded-[22px] border border-white bg-white px-3.5 shadow-[0_10px_30px_rgba(37,99,235,0.12)] dark:border-slate-800 dark:bg-slate-950">
+            <Logo className="h-12 w-36 object-contain" />
+
+            <Link
+              to="/login"
+              className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 px-4 text-sm font-semibold text-white shadow-md shadow-blue-600/20 transition active:scale-[0.98]"
+            >
+              Login
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
         </div>
 
-        {/* Right */}
-        <Link
-          to="/login"
-          className="flex items-center gap-1 px-4 py-1.5 rounded-full
-   
-  bg-gradient-to-r from-blue-600 to-indigo-600
-  hover:from-blue-700 hover:to-indigo-700
-  text-white font-semibold
-  shadow-lg shadow-blue-500/20
-  transition-all duration-300
-  active:scale-[0.98]
-  disabled:opacity-50"
-        >
-          Login
-          <span className="text-base">→</span>
-        </Link>
-      </div>
-
       {/* ================= HERO ================= */}
-      <section className="px-5 pt-8">
-        <h2 className="text-2xl font-bold text-gray-900 dark:text-white leading-snug">
+      <section className="mx-auto max-w-lg px-5 pt-5">
+        <div className="mb-5 inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 dark:bg-blue-950/40 dark:text-blue-300">
+          <ShieldCheck className="h-4 w-4" />
+          Smart service management
+        </div>
+        <h2 className="text-[30px] font-bold leading-[1.15] tracking-tight text-gray-950 dark:text-white">
           One Platform to Manage
-          <span className="block text-indigo-600 mt-1">
+          <span className="mt-1 block text-indigo-600">
             All Service Operations
           </span>
         </h2>
 
-        <p className="text-sm text-gray-600 dark:text-gray-400 mt-3">
+        <p className="mt-4 text-sm leading-6 text-gray-600 dark:text-gray-400">
           Raise service requests, assign verified vendors, track work status and
           manage operations seamlessly — all from one powerful platform.
         </p>
 
         <Link
           to="/service-request"
-          className="mt-6 inline-flex items-center justify-center w-full bg-gradient-to-r from-blue-600 to-indigo-600
-  hover:from-blue-700 hover:to-indigo-700
-  text-white 
-   shadow-blue-500/20
-   py-4 rounded-xl font-semibold shadow hover:bg-indigo-700 transition"
+          className="mt-7 inline-flex h-14 w-full items-center justify-center rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 px-4 font-semibold text-white shadow-lg shadow-blue-500/20 transition active:scale-[0.98]"
         >
           Get Started
           <ArrowRight className="w-4 h-4 ml-2" />
@@ -65,8 +55,8 @@ const PublicHome = () => {
       </section>
 
       {/* ================= SERVICES ================= */}
-      <section className="px-5 mt-10">
-        <h3 className="text-sm font-semibold text-gray-500 uppercase mb-4">
+      <section className="mx-auto mt-10 max-w-lg px-5">
+        <h3 className="mb-4 text-xs font-bold uppercase tracking-[0.14em] text-gray-500">
           What You Can Do
         </h3>
 
@@ -95,8 +85,8 @@ const PublicHome = () => {
       </section>
 
       {/* ================= HOW IT WORKS ================= */}
-      <section className="px-5 mt-12">
-        <h3 className="text-sm font-semibold text-gray-500 uppercase mb-4">
+      <section className="mx-auto mt-12 max-w-lg px-5">
+        <h3 className="mb-4 text-xs font-bold uppercase tracking-[0.14em] text-gray-500">
           How It Works
         </h3>
 
@@ -130,8 +120,8 @@ const PublicHome = () => {
       </section>
 
 {/* ================= MODERN ABOUT ================= */}
-<section className="px-5 mt-14">
-  <h3 className="text-sm font-semibold text-gray-500 uppercase mb-4">
+<section className="mx-auto mt-14 max-w-lg px-5">
+  <h3 className="mb-4 text-xs font-bold uppercase tracking-[0.14em] text-gray-500">
           About Flipware
         </h3>
   <div className="rounded-3xl p-[1px] bg-gradient-to-r from-blue-600/40 to-indigo-600/40">
@@ -214,7 +204,7 @@ const PublicHome = () => {
 
 
       {/* ================= CTA ================= */}
-      <section className="px-5 mt-12 pb-10">
+      <section className="mx-auto mt-12 max-w-lg px-5 pb-10">
         <div
           className=" 
   bg-gradient-to-r from-blue-600 to-indigo-600
@@ -223,7 +213,7 @@ const PublicHome = () => {
    shadow-blue-500/20
   transition-all duration-300
   active:scale-[0.98]
-  disabled:opacity-50 rounded-3xl p-6 text-white shadow-xl"
+  disabled:opacity-50 rounded-[28px] p-6 text-white shadow-xl"
         >
           <h3 className="text-lg font-semibold">
             Ready to simplify your operations?
@@ -237,14 +227,14 @@ const PublicHome = () => {
           <div className="mt-5 space-y-3">
             <Link
               to="/customer-application"
-              className="block text-center bg-white text-indigo-700 py-3 rounded-xl font-semibold"
+              className="flex h-12 items-center justify-center rounded-2xl bg-white px-4 text-center font-semibold text-indigo-700"
             >
               Register as Customer
             </Link>
 
             <Link
               to="/vendor-application"
-              className="block text-center border border-white/40 py-3 rounded-xl font-semibold"
+              className="flex h-12 items-center justify-center rounded-2xl border border-white/40 px-4 text-center font-semibold"
             >
               Register as Vendor
             </Link>
@@ -258,12 +248,11 @@ const PublicHome = () => {
 /* ================= COMPONENTS ================= */
 
 const Feature = ({ icon, title, desc }) => (
-  <div className="flex gap-4 bg-white dark:bg-gray-900 p-4 rounded-2xl
-  border border-gray-100 dark:border-gray-800 shadow-sm">
+  <div className="flex gap-4 rounded-[22px] border border-white bg-white p-4 shadow-[0_6px_20px_rgba(15,23,42,0.05)] dark:border-gray-800 dark:bg-gray-900">
 
     {/* Icon Box */}
     <div
-      className="w-11 h-11 rounded-xl
+      className="w-12 h-12 rounded-2xl
       bg-gradient-to-br from-blue-600 to-indigo-600
       flex items-center justify-center
       shrink-0"
@@ -292,8 +281,7 @@ const StepTimeline = ({ step, title, desc, last }) => (
 
     {/* Left timeline */}
     <div className="flex flex-col items-center">
-      <div className="w-9 h-9 rounded-full bg-indigo-600 text-white
-        flex items-center justify-center text-sm font-bold z-10">
+      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-600 text-sm font-bold text-white shadow-md shadow-indigo-600/20 z-10">
         {step}
       </div>
 

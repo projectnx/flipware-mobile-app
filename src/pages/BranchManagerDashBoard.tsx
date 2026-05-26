@@ -91,6 +91,7 @@ import VendorSettings from "../components/vendor/VendorSettings";
 import BranchManagement from "../components/admin/BranchManagement";
 import Header from "../components/layout/Header";
 import Sidebar from "../components/layout/Sidebar";
+import LocationWiseJobsMap from "../components/dashboard/LocationWiseJobsMap";
 
 const locales = { "en-US": enUS };
 
@@ -323,6 +324,8 @@ const BranchManagerDashBoard = () => {
             </div>
           ))}
         </div>
+
+        <LocationWiseJobsMap />
 
         {/* Charts Section */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-4">
@@ -700,7 +703,7 @@ const BranchManagerDashBoard = () => {
             <Route path="/settings" element={<VendorSettings />} />
           </Routes>
         </main>
-        <PrivateFooter />
+        {/* <PrivateFooter /> */}
       </div>
     </div>
   );

@@ -14,8 +14,10 @@ const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({ size = 'md', className 
   };
 
   return (
-    <div className={`flex items-center justify-center min-h-screen ${className}`}>
-      <Loader2 className={`animate-spin text-blue-600 ${sizeClasses[size]}`} />
+    <div className={`flex items-center justify-center min-h-screen bg-app-bg ${className}`}>
+      <div className="rounded-mobile border border-app-line bg-app-surface p-4 shadow-mobile">
+        <Loader2 className={`animate-spin text-app-primary ${sizeClasses[size]}`} />
+      </div>
     </div>
   );
 };

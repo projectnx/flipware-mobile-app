@@ -551,12 +551,13 @@ const CallCenterSupportDashboard = () => {
             
 
             {/* Sidebar */}
-          <Sidebar/>
+          <Sidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
 
             {/* Main content */}
             <div className="flex-1 min-w-0">
                 {/* Top bar */}
-               <Header/>
+                         <Header sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
+
 
                 {/* Page content */}
                 <main className="p-4 lg:p-6 min-w-0 bg-gray-50 dark:bg-gray-900 custom:bg-custom-background min-h-screen">
@@ -569,7 +570,7 @@ const CallCenterSupportDashboard = () => {
 
 
                 </main>
-                <PrivateFooter />
+                {/* <PrivateFooter /> */}
             </div>
         </div>
     );

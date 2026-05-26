@@ -542,7 +542,7 @@ const ProductManagement = () => {
 
           {/* Detail Modal */}
           {showDetailModal && selectedProduct && (
-            <div className="fixed inset-0 z-50 flex justify-center items-center bg-black/50">
+            <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-sm sm:items-center sm:p-4">
               <div className="bg-white rounded-2xl shadow-xl w-full max-w-5xl mx-4 max-h-[90vh] overflow-y-auto animate-fadeIn">
                 {/* Header */}
                 <div className="flex justify-between items-center border-b px-6 py-4">

@@ -1200,7 +1200,7 @@ const JobManagement = () => {
       </div>)}
 
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-sm sm:items-center sm:p-4">
           <div className="bg-white rounded-2xl shadow-2xl w-96 p-6 space-y-6 transform transition-all duration-200 scale-100">
             {/* Header */}
             <div className="flex items-center justify-between">
@@ -1333,7 +1333,7 @@ const JobManagement = () => {
 
       {/* Job Modal */}
       {showModal && selectedJob && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-sm sm:items-center sm:p-4">
           <div className="bg-white rounded-2xl shadow-2xl w-11/12 md:w-3/4 lg:w-2/3 max-h-[90vh] flex flex-col">
             {/* ===== Header (Fixed) ===== */}
             <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 rounded-t-2xl sticky top-0 bg-white z-10">
@@ -1635,7 +1635,7 @@ const JobManagement = () => {
 
           {/* Add Document Modal */}
           {showAddModal && (
-            <div className="fixed inset-0 flex items-center justify-center z-[60]">
+            <div className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center sm:p-4">
               <div
                 className="absolute inset-0 bg-black opacity-50"
                 onClick={() => setShowAddModal(false)}
@@ -1704,7 +1704,7 @@ const JobManagement = () => {
 
           {/* Document Preview Modal */}
           {openDoc && currentDoc && (
-            <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 transition-opacity duration-300">
+            <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 backdrop-blur-sm transition-opacity duration-300 sm:items-center sm:p-4">
               <div className="bg-white rounded-2xl shadow-2xl w-full max-w-5xl h-[85vh] flex flex-col animate-fadeIn border border-gray-200">
                 {/* Header */}
                 <div className="flex justify-between items-center px-6 py-4 border-b border-gray-200  rounded-t-2xl">
@@ -1776,7 +1776,7 @@ const JobManagement = () => {
       )}
 
       {Add && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-sm sm:items-center sm:p-4">
           <div className="bg-white rounded-2xl shadow-2xl w-11/12 md:w-3/4 lg:w-2/3 max-h-[90vh] flex flex-col">
             {/* ===== Header (Fixed) ===== */}
             <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 rounded-t-2xl sticky top-0 bg-white z-10">
@@ -2049,7 +2049,7 @@ const JobManagement = () => {
         </div>
       )}
       {showModalNotes && (
-        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-sm sm:items-center sm:p-4">
           <div className="bg-white dark:bg-gray-900 w-full max-w-xl rounded-3xl shadow-2xl flex flex-col overflow-hidden border border-gray-200 dark:border-gray-700 transition-all duration-300">
             {/* Header */}
             <div className="flex justify-between items-center px-5 py-3 bg-gradient-to-r from-blue-600 to-blue-500 text-white">
@@ -2218,7 +2218,7 @@ const JobManagement = () => {
       )}
 
       {showConfirmModal && (
-        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-sm sm:items-center sm:p-4">
           <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-full max-w-sm transform transition-all duration-300 border border-gray-200 dark:border-gray-700">
             {/* Header */}
             <div className="flex items-center justify-between px-5 py-3 border-b border-gray-200 dark:border-gray-700">

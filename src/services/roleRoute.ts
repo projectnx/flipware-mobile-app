@@ -20,10 +20,16 @@ import VendorDashboard from "../pages/VendorDashboard";
 import CustomerDashboard from "../pages/CustomerDashBoard";
 import BranchManagerDashBoard from "../pages/BranchManagerDashBoard";
 import BranchAdminDashBoard from "../pages/BranchAdminDashBoard";
+import SupervisorDashboard from "../pages/SupervisorDashboard";
+import AuditorDashboard from "../pages/AuditorDashboard";
 
 
 export const   RoleRoutes = {
   SuperAdmin: {
+    path: "/admin/*",
+    component: SuperAdminDashboard,
+  },
+    TenantAdmin: {
     path: "/admin/*",
     component: SuperAdminDashboard,
   },
@@ -42,6 +48,14 @@ export const   RoleRoutes = {
     Client: {
     path: "/client/*",
     component: ClientDashboard,
+  },
+    Supervisor: {
+    path: "/supervisor/*",
+    component: SupervisorDashboard,
+  },
+   Auditor: {
+    path: "/auditor/*",
+    component: AuditorDashboard,
   },
    CallCenterSupport: {
     path: "/call-center-support/*",

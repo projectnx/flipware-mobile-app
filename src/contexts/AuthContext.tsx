@@ -3,7 +3,7 @@ import { apiService } from "../services/api";
 import { showSuccess } from "../services/toast";
 import { useNavigate } from "react-router-dom";
 import { initPushNotifications } from "../services/pushNotification";
-
+import { clearAuthSession, getAuthSession, saveAuthSession } from "../services/mobileStorage";
 interface User {
   userRoleName: string;
   id: string;
@@ -33,12 +33,13 @@ interface AuthContextType {
 
 export const roleRoutes: Record<string, string> = {
   SuperAdmin: "/admin",
+  TenantAdmin: "/admin",
   OfficeAdmin: "/office",
   Dispatcher: "/dispatcher",
-  Supervisor: "/supervisor",
+  Supervisor: "/supervisor/jobs",
   FieldTechnician: "/technician",
   Labourer: "/labour", // maybe read-only map view
-  Auditor: "/auditor",
+  Auditor: "/auditor/jobs",
   FinanceAdmin: "/finance",
   TrainingCoordinator: "/training",
   ThirdPartyVendorAdmin: "/vendor-admin",
@@ -70,30 +71,37 @@ const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   // roleRoutes.ts
 
   useEffect(() => {
-    // Check for existing session
-    let token = localStorage.getItem("authToken");
-    let userData = localStorage.getItem("userData");
+    let isMounted = true;
 
-    // If not found in localStorage, check sessionStorage
-    if (!token || !userData) {
-      token = sessionStorage.getItem("authToken");
-      userData = sessionStorage.getItem("userData");
-    }
-
-    if (token && userData) {
+    const restoreSession = async () => {
       try {
-        setUser(JSON.parse(userData));
-      } catch (error) {
-        localStorage.removeItem("authToken");
-        localStorage.removeItem("userData");
-        sessionStorage.removeItem("authToken");
-        sessionStorage.removeItem("userData");
-      }
-    }
+        const { token, userData } = await getAuthSession();
 
-    setIsLoading(false);
+        if (token && userData) {
+          const parsedUser = JSON.parse(userData);
+          if (isMounted) {
+            setUser(parsedUser);
+          }
+          await saveAuthSession(token, parsedUser);
+        }
+      } catch (error) {
+        await clearAuthSession();
+      } finally {
+        if (isMounted) {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    restoreSession();
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
+
+  // const { i18n } = useTranslation();
   const login = async (
     email: string,
     password: string,
@@ -130,17 +138,23 @@ const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
           displayLogoUrl: user?.displayLogoUrl,
           displayCustomLogoUrl: user?.displayCustomLogoUrl,
           displayDarkLogoUrl: user?.displayDarkLogoUrl,
+          token: token,
+          tenantId: user?.tenantId,
+          preferredLanguage: user?.preferredLanguage,
+          userTypeName:user?.userTypeName,
+          SuperAdminMode: user.userRoleName === "SuperAdmin" ? true : false,
+          planDaysLeft: user.userRoleName === "SuperAdmin" ? true : user?.planDaysLeft,
+          isPlanActive: user.userRoleName === "SuperAdmin" ? 1000000 : user?.isPlanActive,
+
+
         };
 
         setUser(userData);
+
+        // i18n.changeLanguage(user?.preferredLanguage ? user?.preferredLanguage : "en");
+
         // Inside login success handling
-        if (rememberMe) {
-          localStorage.setItem("authToken", token);
-          localStorage.setItem("userData", JSON.stringify(userData));
-        } else {
-          sessionStorage.setItem("authToken", token);
-          sessionStorage.setItem("userData", JSON.stringify(userData));
-        }
+        await saveAuthSession(token, userData);
 
         // Pick route by role
         const route = roleRoutes[user.userRoleName] || "/"; // fallback route
@@ -156,7 +170,7 @@ const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
         return false;
       }
     } catch (error) {
-      console.error("Login error1:", error);
+      console.error("Login error:", error);
       return false;
     } finally {
       setIsLoading(false);
@@ -197,13 +211,23 @@ const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
           displayLogoUrl: user?.displayLogoUrl,
           displayCustomLogoUrl: user?.displayCustomLogoUrl,
           displayDarkLogoUrl: user?.displayDarkLogoUrl,
+          token: token,
+                    userTypeName:user?.userTypeName,
+
+          tenantId: user?.tenantId,
+          preferredLanguage: user?.preferredLanguage,
+          SuperAdminMode: user.userRoleName === "SuperAdmin" ? true : false,
+          planDaysLeft: user.userRoleName === "SuperAdmin" ? true : user?.planDaysLeft,
+          isPlanActive: user.userRoleName === "SuperAdmin" ? 1000000 : user?.isPlanActive,
+
+
         };
 
         setUser(userData);
         // Inside login success handling
+        // i18n.changeLanguage(user?.preferredLanguage ? user?.preferredLanguage : "en");
 
-        sessionStorage.setItem("authToken", token);
-        sessionStorage.setItem("userData", JSON.stringify(userData));
+        await saveAuthSession(token, userData);
 
         // Pick route by role
         const route = roleRoutes[user.userRoleName] || "/"; // fallback route
@@ -219,7 +243,7 @@ const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
         return false;
       }
     } catch (error) {
-      console.error("Login error1:", error);
+      console.error("Login error:", error);
       return false;
     } finally {
       setIsLoading(false);
@@ -260,13 +284,22 @@ const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
           displayLogoUrl: user?.displayLogoUrl,
           displayCustomLogoUrl: user?.displayCustomLogoUrl,
           displayDarkLogoUrl: user?.displayDarkLogoUrl,
+          token: token,
+          tenantId: user?.tenantId,
+                    userTypeName:user?.userTypeName,
+
+          preferredLanguage: user?.preferredLanguage,
+          SuperAdminMode: user.userRoleName === "SuperAdmin" ? true : false,
+          planDaysLeft: user.userRoleName === "SuperAdmin" ? true : user?.planDaysLeft,
+          isPlanActive: user.userRoleName === "SuperAdmin" ? 1000000 : user?.isPlanActive
         };
 
         setUser(userData);
         // Inside login success handling
 
-        sessionStorage.setItem("authToken", token);
-        sessionStorage.setItem("userData", JSON.stringify(userData));
+        // i18n.changeLanguage(user?.preferredLanguage ? user?.preferredLanguage : "en");
+
+        await saveAuthSession(token, userData);
 
         // Pick route by role
         const route = roleRoutes[user.userRoleName] || "/"; // fallback route
@@ -282,25 +315,16 @@ const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
         return false;
       }
     } catch (error) {
-      console.error("Login error1:", error);
+      console.error("Login error:", error);
       return false;
     } finally {
       setIsLoading(false);
     }
   };
 
-//   useEffect(() => {
-//   if (user) {
-//     initPushNotifications();
-//   }
-// }, [user]);
-
   const logout = () => {
     setUser(null);
-    localStorage.removeItem("authToken");
-    localStorage.removeItem("userData");
-    sessionStorage.removeItem("authToken");
-    sessionStorage.removeItem("userData");
+    clearAuthSession();
     Navigate("/login");
   };
 
@@ -369,10 +393,6 @@ const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     resendOtp,
     isLoading,
   };
-
-
-
-
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };

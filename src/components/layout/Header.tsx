@@ -139,31 +139,31 @@ const Header = ({
     });
   };
 
-  const GetScheduleJobList = async () => {
-    try {
-      const filters = {};
-      const response = await apiService.getScheeduleJob(filters);
+  // const GetScheduleJobList = async () => {
+  //   try {
+  //     const filters = {};
+  //     const response = await apiService.getScheeduleJob(filters);
 
-      setJobs(
-        (response?.data || []).map((job) => {
-          const start = new Date(job.createdAt);
-          const end = new Date(
-            start.getTime() + job.estimatedHours * 60 * 60 * 1000,
-          );
-          return {
-            ...job,
-            start,
-            end,
-          };
-        }),
-      );
+  //     setJobs(
+  //       (response?.data || []).map((job) => {
+  //         const start = new Date(job.createdAt);
+  //         const end = new Date(
+  //           start.getTime() + job.estimatedHours * 60 * 60 * 1000,
+  //         );
+  //         return {
+  //           ...job,
+  //           start,
+  //           end,
+  //         };
+  //       }),
+  //     );
 
-      return response;
-    } catch (error) {
-      console.error("Error fetching job list:", error.message || error);
-      return null;
-    }
-  };
+  //     return response;
+  //   } catch (error) {
+  //     console.error("Error fetching job list:", error.message || error);
+  //     return null;
+  //   }
+  // };
 
   const GetJobList = async () => {
     setNotification([]);
@@ -180,9 +180,7 @@ const Header = ({
     }
   };
 
-  useLayoutEffect(() => {
-    GetScheduleJobList();
-  }, [user?.userRoleName]);
+
 
   useLayoutEffect(() => {
     GetJobList();
@@ -293,7 +291,7 @@ const Header = ({
   return (
     <div className="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 sticky top-0 z-40">
       {/* ================= TOP BAR ================= */}
-      <div className="h-16 px-3 sm:px-4 lg:px-6 flex items-center justify-between">
+      <div className="h-14 sm:h-16 px-3 sm:px-4 lg:px-6 flex items-center justify-between">
         {/* Left */}
         <div className="flex items-center gap-2">
           <button
@@ -301,12 +299,12 @@ const Header = ({
   className="
     lg:hidden
     w-10 h-10
-    rounded-2xl
-    bg-white dark:bg-gray-900
-    border border-gray-200 dark:border-gray-700
+    rounded-xl
+    bg-app-surface
+    border border-app-line
     shadow-sm
     hover:shadow-md
-    hover:bg-gray-50 dark:hover:bg-gray-800
+    hover:bg-app-primary-soft
     flex items-center justify-center
     transition-all duration-200
     active:scale-95
@@ -339,7 +337,7 @@ const Header = ({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onFocus={() => searchResults.length > 0 && setOpenSearch(true)}
-              className="w-full pl-12 pr-10 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl outline-none text-gray-900 dark:text-gray-100 placeholder:text-gray-400 focus:ring-2 focus:ring-blue-500/40 transition"
+                className="w-full pl-12 pr-10 py-2.5 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl outline-none text-gray-900 dark:text-gray-100 placeholder:text-gray-400 focus:ring-2 focus:ring-blue-500/40 transition"
             />
 
             {/* Desktop Search Dropdown */}
@@ -384,7 +382,7 @@ const Header = ({
               setOpen(false);
               setMobileSearchOpen(true);
             }}
-            className="md:hidden w-10 h-10 rounded-2xl hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center justify-center transition"
+            className=" w-10 h-10 rounded-2xl hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center justify-center transition md:hidden"
           >
             <Search className="w-5 h-5 text-gray-700 dark:text-gray-200" />
           </button>
@@ -409,7 +407,7 @@ const Header = ({
                 setMobileNotificationOpen(true);
               }
             }}
-            className="w-10 h-10 rounded-2xl hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center justify-center relative transition"
+            className="w-10 h-10 rounded-2xl hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center justify-center relative transition relative"
           >
             <Bell className="w-5 h-5 text-gray-700 dark:text-gray-200" />
 
@@ -428,7 +426,7 @@ const Header = ({
                 setUserMenuOpen(false);
                 setOpen(false);
               }}
-              className="w-10 h-10 rounded-2xl hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center justify-center relative transition"
+              className="w-10 h-10 rounded-2xl hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center justify-center relative transition relative"
             >
               <ShoppingCart className="w-5 h-5 text-gray-700 dark:text-gray-200" />
               {cartItems?.length > 0 && (
@@ -773,7 +771,7 @@ const Header = ({
 
       {/* ================= SCHEDULE JOB DETAIL MODAL (same UI) ================= */}
       {showModal && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black/40 backdrop-blur-sm z-50 p-4">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-sm sm:items-center sm:p-4">
           <div className="bg-white dark:bg-gray-950 rounded-3xl shadow-2xl w-full max-w-3xl p-6 overflow-y-auto max-h-[90vh] border border-gray-200 dark:border-gray-800">
             <div className="flex justify-between items-center mb-6 border-b border-gray-100 dark:border-gray-800 pb-4">
               <h2 className="text-xl font-semibold text-gray-900 dark:text-white">

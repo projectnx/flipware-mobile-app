@@ -4,33 +4,43 @@ interface StatsSkeletonProps {
   count?: number;
 }
 
-const StatsSkeleton: React.FC<StatsSkeletonProps> = ({ count = 4 }) => {
-   const dynamicCols = count <= 2
-    ? "grid-cols-1 sm:grid-cols-2"
-    : count <= 4
-      ? "grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
-      : "grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5";
-
+const StatsSkeleton: React.FC<StatsSkeletonProps> = ({ count = 6 }) => {
   return (
-        <div className={`grid ${dynamicCols} gap-6 mt-4`}>
+    <div
+      className="
+        mt-4
+        grid gap-4
+        grid-cols-2
+        sm:grid-cols-3
+        lg:grid-cols-4
+        xl:grid-cols-5
+      "
+    >
       {Array.from({ length: count }).map((_, i) => (
         <div
           key={i}
-          className="bg-white rounded-xl shadow-sm p-6 border border-gray-200 animate-pulse"
+          className="
+            rounded-2xl p-4 sm:p-5
+            border border-gray-200/70 dark:border-gray-800/60
+            bg-white/80 dark:bg-gray-950/60
+            backdrop-blur-xl
+            shadow-[0_10px_25px_rgba(0,0,0,0.08)]
+            animate-pulse
+          "
         >
-          <div className="flex items-center">
-            {/* Icon skeleton */}
-            <div className="flex-shrink-0">
-              <div className="bg-gray-200 p-3 rounded-lg w-12 h-12" />
-            </div>
+          {/* Top Row */}
+          <div className="flex items-start justify-between gap-3">
+            {/* Icon */}
+            <div className="w-11 h-11 rounded-2xl bg-gray-200 dark:bg-gray-800" />
 
-            <div className="ml-4 flex-1">
-              {/* Title skeleton */}
-              <div className="h-4 bg-gray-200 rounded w-3/4 mb-2" />
+            {/* Value */}
+            <div className="h-6 w-14 rounded-lg bg-gray-300 dark:bg-gray-700" />
+          </div>
 
-              {/* Value skeleton */}
-              <div className="h-7 bg-gray-300 rounded w-1/2" />
-            </div>
+          {/* Label */}
+          <div className="mt-4 space-y-2">
+            <div className="h-3 w-4/5 rounded bg-gray-200 dark:bg-gray-800" />
+            <div className="h-3 w-2/3 rounded bg-gray-200 dark:bg-gray-800" />
           </div>
         </div>
       ))}

@@ -718,7 +718,7 @@ const CustomerManagment = () => {
 
       {/* Vendor Modal */}
       {showModal && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-sm sm:items-center sm:p-4">
           <div className="bg-white rounded-2xl shadow-2xl w-11/12 md:w-3/4 lg:w-2/3 max-h-[90vh] flex flex-col animate-fadeIn relative">
 
             {/* ===== Loading Overlay ===== */}
@@ -979,7 +979,7 @@ const CustomerManagment = () => {
                             </div>
 
                                {showAssignModal && (
-                                                      <div className="fixed inset-0 bg-black/10 backdrop-blur-sm flex items-center justify-center z-50">
+                                                      <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/10 backdrop-blur-sm sm:items-center sm:p-4">
                                                         <div className="bg-white w-full max-w-2xl rounded-2xl shadow-2xl p-6 relative animate-fadeIn">
                                                           {/* Header */}
                                                           <div className="flex justify-between items-center border-b border-gray-200 pb-3 mb-4">
@@ -1149,7 +1149,7 @@ const CustomerManagment = () => {
 
 
               {openDoc && currentDoc && (
-                <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 transition-opacity duration-300">
+                <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 backdrop-blur-sm transition-opacity duration-300 sm:items-center sm:p-4">
                   <div className="bg-white rounded-2xl shadow-2xl w-full max-w-5xl h-[85vh] flex flex-col animate-fadeIn border border-gray-200">
 
                     {/* Header */}
@@ -1223,7 +1223,7 @@ const CustomerManagment = () => {
                 </div>
               )}
               {openModal && selectedRow !== null && modalConfig && (
-                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+                <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-sm sm:items-center sm:p-4">
                   <div className="bg-white rounded-2xl shadow-lg w-full max-w-md max-h-[90vh] flex flex-col">
 
                     {/* Header */}
@@ -1369,7 +1369,7 @@ const CustomerManagment = () => {
                           {/* Vendor List Modal */}
                           {showVendorModal && (
 
-                            <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+                            <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-sm sm:items-center sm:p-4">
                               <div className="bg-white dark:bg-gray-700 rounded-2xl shadow-lg w-full max-w-lg max-h-[85vh] flex flex-col animate-fadeIn">
 
                                 {/* Header */}
@@ -1500,7 +1500,7 @@ const CustomerManagment = () => {
       )}
 
       {confirmModal.open && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 animate-fadeIn">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-sm animate-fadeIn sm:items-center sm:p-4">
           <div className="bg-white rounded-2xl shadow-2xl w-11/12 sm:w-[380px] p-6 border border-gray-200">
 
             <h3 className="text-xl font-semibold text-gray-900 mb-3">
@@ -1555,7 +1555,7 @@ const CustomerManagment = () => {
       />
 
       {openModal && selectedVendor !== null && modalConfig && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-sm sm:items-center sm:p-4">
           <div className="bg-white rounded-2xl shadow-lg p-6 w-full max-w-md">
             <h2 className="text-xl font-semibold text-gray-800 flex items-center gap-2 dark:text-white">
               {modalConfig.icon}

@@ -372,7 +372,7 @@ const ResetPasswordPage = () => {
         </div>
       </div>
 
-      <PrivateFooter />
+      {/* <PrivateFooter /> */}
     </>
   );
 };

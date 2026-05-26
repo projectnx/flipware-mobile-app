@@ -20,8 +20,9 @@ const LogoutModal: React.FC<LogoutModalProps> = ({ isOpen, onAutoLogout, delay =
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-      <div className="bg-white rounded-2xl shadow-lg p-6 w-full max-w-md text-center animate-fadeIn">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-sm sm:items-center sm:p-4">
+      <div className="w-full max-w-md rounded-t-[28px] bg-white p-6 text-center shadow-2xl animate-fadeIn dark:bg-gray-950 sm:rounded-3xl">
+        <div className="mx-auto mb-5 h-1.5 w-12 rounded-full bg-gray-300 dark:bg-gray-700 sm:hidden" />
         <div className="flex justify-center mb-4">
           <LogOut className="h-12 w-12 text-red-500" />
         </div>

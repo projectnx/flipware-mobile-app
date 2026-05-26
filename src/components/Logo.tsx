@@ -49,9 +49,8 @@ const Logo: React.FC<LogoProps> = ({
   /* -------------------------------------------
    *  Final image source (with fallback)
    * ------------------------------------------- */
-  const finalLogoSrc = logoSrc
-    ? `${BASE_URL}/${logoSrc}`
-    : "/logo-default1.png"; // must exist in /public
+  const fallbackLogoSrc = logoVariant === "light" ? "/logo_dark.png" : "/logo.png";
+  const finalLogoSrc = logoSrc ? `${BASE_URL}/${logoSrc}` : fallbackLogoSrc;
 
   return (
     <div className="flex items-center">
@@ -62,7 +61,7 @@ const Logo: React.FC<LogoProps> = ({
         className={className}
         onError={(e) => {
           (e.currentTarget as HTMLImageElement).src =
-            "/logo-default.png";
+            fallbackLogoSrc;
         }}
       />
     </div>

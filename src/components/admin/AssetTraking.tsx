@@ -1476,7 +1476,7 @@ const AssetTracking = () => {
 
     {/* ===================== ADD / EDIT / VIEW MODAL ===================== */}
     {openModal && (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm px-3">
+      <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-sm sm:items-center sm:px-3">
         <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden border border-gray-200 dark:border-gray-700">
           {/* Header */}
           <div className="flex items-center justify-between px-5 py-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800">
@@ -1774,7 +1774,7 @@ const AssetTracking = () => {
 
     {/* ===================== IMPORT MODAL ===================== */}
     {isModalOpen && (
-      <div className="fixed inset-0 flex items-center justify-center bg-black/50 backdrop-blur-sm z-50 px-3">
+      <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-sm sm:items-center sm:px-3">
         <div className="bg-white dark:bg-gray-900 w-full max-w-lg rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 p-6">
           {/* Header */}
           <div className="flex justify-between items-center border-b border-gray-200 dark:border-gray-700 pb-3 mb-5">
@@ -1905,7 +1905,7 @@ const AssetTracking = () => {
 
     {/* ===================== PRINT QR MODAL ===================== */}
     {printModel && selectedAsset && (
-      <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 px-3">
+      <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-sm sm:items-center sm:px-3">
         <div className="bg-white dark:bg-gray-900 w-full max-w-sm rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-700 overflow-hidden">
           {/* Header */}
           <div className="flex justify-between items-center px-5 py-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800">
@@ -2056,7 +2056,7 @@ const AssetTracking = () => {
 
     {/* ===================== DELETE CONFIRM MODAL ===================== */}
     {confirmDelete && (
-      <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center px-3">
+      <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-sm sm:items-center sm:px-3">
         <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl p-6 w-full max-w-md text-center border border-gray-200 dark:border-gray-700">
           <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
             Confirm Delete
