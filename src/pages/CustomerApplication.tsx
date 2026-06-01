@@ -1035,24 +1035,24 @@ const CustomerApplicationPage = () => {
                     )}
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2 ">
-                      Nearest Branch{" "}
-                    </label>
-                    <select
-                      name="branchId"
-                      value={formData.branchId}
-                      onChange={handleInputChange}
-                      className={`form-input  "border-gray-300"`}
-                    >
-                      <option value="">Select branch</option>
-                      {Array.isArray(activeBranch) &&
-                        activeBranch.map((e: any) => (
-                          <option key={e.id} value={e.id}>
-                            {e?.branchDisplayName}
-                          </option>
-                        ))}
-                    </select>
-                  </div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2 ">
+                        Nearest Branch{" "}
+                      </label>
+                      <select
+                        name="branchId"
+                        value={formData.branchId}
+                        onChange={handleInputChange}
+                        className={`form-input  "border-gray-300"`}
+                      >
+                        <option value="">Select branch</option>
+                        {Array.isArray(activeBranch) &&
+                          activeBranch.map((e: any) => (
+                            <option key={e.id} value={e.id}>
+                              {e?.name}
+                            </option>
+                          ))}
+                      </select>
+                    </div>
                 </div>
               </div>
             )}

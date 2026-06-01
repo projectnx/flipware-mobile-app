@@ -25,20 +25,27 @@ const AuditorDashboard = () => {
     const existingUser = JSON.parse(localStorage.getItem("userData")) || {};
     console.log("existingUser", existingUser)
     return (
-        <div className="flex min-h-screen bg-gray-50">
-            {/* Mobile sidebar backdrop */}
+        <div className="min-h-screen bg-gray-50 dark:bg-gray-900 custom:bg-custom-background">
+            {/* Sidebar (drawer on mobile, static on desktop) */}
+            <BottomNavigation role={"SuperAdmin"} />
+            <Sidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
 
-
-            {/* Sidebar */}
-            <Sidebar />
-
-            {/* Main content */}
-            <div className="flex-1 min-w-0">
-                {/* Top bar */}
-                <Header />
+            {/* Main content wrapper */}
+            <div className="lg:pl-64">
+                {/* Header */}
+                <div className="sticky top-0 z-40">
+                    <Header sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
+                </div>
 
                 {/* Page content */}
-                <main className="p-4 lg:p-6 min-w-0 bg-gray-50 dark:bg-gray-900 custom:bg-custom-background min-h-screen">
+                <main
+                    className="
+               px-3 sm:px-4 lg:px-6
+               pt-4
+               pb-28 lg:pb-6
+               min-h-[calc(100vh-56px)]
+             "
+                >
                     <Routes>
                         <Route path="/jobs" element={<ClientManagement />} />
                         <Route path="/reports" element={<ReportSection />} />

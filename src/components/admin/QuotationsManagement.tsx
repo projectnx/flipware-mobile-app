@@ -84,6 +84,34 @@ const QuotationsManagement = () => {
 
   const [waringMessage, setwaringMessage] = useState("");
   const navigate = useNavigate();
+
+  const getStatusClasses = (status?: string) => {
+    const normalized = status?.toString().trim().toLowerCase();
+    switch (normalized) {
+      case "accepted":
+        return "bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300";
+      case "assigned":
+        return "bg-sky-50 text-sky-700 dark:bg-sky-900/30 dark:text-sky-300";
+      case "cancelled":
+        return "bg-red-50 text-red-700 dark:bg-red-900/30 dark:text-red-300";
+      case "completed":
+        return "bg-green-50 text-green-700 dark:bg-green-900/30 dark:text-green-300";
+      case "inprogress":
+      case "in progress":
+        return "bg-yellow-50 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300";
+      case "onhold":
+      case "on hold":
+        return "bg-orange-50 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300";
+      case "locked":
+        return "bg-slate-50 text-slate-700 dark:bg-slate-900/30 dark:text-slate-300";
+      case "pending":
+        return "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200";
+      case "rejected":
+        return "bg-red-50 text-red-700 dark:bg-red-900/30 dark:text-red-300";
+      default:
+        return "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-200";
+    }
+  };
   const [comment, setComment] = useState("");
   const [selectedRow, setSelectedRow] = useState(null);
   const [showVendorModal, setShowVendorModal] = useState(false);
@@ -769,6 +797,17 @@ const QuotationsManagement = () => {
                           <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 truncate">
                             Job #{job.jobNumber} • {job.jobName}
                           </p>
+                          {(job.statusName || job.status || job.jobStatus || job.statusText || job.statusLabel) && (
+                            <div className="mt-2">
+                              <span
+                                className={`inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-semibold ${getStatusClasses(
+                                  job.statusName ?? job.status ?? job.jobStatus ?? job.statusText ?? job.statusLabel,
+                                )}`}
+                              >
+                                {job.statusName ?? job.status ?? job.jobStatus ?? job.statusText ?? job.statusLabel}
+                              </span>
+                            </div>
+                          )}
                         </div>
                       </div>
 

@@ -895,86 +895,115 @@ const VendorManagement = () => {
 
 
       {/* ================== PAGINATION ================== */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-4">
-        {/* Showing */}
-        <div className="hidden sm:block text-sm text-gray-700 dark:text-gray-300">
-          Showing{" "}
-          <span className="font-medium">
-            {(pageNumber - 1) * pageSize + 1}
-          </span>{" "}
-          to{" "}
-          <span className="font-medium">
-            {Math.min(pageNumber * pageSize, totalCount)}
-          </span>{" "}
-          of <span className="font-medium">{totalCount}</span> results
-        </div>
+     <div className="border-t border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-950 px-4 py-4 sm:px-6">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <p className="text-sm text-gray-600 dark:text-gray-300 hidden sm:block">
+                  Showing{" "}
+                  <span className="font-semibold text-gray-900 dark:text-white">
+                    {(pageNumber - 1) * pageSize + 1}
+                  </span>{" "}
+                  to{" "}
+                  <span className="font-semibold text-gray-900 dark:text-white">
+                    {Math.min(pageNumber * pageSize, totalCount)}
+                  </span>{" "}
+                  of{" "}
+                  <span className="font-semibold text-gray-900 dark:text-white">
+                    {totalCount}
+                  </span>{" "}
+                  results
+                </p>
 
-        {/* Controls */}
-        <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2 w-full sm:w-auto">
-          <button
-            onClick={() => setPageNumber((prev) => Math.max(prev - 1, 1))}
-            disabled={pageNumber === 1}
-            className="px-3 py-2 rounded-xl border text-sm font-medium
-              border-gray-300 dark:border-gray-700
-              bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-200
-              hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-50"
-          >
-            Prev
-          </button>
+                <div className="flex items-center justify-between sm:justify-end gap-2">
+                  <button
+                    onClick={() => setPageNumber((prev) => Math.max(prev - 1, 1))}
+                    disabled={pageNumber === 1}
+                    className="
+                    px-4 py-2
+                    rounded-2xl
+                    border border-gray-200 dark:border-gray-800
+                    bg-white dark:bg-gray-900
+                    text-gray-700 dark:text-gray-200
+                    hover:bg-gray-50 dark:hover:bg-gray-800
+                    disabled:opacity-50
+                    text-sm font-medium
+                    transition
+                  "
+                  >
+                    Prev
+                  </button>
 
-          <div className="flex items-center gap-1">
-            {Array.from(
-              { length: Math.ceil(totalCount / pageSize) },
-              (_, i) => i + 1
-            )
-              .slice(Math.max(0, pageNumber - 3), pageNumber + 2)
-              .map((num) => (
-                <button
-                  key={num}
-                  onClick={() => setPageNumber(num)}
-                  className={`px-3 py-2 rounded-xl text-sm font-medium ${
-                    pageNumber === num
-                      ? "bg-blue-600 text-white"
-                      : "bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700"
-                  }`}
-                >
-                  {num}
-                </button>
-              ))}
-          </div>
+                  <div className="flex items-center gap-1">
+                    {Array.from(
+                      { length: Math.ceil(totalCount / pageSize) },
+                      (_, i) => i + 1
+                    )
+                      .slice(Math.max(0, pageNumber - 3), pageNumber + 2)
+                      .map((num) => (
+                        <button
+                          key={num}
+                          onClick={() => setPageNumber(num)}
+                          className={`
+                          px-3 py-2
+                          rounded-2xl
+                          text-sm font-medium
+                          transition
+                          ${pageNumber === num
+                              ? "bg-blue-600 text-white"
+                              : "bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800"
+                            }
+                        `}
+                        >
+                          {num}
+                        </button>
+                      ))}
+                  </div>
 
-          <button
-            onClick={() =>
-              setPageNumber((prev) =>
-                prev < Math.ceil(totalCount / pageSize) ? prev + 1 : prev
-              )
-            }
-            disabled={pageNumber >= Math.ceil(totalCount / pageSize)}
-            className="px-3 py-2 rounded-xl border text-sm font-medium
-              border-gray-300 dark:border-gray-700
-              bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-200
-              hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-50"
-          >
-            Next
-          </button>
+                  <button
+                    onClick={() =>
+                      setPageNumber((prev) =>
+                        prev < Math.ceil(totalCount / pageSize) ? prev + 1 : prev
+                      )
+                    }
+                    disabled={pageNumber >= Math.ceil(totalCount / pageSize)}
+                    className="
+                    px-4 py-2
+                    rounded-2xl
+                    border border-gray-200 dark:border-gray-800
+                    bg-white dark:bg-gray-900
+                    text-gray-700 dark:text-gray-200
+                    hover:bg-gray-50 dark:hover:bg-gray-800
+                    disabled:opacity-50
+                    text-sm font-medium
+                    transition
+                  "
+                  >
+                    Next
+                  </button>
 
-          {/* Page Size */}
-          <select
-            value={pageSize}
-            onChange={(e) => {
-              setPageNumber(1);
-              setPageSize(Number(e.target.value));
-            }}
-            className="px-3 py-2 rounded-xl border text-sm
-              border-gray-300 dark:border-gray-700
-              bg-white dark:bg-gray-800 text-gray-700 dark:text-white"
-          >
-            <option value={5}>5 / page</option>
-            <option value={10}>10 / page</option>
-            <option value={20}>20 / page</option>
-          </select>
-        </div>
-      </div>
+                  <select
+                    value={pageSize}
+                    onChange={(e) => {
+                      setPageNumber(1);
+                      setPageSize(Number(e.target.value));
+                    }}
+                    className="
+                    ml-1
+                    px-3 py-2
+                    rounded-2xl
+                    border border-gray-200 dark:border-gray-800
+                    bg-white dark:bg-gray-900
+                    text-gray-700 dark:text-gray-200
+                    text-sm
+                    focus:ring-2 focus:ring-blue-500
+                  "
+                  >
+                    <option value={5}>5 / page</option>
+                    <option value={10}>10 / page</option>
+                    <option value={20}>20 / page</option>
+                  </select>
+                </div>
+              </div>
+            </div>
     </div>
   )}
 
