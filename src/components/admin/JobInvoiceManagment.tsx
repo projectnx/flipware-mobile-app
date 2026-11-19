@@ -754,10 +754,18 @@ const InvoiceManagement = () => {
       max-height: 273mm;
       overflow: hidden;
       page-break-inside: avoid;
+      break-inside: avoid;
     }
 
     /* Prevent section splitting */
-    .no-break {
+    .no-break,
+    .invoice-footer,
+    section,
+    table,
+    tr,
+    td,
+    th,
+    div {
       page-break-inside: avoid;
       break-inside: avoid;
     }
@@ -999,6 +1007,8 @@ const InvoiceManagement = () => {
                             )}
                           </p>
                         )}
+
+                        
                       </div>
 
                       <div className="rounded-2xl bg-green-50 p-3 dark:bg-green-900/20">
@@ -1074,7 +1084,7 @@ const InvoiceManagement = () => {
                           className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-blue-50 text-blue-600 transition hover:bg-blue-100 disabled:opacity-50 dark:bg-blue-900/30 dark:text-blue-200"
                           title="Create invoice"
                         >
-                          <Plus className="h-4 w-4" />
+                          <FileText className="h-4 w-4" />
                         </button>
                       )}
 
@@ -1813,24 +1823,21 @@ const InvoiceManagement = () => {
                     )}
                     {/* ================= FOOTER ================= */}
                     <div
-                      className="
-    mt-6 pt-4
-    border-t border-gray-200
-    print:fixed print:bottom-0 print:left-0 print:w-full
-    print:bg-white print:mt-0 print:pt-3
-    print:border-gray-300
+                      className="invoice-footer
+    mt-6 border-t border-gray-200 bg-white/95 dark:bg-gray-900/95
+    print:static print:bg-white print:border-gray-300 print:mt-0
   "
                     >
                       <div
                         className="
-      mx-auto max-w-6xl px-4
-      grid grid-cols-3 gap-4
-      print:grid-cols-3 print:items-center
-      text-center print:text-xs
+      mx-auto flex w-full max-w-6xl flex-col items-center gap-4 px-4 py-3
+      text-center text-gray-700 dark:text-gray-200
+      sm:flex-row sm:items-center sm:justify-between sm:text-left
+      print:flex-row print:items-center print:justify-between print:text-xs
     "
                       >
                         {/* LEFT */}
-                        <div className="flex justify-center print:justify-start">
+                        <div className="flex items-center justify-center print:justify-start">
                           <img
                             src={logoSrc}
                             alt="Ops Management System"
@@ -1839,7 +1846,7 @@ const InvoiceManagement = () => {
                         </div>
 
                         {/* CENTER */}
-                        <div className="flex flex-col items-center">
+                        <div className="flex flex-col items-center sm:items-center print:items-center">
                           <span className="text-[10px] tracking-wider text-gray-500 dark:text-gray-300 print:text-[9px]">
                             POWERED BY
                           </span>
@@ -1856,7 +1863,7 @@ const InvoiceManagement = () => {
                         </div>
 
                         {/* RIGHT */}
-                        <div className="text-[11px] print:text-[10px] dark:text-gray-300 text-gray-500 print:text-right">
+                        <div className="text-[11px] text-gray-500 dark:text-gray-300 print:text-[10px] print:text-right">
                           © 2019 Ops Management System
                           <br />
                           All rights reserved.

@@ -815,115 +815,126 @@ export default function ScheduleJobDashboard() {
                 </div>
 
                 {/* ================= MOBILE APK CARDS ================= */}
-                <div className="block md:hidden p-4 space-y-3">
-                  {jobs.length > 0 ? (
-                    jobs.map((job) => (
-                      <div
-                        key={job.id}
-                        className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-2xl shadow-sm overflow-hidden"
-                      >
-                        <div className="p-4">
-                          {/* Top */}
-                          <div className="flex items-start justify-between gap-3">
-                            <div className="min-w-0">
-                              <p className="text-sm font-semibold text-gray-900 dark:text-white truncate">
-                                {job.title}
-                              </p>
-                              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 truncate">
-                                {job.categoryName} • {job.clientName || "N/A"}
-                              </p>
-                            </div>
+               <div className="block md:hidden p-3 space-y-4">
+  {jobs?.length > 0 ? (
+    jobs.map((job) => (
+      <div
+        key={job.id}
+        className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-700 shadow-md overflow-hidden"
+      >
+        {/* Header */}
+        <div className="">
+          <div className="flex justify-between items-start gap-3">
+            <div className="flex-1 min-w-0">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white truncate">
+                {job.title}
+              </h3>
 
-                            <div className="flex items-center gap-2">
-                              <button
-                                onClick={() => handleEdit(job)}
-                                className="p-2 rounded-xl bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-300"
-                              >
-                                <Edit2 className="w-4 h-4" />
-                              </button>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 truncate">
+                {job.categoryName}
+              </p>
+            </div>
 
-                              {/* <button
-                                onClick={() => deleteJob(job.id)}
-                                className="p-2 rounded-xl bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300"
-                              >
-                                <Trash2 className="w-4 h-4" />
-                              </button> */}
-                            </div>
-                          </div>
+            <button
+              onClick={() => handleEdit(job)}
+              className="h-10 w-10 flex items-center justify-center rounded-xl bg-green-100 dark:bg-green-900/30 text-green-600"
+            >
+              <Edit2 size={18} />
+            </button>
+          </div>
 
-                          {/* Priority + Status */}
-                          <div className="grid grid-cols-2 gap-2 mt-3">
-                            <div className="bg-gray-50 dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-xl px-3 py-2">
-                              <p className="text-[10px] text-gray-500 dark:text-gray-400">
-                                Priority
-                              </p>
-                              <p className="mt-1 text-xs font-semibold">
-                                {job.priorityName || "N/A"}
-                              </p>
-                            </div>
+          {/* Badges */}
+          <div className="flex flex-wrap gap-2 mt-3">
+            <span className="px-3 py-1 rounded-full text-[11px] font-semibold bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">
+              {job.priorityName || "N/A"}
+            </span>
 
-                            <div className="bg-gray-50 dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-xl px-3 py-2">
-                              <p className="text-[10px] text-gray-500 dark:text-gray-400">
-                                Status
-                              </p>
-                              <p className="mt-1 text-xs font-semibold">
-                                {job.statusName || "N/A"}
-                              </p>
-                            </div>
-                          </div>
+            <span className="px-3 py-1 rounded-full text-[11px] font-semibold bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300">
+              {job.statusName || "N/A"}
+            </span>
+          </div>
 
-                          {/* Location */}
-                          <div className="mt-3 flex items-center justify-between">
-                            <p className="text-xs text-gray-500 dark:text-gray-400">
-                              Location
-                            </p>
+          {/* Client */}
+          <div className="mt-4 flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
+            <User className="w-4 h-4" />
+            <span>{job.clientName || "No Client"}</span>
+          </div>
 
-                            <button
-                              onClick={() => {
-                                setIsViewOpen(true);
-                                setSelectedJob(job);
-                              }}
-                              className="inline-flex items-center gap-2 text-sm font-semibold text-blue-600 dark:text-blue-300"
-                            >
-                              <MapPin className="w-4 h-4" />
-                              View
-                            </button>
-                          </div>
+          {/* Dates */}
+          <div className="grid grid-cols-2 gap-3 mt-4">
+            <div className="bg-slate-50 dark:bg-slate-800 rounded-2xl p-3">
+              <p className="text-[10px] uppercase text-slate-500">
+                Start
+              </p>
 
-                          {/* Dates */}
-                          <div className="grid grid-cols-2 gap-2 mt-3">
-                            <div className="bg-gray-50 dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-xl px-3 py-2">
-                              <p className="text-[10px] text-gray-500 dark:text-gray-400">
-                                Start
-                              </p>
-                              <p className="text-xs font-medium text-gray-900 dark:text-white mt-1">
-                                {moment(getLocalDateTime(job?.start))?.format(
-                                  "DD MMM, hh:mm A"
-                                )}
-                              </p>
-                            </div>
+              <p className="text-xs font-semibold mt-1 text-slate-900 dark:text-white">
+                {moment(getLocalDateTime(job?.start)).format(
+                  "DD MMM YYYY"
+                )}
+              </p>
 
-                            <div className="bg-gray-50 dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-xl px-3 py-2">
-                              <p className="text-[10px] text-gray-500 dark:text-gray-400">
-                                End
-                              </p>
-                              <p className="text-xs font-medium text-gray-900 dark:text-white mt-1">
-                                {moment(getLocalDateTime(job?.end))?.format(
-                                  "DD MMM, hh:mm A"
-                                )}
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    ))
-                  ) : (
-                    <div className="flex flex-col items-center justify-center py-12 text-gray-500 dark:text-gray-400">
-                      <CalendarDays className="w-7 h-7 mb-2" />
-                      <p className="text-sm">No jobs scheduled yet</p>
-                    </div>
-                  )}
-                </div>
+              <p className="text-[11px] text-slate-500">
+                {moment(getLocalDateTime(job?.start)).format(
+                  "hh:mm A"
+                )}
+              </p>
+            </div>
+
+            <div className="bg-slate-50 dark:bg-slate-800 rounded-2xl p-3">
+              <p className="text-[10px] uppercase text-slate-500">
+                End
+              </p>
+
+              <p className="text-xs font-semibold mt-1 text-slate-900 dark:text-white">
+                {moment(getLocalDateTime(job?.end)).format(
+                  "DD MMM YYYY"
+                )}
+              </p>
+
+              <p className="text-[11px] text-slate-500">
+                {moment(getLocalDateTime(job?.end)).format(
+                  "hh:mm A"
+                )}
+              </p>
+            </div>
+          </div>
+
+          {/* Footer */}
+          <div className="mt-4 pt-3 border-t border-slate-200 dark:border-slate-700 flex justify-between items-center">
+            <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400">
+              <MapPin size={16} />
+              <span className="text-xs">Location</span>
+            </div>
+
+            <button
+              onClick={() => {
+                setSelectedJob(job);
+                setIsViewOpen(true);
+              }}
+              className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold"
+            >
+              View Details
+            </button>
+          </div>
+        </div>
+      </div>
+    ))
+  ) : (
+    <div className="flex flex-col items-center justify-center py-16">
+      <div className="w-16 h-16 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
+        <CalendarDays className="w-8 h-8 text-slate-400" />
+      </div>
+
+      <h3 className="mt-4 text-sm font-semibold text-slate-900 dark:text-white">
+        No Jobs Found
+      </h3>
+
+      <p className="text-xs text-slate-500 mt-1">
+        No jobs scheduled yet
+      </p>
+    </div>
+  )}
+</div>
 
                 {/* ================= PAGINATION ================= */}
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-3">
@@ -1006,7 +1017,7 @@ export default function ScheduleJobDashboard() {
               <CalendarSkeleton />
             ) : (
               <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
-                <div className="p-4">
+                <div className="">
                   <div className="rounded-2xl border border-gray-200 dark:border-gray-700 overflow-hidden">
                     <Calendar
                       localizer={localizer}

@@ -1,5 +1,20 @@
 import React, { useEffect, useRef, useState } from "react";
-import { FileText, BarChart3, ShieldAlert } from "lucide-react";
+import {
+  FileText,
+  BarChart3,
+  ShieldAlert,
+  FileSpreadsheet,
+  Table2,
+  Loader2,
+  CheckCircle,
+  Clock,
+  AlertTriangle,
+  XCircle,
+  Search,
+  RefreshCw,
+} from "lucide-react";
+import { showSuccess, showError } from "../../services/toast";
+import { exportToExcel, exportToPdf, triggerDownload } from "../../services/exportUtils";
 import { apiService } from "../../services/api";
 import {
   PieChart,
@@ -185,8 +200,41 @@ const ChartBlock = ({ title, data = [], type = "bar", loading }) => {
 /* ================= MAIN COMPONENT ================= */
 const ReportSection = () => {
   const [activeMainTab, setActiveMainTab] = useState("job");
-  const [activeSubTab, setActiveSubTab] = useState("summary");
+  const [activeSubTab, setActiveSubTab] = useState("summary-report");
   const { user, isLoading } = useAuth();
+
+  const localCurrencySymbol = user?.currencySymbol || "₹";
+  const zarCurrencySymbol = "R";
+  const conversionRate = Number(user?.currentConversionRate) || 1;
+
+  // ➕ CR-002: Job Summary Report & Export States
+  const [reportPeriods, setReportPeriods] = useState<{ id: number; name: string }[]>([]);
+  const [jobReportPeriod, setJobReportPeriod] = useState<number | string>(3); // 1: Daily, 2: Weekly, 3: Last 14 Days, 4: Custom
+  const [jobReportDate, setJobReportDate] = useState<string>(new Date().toISOString().split("T")[0]);
+  const [jobReportStartDate, setJobReportStartDate] = useState<string>(() => {
+    const d = new Date();
+    d.setDate(d.getDate() - 13);
+    return d.toISOString().split("T")[0];
+  });
+  const [jobReportEndDate, setJobReportEndDate] = useState<string>(new Date().toISOString().split("T")[0]);
+  const [jobReportStatus, setJobReportStatus] = useState<string>("all");
+  const [jobReportPriority, setJobReportPriority] = useState<string>("all");
+  const [jobReportSearch, setJobReportSearch] = useState<string>("");
+  const [jobSummaryMetrics, setJobSummaryMetrics] = useState<any>({
+    totalJobs: 0,
+    pendingJobs: 0,
+    inProgressJobs: 0,
+    completedJobs: 0,
+    cancelledJobs: 0,
+    totalEstimatedCost: 0,
+    totalActualCost: 0,
+  });
+  const [jobReportRecords, setJobReportRecords] = useState<any[]>([]);
+  const [jobReportTotalCount, setJobReportTotalCount] = useState<number>(0);
+  const [jobReportPage, setJobReportPage] = useState<number>(1);
+  const [jobReportPageSize, setJobReportPageSize] = useState<number>(10);
+  const [loadingJobReport, setLoadingJobReport] = useState<boolean>(false);
+  const [jobExportLoading, setJobExportLoading] = useState<"pdf" | "excel" | null>(null);
 
   const [filters, setFilters] = useState({
     fromDate: new Date(Date.now() - 7 * 86400000).toISOString(),
@@ -197,6 +245,288 @@ const ReportSection = () => {
   const [charts, setCharts] = useState([]);
   const [teamDetailData, setTeamDetailData] = useState([]);
   const [loading, setLoading] = useState(false);
+
+  // Load Job Report Periods from API
+  useEffect(() => {
+    const fetchReportPeriods = async () => {
+      try {
+        const res = await apiService.getJobReportPeriods();
+        const data = Array.isArray(res) ? res : (Array.isArray(res?.data) ? res.data : []);
+        if (data.length > 0) {
+          setReportPeriods(data);
+        }
+      } catch (err) {
+        console.error("Failed to fetch job report periods:", err);
+      }
+    };
+    fetchReportPeriods();
+  }, []);
+
+  /* ================= 📊 CR-002: JOB SUMMARY REPORT HELPERS ================= */
+  const getJobReportDateRange = (period: number | string) => {
+    const today = new Date();
+    const fmt = (d: Date) => d.toISOString().split("T")[0];
+    const num = Number(period);
+    if (num === 1) {
+      const d = jobReportDate || fmt(today);
+      return { startDate: d, endDate: d };
+    }
+    if (num === 2) {
+      const now = new Date();
+      const day = now.getDay();
+      const diffToMon = now.getDate() - day + (day === 0 ? -6 : 1);
+      const monday = new Date(now.setDate(diffToMon));
+      const sunday = new Date(monday);
+      sunday.setDate(monday.getDate() + 6);
+      return { startDate: fmt(monday), endDate: fmt(sunday) };
+    }
+    if (num === 3) {
+      const past = new Date();
+      past.setDate(today.getDate() - 13);
+      return { startDate: fmt(past), endDate: fmt(today) };
+    }
+    if (num === 4) {
+      return { startDate: jobReportStartDate, endDate: jobReportEndDate };
+    }
+    return { startDate: "", endDate: "" };
+  };
+
+  const getJobStatusBadge = (status: any) => {
+    const s = String(status || "").toLowerCase();
+    if (s.includes("complete") || status === 5) {
+      return (
+        <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300">
+          Completed
+        </span>
+      );
+    }
+    if (s.includes("progress") || status === 3 || status === 4) {
+      return (
+        <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300">
+          In Progress
+        </span>
+      );
+    }
+    if (s.includes("cancel") || status === 6) {
+      return (
+        <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300">
+          Cancelled
+        </span>
+      );
+    }
+    if (s.includes("reject")) {
+      return (
+        <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300">
+          Rejected
+        </span>
+      );
+    }
+    return (
+      <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
+        {status || "Pending"}
+      </span>
+    );
+  };
+
+  const getPriorityBadge = (priority: any) => {
+    const p = String(priority || "").toLowerCase();
+    if (p.includes("high") || p.includes("urgent") || priority === 3 || priority === 4) {
+      return (
+        <span className="px-2 py-0.5 text-xs font-semibold rounded bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300">
+          High
+        </span>
+      );
+    }
+    if (p.includes("med") || priority === 2) {
+      return (
+        <span className="px-2 py-0.5 text-xs font-semibold rounded bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
+          Medium
+        </span>
+      );
+    }
+    return (
+      <span className="px-2 py-0.5 text-xs font-semibold rounded bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300">
+        Low
+      </span>
+    );
+  };
+
+  const fetchJobSummaryReport = async () => {
+    try {
+      setLoadingJobReport(true);
+      const numPeriod = Number(jobReportPeriod);
+      const hasPeriod = jobReportPeriod !== "all" && jobReportPeriod !== "" && !isNaN(numPeriod) && numPeriod > 0;
+      const { startDate, endDate } = hasPeriod ? getJobReportDateRange(numPeriod) : { startDate: "", endDate: "" };
+
+      const params: any = {
+        PageNumber: jobReportPage,
+        PageSize: jobReportPageSize,
+      };
+      if (hasPeriod) {
+        params.Period = numPeriod;
+        if (numPeriod === 1 && jobReportDate) params.Date = jobReportDate;
+        if (startDate) params.StartDate = startDate;
+        if (endDate) params.EndDate = endDate;
+      }
+      if (jobReportStatus && jobReportStatus !== "all") params.Status = jobReportStatus;
+      if (jobReportPriority && jobReportPriority !== "all") params.Priority = jobReportPriority;
+      if (jobReportSearch?.trim()) params.Search = jobReportSearch.trim();
+
+      let summaryData: any = null;
+      let jobList: any[] = [];
+      let total = 0;
+
+      try {
+        const res = await apiService.getJobSummary(params);
+        const d = res?.data || res;
+        if (d) {
+          summaryData = d;
+          if (Array.isArray(d.items)) {
+            jobList = d.items;
+            total = d.totalCount || d.items.length;
+          }
+        }
+      } catch (err) {
+        console.warn("getJobSummary API fallback to getJobs...", err);
+      }
+
+      if (!jobList || jobList.length === 0) {
+        try {
+          const listParams: any = {
+            PageNumber: jobReportPage,
+            PageSize: jobReportPageSize,
+          };
+          if (hasPeriod) {
+            listParams.Period = numPeriod;
+            if (numPeriod === 1 && jobReportDate) listParams.Date = jobReportDate;
+            if (startDate) listParams.StartDate = startDate;
+            if (endDate) listParams.EndDate = endDate;
+          }
+          if (jobReportStatus && jobReportStatus !== "all") listParams.Status = jobReportStatus;
+          if (jobReportPriority && jobReportPriority !== "all") listParams.Priority = jobReportPriority;
+          if (jobReportSearch?.trim()) listParams.Search = jobReportSearch.trim();
+
+          const jobRes = await apiService.getJobs(listParams);
+          const rawItems = jobRes?.data?.items || (Array.isArray(jobRes?.data) ? jobRes.data : []);
+          jobList = rawItems;
+          total = jobRes?.data?.totalCount || rawItems.length;
+        } catch (e) {
+          console.error("Failed to fetch jobs list fallback:", e);
+        }
+      }
+
+      if (summaryData && (summaryData.totalJobs !== undefined || summaryData.totalCount !== undefined)) {
+        setJobSummaryMetrics({
+          totalJobs: Number(summaryData.totalJobs ?? summaryData.totalCount ?? 0),
+          pendingJobs: Number(summaryData.pendingJobs ?? summaryData.pendingCount ?? 0),
+          inProgressJobs: Number(summaryData.inProgressJobs ?? summaryData.inProgressCount ?? 0),
+          completedJobs: Number(summaryData.completedJobs ?? summaryData.completedCount ?? 0),
+          cancelledJobs: Number(summaryData.cancelledJobs ?? summaryData.cancelledCount ?? 0),
+          totalEstimatedCost: Number(summaryData.totalEstimatedCost ?? summaryData.estimatedCost ?? 0),
+          totalActualCost: Number(summaryData.totalActualCost ?? summaryData.actualCost ?? 0),
+        });
+      } else {
+        const pending = jobList.filter((j) => String(j.status || j.jobStatus).toLowerCase().includes("pend") || j.status === 1 || j.status === 2).length;
+        const inProgress = jobList.filter((j) => String(j.status || j.jobStatus).toLowerCase().includes("progress") || j.status === 3 || j.status === 4).length;
+        const completed = jobList.filter((j) => String(j.status || j.jobStatus).toLowerCase().includes("complete") || j.status === 5).length;
+        const cancelled = jobList.filter((j) => String(j.status || j.jobStatus).toLowerCase().includes("cancel") || j.status === 6).length;
+        const estCost = jobList.reduce((acc, j) => acc + (Number(j.cost || j.estimatedCost || 0)), 0);
+        const actCost = jobList.reduce((acc, j) => acc + (Number(j.actualCost || 0)), 0);
+
+        setJobSummaryMetrics({
+          totalJobs: total || jobList.length,
+          pendingJobs: pending,
+          inProgressJobs: inProgress,
+          completedJobs: completed,
+          cancelledJobs: cancelled,
+          totalEstimatedCost: estCost,
+          totalActualCost: actCost,
+        });
+      }
+
+      setJobReportRecords(jobList);
+      setJobReportTotalCount(total || jobList.length);
+    } catch (error) {
+      console.error("Error loading job summary report:", error);
+    } finally {
+      setLoadingJobReport(false);
+    }
+  };
+
+  const handleExportJobSummary = async (format: "pdf" | "excel") => {
+    try {
+      setJobExportLoading(format);
+      const numPeriod = Number(jobReportPeriod);
+      const hasPeriod = jobReportPeriod !== "all" && jobReportPeriod !== "" && !isNaN(numPeriod) && numPeriod > 0;
+      const { startDate, endDate } = hasPeriod ? getJobReportDateRange(numPeriod) : { startDate: "", endDate: "" };
+
+      const sDate = startDate || new Date().toISOString().split("T")[0];
+      const eDate = endDate || new Date().toISOString().split("T")[0];
+      const fileName = `Flipware_Job_Summary_${sDate}_to_${eDate}.${format === "excel" ? "xlsx" : "pdf"}`;
+
+      const params: any = {};
+      if (hasPeriod) {
+        params.Period = numPeriod;
+        if (numPeriod === 1 && jobReportDate) params.Date = jobReportDate;
+        if (startDate) params.StartDate = startDate;
+        if (endDate) params.EndDate = endDate;
+      }
+      if (jobReportStatus && jobReportStatus !== "all") params.Status = jobReportStatus;
+      if (jobReportPriority && jobReportPriority !== "all") params.Priority = jobReportPriority;
+      if (jobReportSearch?.trim()) params.Search = jobReportSearch.trim();
+
+      try {
+        const blob = await apiService.exportJobSummaryReport(format, params);
+        if (blob && blob.size > 0) {
+          triggerDownload(blob, fileName);
+          showSuccess(`Job Summary ${format.toUpperCase()} downloaded successfully.`);
+          return;
+        }
+      } catch (apiErr) {
+        console.warn("Server export API failed, using client generator fallback...", apiErr);
+      }
+
+      if (!jobReportRecords || jobReportRecords.length === 0) {
+        showError("No job records available to export for the selected period.");
+        return;
+      }
+
+      const rowsToExport = jobReportRecords.map((j) => {
+        const estCostNum = Number(j.cost || j.estimatedCost || 0);
+        const actCostNum = Number(j.actualCost || 0);
+        const zarEst = conversionRate > 0 ? (estCostNum / conversionRate).toFixed(2) : estCostNum.toFixed(2);
+        const zarAct = conversionRate > 0 ? (actCostNum / conversionRate).toFixed(2) : actCostNum.toFixed(2);
+
+        return {
+          "Job Number": j.jobNumber || `#${j.id || ""}`,
+          "Job Name": j.jobName || j.title || "-",
+          "Client Name": j.clientName || "-",
+          "Category": j.categoryName || "-",
+          "Priority": j.priorityName || (j.priority === 3 ? "High" : j.priority === 2 ? "Medium" : "Low"),
+          "Status": j.statusName || j.jobStatus || "-",
+          "Due Date": j.dueDate ? new Date(j.dueDate).toLocaleDateString("en-GB") : "-",
+          "Vendor": j.vendorName || j.assignedVendorName || "-",
+          "Est. Hours": j.estimatedHours ? `${j.estimatedHours} hrs` : "-",
+          [`Estimated Cost (${localCurrencySymbol})`]: estCostNum > 0 ? `${localCurrencySymbol} ${estCostNum.toLocaleString()}` : "-",
+          "Estimated Cost (ZAR)": estCostNum > 0 ? `R ${zarEst}` : "-",
+          [`Actual Cost (${localCurrencySymbol})`]: actCostNum > 0 ? `${localCurrencySymbol} ${actCostNum.toLocaleString()}` : "-",
+          "Actual Cost (ZAR)": actCostNum > 0 ? `R ${zarAct}` : "-",
+        };
+      });
+
+      if (format === "excel") {
+        exportToExcel(rowsToExport, fileName.replace(".xlsx", ""));
+      } else {
+        exportToPdf(rowsToExport, fileName.replace(".pdf", ""), "Flipware Job Summary Report ");
+      }
+      showSuccess(`Job Summary ${format.toUpperCase()} report generated.`);
+    } catch (err) {
+      console.error("Export error:", err);
+      showError("Failed to export report.");
+    } finally {
+      setJobExportLoading(null);
+    }
+  };
 
   const KPI_KEYS = [
     "totalCost",
@@ -209,6 +539,7 @@ const ReportSection = () => {
   ];
 
   const toTitleCase = (key) => {
+    if (!key || typeof key !== "string") return "";
     return (
       key
         // snake_case → space
@@ -216,7 +547,7 @@ const ReportSection = () => {
         // camelCase → space
         .replace(/([a-z])([A-Z])/g, "$1 $2")
         // first letter capital
-        .replace(/\w\S*/g, (txt) => txt.charAt(0).toUpperCase() + txt.slice(1))
+        .replace(/\w\S*/g, (txt) => (txt ? txt.charAt(0).toUpperCase() + txt.slice(1) : ""))
     );
   };
 
@@ -471,42 +802,62 @@ const ReportSection = () => {
   const subTabs =
     activeMainTab === "assets"
       ? [
-          { id: "summary", label: "Summary", icon: FileText },
-          { id: "distribution", label: "Distribution", icon: BarChart3 },
-          { id: "aging", label: "Aging", icon: ShieldAlert },
-        ]
+        { id: "summary", label: "Summary", icon: FileText },
+        { id: "distribution", label: "Distribution", icon: BarChart3 },
+        { id: "aging", label: "Aging", icon: ShieldAlert },
+      ]
       : activeMainTab === "branch"
         ? [
-            { id: "summary", label: "Summary", icon: FileText },
-            { id: "performance", label: "Performance", icon: BarChart3 },
-            { id: "details", label: "Details", icon: ShieldAlert },
-          ]
+          { id: "summary", label: "Summary", icon: FileText },
+          { id: "performance", label: "Performance", icon: BarChart3 },
+          { id: "details", label: "Details", icon: ShieldAlert },
+        ]
         : activeMainTab === "product"
           ? [
-              { id: "summary", label: "Summary", icon: FileText },
-              { id: "stock", label: "Stock", icon: BarChart3 },
-              { id: "pricing", label: "Pricing", icon: ShieldAlert },
-            ]
+            { id: "summary", label: "Summary", icon: FileText },
+            { id: "stock", label: "Stock", icon: BarChart3 },
+            { id: "pricing", label: "Pricing", icon: ShieldAlert },
+          ]
           : activeMainTab === "vendor"
             ? [
-                { id: "summary", label: "Summary", icon: FileText },
-                { id: "performance", label: "Performance", icon: BarChart3 },
-                { id: "compliance", label: "Compliance", icon: ShieldAlert },
-              ]
+              { id: "summary", label: "Summary", icon: FileText },
+              { id: "performance", label: "Performance", icon: BarChart3 },
+              { id: "compliance", label: "Compliance", icon: ShieldAlert },
+            ]
             : activeMainTab === "team"
               ? [
-                  { id: "summary", label: "Summary", icon: FileText },
-                  { id: "performance", label: "Performance", icon: BarChart3 },
-                  { id: "details", label: "Details", icon: ShieldAlert },
-                ]
+                { id: "summary", label: "Summary", icon: FileText },
+                { id: "performance", label: "Performance", icon: BarChart3 },
+                { id: "details", label: "Details", icon: ShieldAlert },
+              ]
               : [
-                  { id: "summary", label: "Summary", icon: FileText },
-                  { id: "performance", label: "Performance", icon: BarChart3 },
-                  { id: "risk", label: "Risk", icon: ShieldAlert },
-                ];
+                { id: "summary-report", label: "Job Summary Report ", icon: FileSpreadsheet },
+                { id: "summary", label: "Analytics Overview", icon: FileText },
+                { id: "performance", label: "Performance", icon: BarChart3 },
+                { id: "risk", label: "Risk Assessment", icon: ShieldAlert },
+              ];
 
   useEffect(() => {
-    fetchReportData();
+    if (activeMainTab === "job" && activeSubTab === "summary-report") {
+      fetchJobSummaryReport();
+    }
+  }, [
+    activeMainTab,
+    activeSubTab,
+    jobReportPeriod,
+    jobReportDate,
+    jobReportStartDate,
+    jobReportEndDate,
+    jobReportStatus,
+    jobReportPriority,
+    jobReportPage,
+    jobReportPageSize,
+  ]);
+
+  useEffect(() => {
+    if (activeSubTab !== "summary-report") {
+      fetchReportData();
+    }
   }, [activeMainTab, activeSubTab, filters]);
 
   const KPI_KEYS1 = {
@@ -519,14 +870,14 @@ const ReportSection = () => {
     totalCourierCharge: "Total Courier Charge",
   };
 
- const formatValue = (key, value) => {
-  if (KPI_KEYS1[key] && value !== 0) {
-    const formattedZAR = `${value}`;
-    const convertedValue = (value * user?.currentConversionRate).toFixed(2);
-    return `${formattedZAR} (${convertedValue} ${user?.MainCurrencySymbol})`;
-  }
-  return value;
-};
+  const formatValue = (key, value) => {
+    if (KPI_KEYS1[key] && value !== 0) {
+      const formattedZAR = `${value}`;
+      const convertedValue = (value * user?.currentConversionRate).toFixed(2);
+      return `${formattedZAR} (${convertedValue} ${user?.MainCurrencySymbol})`;
+    }
+    return value;
+  };
 
   return (
     <div>
@@ -558,11 +909,10 @@ const ReportSection = () => {
                       setActiveSubTab("summary");
                     }}
                     className={`py-4 px-1 border-b-2 text-sm flex items-center transition
-    ${
-      activeMainTab === tab.id
-        ? "border-blue-500 text-blue-600 font-semibold"
-        : "border-transparent text-gray-700 hover:text-gray-900 hover:border-gray-300"
-    }
+    ${activeMainTab === tab.id
+                        ? "border-blue-500 text-blue-600 font-semibold"
+                        : "border-transparent text-gray-700 hover:text-gray-900 hover:border-gray-300"
+                      }
     ${loading ? "opacity-50 cursor-not-allowed" : ""}
   `}
                   >
@@ -586,11 +936,10 @@ const ReportSection = () => {
                 setActiveSubTab(tab.id);
               }}
               className={`flex items-center gap-2 px-4 py-2 rounded-lg
-    ${
-      activeSubTab === tab.id
-        ? "bg-white text-blue-600 shadow"
-        : "text-gray-500"
-    }
+    ${activeSubTab === tab.id
+                  ? "bg-white text-blue-600 shadow"
+                  : "text-gray-500"
+                }
     ${loading ? "opacity-50 cursor-not-allowed" : ""}
   `}
             >
@@ -599,6 +948,480 @@ const ReportSection = () => {
             </button>
           ))}
         </div>
+
+        {/* ================= 📊 CR-002: JOB SUMMARY REPORT (JOB TAB) ================= */}
+        {activeMainTab === "job" && activeSubTab === "summary-report" && (
+          <div className="p-4 space-y-6">
+            {/* 1. CR-002 Filter Toolbar */}
+            <div className="bg-slate-50 dark:bg-gray-800 p-4 rounded-xl border border-slate-200 dark:border-gray-700 shadow-xs">
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                {/* Filter controls */}
+                <div className="flex flex-wrap items-center gap-3 flex-1">
+                  {/* Period Dropdown */}
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">
+                      Report Period
+                    </label>
+                    <select
+                      value={jobReportPeriod}
+                      onChange={(e) => {
+                        const val = e.target.value === "all" ? "all" : Number(e.target.value);
+                        setJobReportPeriod(val as any);
+                        setJobReportPage(1);
+                      }}
+                      className="px-3 py-2 text-sm rounded-lg border border-gray-300 bg-white dark:bg-gray-700 dark:text-white shadow-xs focus:ring-2 focus:ring-blue-500 font-medium min-w-[150px]"
+                    >
+                      <option value="all">All Dates</option>
+                      {reportPeriods.length > 0 ? (
+                        reportPeriods.map((period) => (
+                          <option key={period.id} value={period.id}>
+                            {period.name}
+                          </option>
+                        ))
+                      ) : (
+                        <>
+                          <option value={1}>Daily</option>
+                          <option value={2}>Weekly</option>
+                          <option value={3}>Last 14 Days</option>
+                          <option value={4}>Custom Date Range</option>
+                        </>
+                      )}
+                    </select>
+                  </div>
+
+                  {/* Period = 1: Single Date Picker */}
+                  {Number(jobReportPeriod) === 1 && (
+                    <div>
+                      <label className="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">
+                        Date
+                      </label>
+                      <input
+                        type="date"
+                        value={jobReportDate}
+                        onChange={(e) => {
+                          setJobReportDate(e.target.value);
+                          setJobReportPage(1);
+                        }}
+                        className="px-3 py-2 text-sm rounded-lg border border-gray-300 bg-white dark:bg-gray-700 dark:text-white shadow-xs focus:ring-2 focus:ring-blue-500"
+                      />
+                    </div>
+                  )}
+
+                  {/* Period = 4: Start Date & End Date */}
+                  {Number(jobReportPeriod) === 4 && (
+                    <>
+                      <div>
+                        <label className="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">
+                          Start Date
+                        </label>
+                        <input
+                          type="date"
+                          value={jobReportStartDate}
+                          onChange={(e) => {
+                            setJobReportStartDate(e.target.value);
+                            setJobReportPage(1);
+                          }}
+                          className="px-3 py-2 text-sm rounded-lg border border-gray-300 bg-white dark:bg-gray-700 dark:text-white shadow-xs focus:ring-2 focus:ring-blue-500"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">
+                          End Date
+                        </label>
+                        <input
+                          type="date"
+                          value={jobReportEndDate}
+                          onChange={(e) => {
+                            setJobReportEndDate(e.target.value);
+                            setJobReportPage(1);
+                          }}
+                          className="px-3 py-2 text-sm rounded-lg border border-gray-300 bg-white dark:bg-gray-700 dark:text-white shadow-xs focus:ring-2 focus:ring-blue-500"
+                        />
+                      </div>
+                    </>
+                  )}
+
+                  {/* Status Filter */}
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">
+                      Status
+                    </label>
+                    <select
+                      value={jobReportStatus}
+                      onChange={(e) => {
+                        setJobReportStatus(e.target.value);
+                        setJobReportPage(1);
+                      }}
+                      className="px-3 py-2 text-sm rounded-lg border border-gray-300 bg-white dark:bg-gray-700 dark:text-white shadow-xs focus:ring-2 focus:ring-blue-500 min-w-[120px]"
+                    >
+                      <option value="all">All Status</option>
+                      <option value="1">Pending</option>
+                      <option value="3">In Progress</option>
+                      <option value="5">Completed</option>
+                      <option value="6">Cancelled</option>
+                    </select>
+                  </div>
+
+                  {/* Priority Filter */}
+                  <div>
+                    <label className="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">
+                      Priority
+                    </label>
+                    <select
+                      value={jobReportPriority}
+                      onChange={(e) => {
+                        setJobReportPriority(e.target.value);
+                        setJobReportPage(1);
+                      }}
+                      className="px-3 py-2 text-sm rounded-lg border border-gray-300 bg-white dark:bg-gray-700 dark:text-white shadow-xs focus:ring-2 focus:ring-blue-500 min-w-[110px]"
+                    >
+                      <option value="all">All Priorities</option>
+                      <option value="3">High</option>
+                      <option value="2">Medium</option>
+                      <option value="1">Low</option>
+                    </select>
+                  </div>
+
+                  {/* Search */}
+                  <div className="flex-1 min-w-[180px]">
+                    <label className="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">
+                      Search
+                    </label>
+                    <div className="relative">
+                      <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                      <input
+                        type="text"
+                        value={jobReportSearch}
+                        onChange={(e) => setJobReportSearch(e.target.value)}
+                        onKeyDown={(e) => e.key === "Enter" && fetchJobSummaryReport()}
+                        placeholder="Job #, title, client..."
+                        className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-gray-300 bg-white dark:bg-gray-700 dark:text-white shadow-xs focus:ring-2 focus:ring-blue-500"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Refresh Button */}
+                  <div className="pt-5">
+                    <button
+                      type="button"
+                      onClick={() => fetchJobSummaryReport()}
+                      disabled={loadingJobReport}
+                      className="px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold flex items-center gap-1.5 shadow-sm transition disabled:opacity-50"
+                    >
+                      <RefreshCw className={`w-4 h-4 ${loadingJobReport ? "animate-spin" : ""}`} />
+                      Generate
+                    </button>
+                  </div>
+                </div>
+
+                {/* Export Actions */}
+                <div className="flex items-center gap-2 pt-2 lg:pt-5 border-t lg:border-t-0 border-gray-200">
+                  <button
+                    type="button"
+                    onClick={() => handleExportJobSummary("pdf")}
+                    disabled={jobExportLoading !== null}
+                    className="px-3.5 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold flex items-center gap-2 shadow-sm transition disabled:opacity-60"
+                    title="Export Job Summary Report as PDF"
+                  >
+                    {jobExportLoading === "pdf" ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <FileText className="w-4 h-4" />
+                    )}
+                    <span>Export PDF</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleExportJobSummary("excel")}
+                    disabled={jobExportLoading !== null}
+                    className="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold flex items-center gap-2 shadow-sm transition disabled:opacity-60"
+                    title="Export Job Summary Report as Excel (.xlsx)"
+                  >
+                    {jobExportLoading === "excel" ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <FileSpreadsheet className="w-4 h-4" />
+                    )}
+                    <span>Export Excel</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* 2. CR-002: 7 Summary Metric KPI Cards */}
+            <div>
+              <div className="flex items-center justify-between mb-2">
+                <h3 className="text-sm font-bold text-gray-700 dark:text-gray-200 uppercase tracking-wider flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-blue-500"></span>
+                  Summary Indicators
+                </h3>
+                <span className="text-xs text-gray-500 font-medium">
+                  Multi-currency (Local & ZAR)
+                </span>
+              </div>
+              {loadingJobReport ? (
+                <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+                  {Array.from({ length: 7 }).map((_, i) => (
+                    <div
+                      key={i}
+                      className="bg-white dark:bg-gray-800 p-3.5 rounded-xl border border-gray-200 dark:border-gray-700 shadow-xs text-center animate-pulse space-y-2"
+                    >
+                      <div className="h-3 w-16 bg-gray-200 dark:bg-gray-700 rounded mx-auto" />
+                      <div className="h-7 w-14 bg-gray-300 dark:bg-gray-600 rounded mx-auto mt-1" />
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+                  {/* Total Jobs */}
+                  <div className="bg-white dark:bg-gray-800 p-3.5 rounded-xl border border-gray-200 dark:border-gray-700 shadow-xs text-center">
+                    <p className="text-xs text-gray-500 dark:text-gray-400 font-medium">Total Jobs</p>
+                    <p className="text-2xl font-black text-gray-900 dark:text-white mt-1">
+                      {jobSummaryMetrics.totalJobs}
+                    </p>
+                  </div>
+
+                  {/* Pending */}
+                  <div className="bg-amber-50/50 dark:bg-amber-950/20 p-3.5 rounded-xl border border-amber-200/80 dark:border-amber-800/40 shadow-xs text-center">
+                    <p className="text-xs text-amber-700 dark:text-amber-400 font-medium">Pending</p>
+                    <p className="text-2xl font-black text-amber-600 dark:text-amber-300 mt-1">
+                      {jobSummaryMetrics.pendingJobs}
+                    </p>
+                  </div>
+
+                  {/* In Progress */}
+                  <div className="bg-blue-50/50 dark:bg-blue-950/20 p-3.5 rounded-xl border border-blue-200/80 dark:border-blue-800/40 shadow-xs text-center">
+                    <p className="text-xs text-blue-700 dark:text-blue-400 font-medium">In Progress</p>
+                    <p className="text-2xl font-black text-blue-600 dark:text-blue-300 mt-1">
+                      {jobSummaryMetrics.inProgressJobs}
+                    </p>
+                  </div>
+
+                  {/* Completed */}
+                  <div className="bg-emerald-50/50 dark:bg-emerald-950/20 p-3.5 rounded-xl border border-emerald-200/80 dark:border-emerald-800/40 shadow-xs text-center">
+                    <p className="text-xs text-emerald-700 dark:text-emerald-400 font-medium">Completed</p>
+                    <p className="text-2xl font-black text-emerald-600 dark:text-emerald-300 mt-1">
+                      {jobSummaryMetrics.completedJobs}
+                    </p>
+                  </div>
+
+                  {/* Cancelled */}
+                  <div className="bg-red-50/50 dark:bg-red-950/20 p-3.5 rounded-xl border border-red-200/80 dark:border-red-800/40 shadow-xs text-center">
+                    <p className="text-xs text-red-700 dark:text-red-400 font-medium">Cancelled</p>
+                    <p className="text-2xl font-black text-red-600 dark:text-red-300 mt-1">
+                      {jobSummaryMetrics.cancelledJobs}
+                    </p>
+                  </div>
+
+                  {/* Total Estimated Cost */}
+                  <div className="bg-white dark:bg-gray-800 p-3.5 rounded-xl border border-indigo-200 dark:border-indigo-900/40 shadow-xs text-center sm:col-span-2 lg:col-span-1">
+                    <p className="text-xs text-indigo-600 dark:text-indigo-400 font-medium">Est. Cost</p>
+                    <p className="text-lg font-bold text-gray-900 dark:text-white mt-1 truncate">
+                      {localCurrencySymbol} {Number(jobSummaryMetrics.totalEstimatedCost || 0).toLocaleString()}
+                    </p>
+                    <p className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 mt-0.5">
+                      🇿🇦 R {(conversionRate > 0 ? (Number(jobSummaryMetrics.totalEstimatedCost || 0) / conversionRate) : 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </p>
+                  </div>
+
+                  {/* Total Actual Cost */}
+                  <div className="bg-white dark:bg-gray-800 p-3.5 rounded-xl border border-teal-200 dark:border-teal-900/40 shadow-xs text-center sm:col-span-2 lg:col-span-1">
+                    <p className="text-xs text-teal-600 dark:text-teal-400 font-medium">Actual Cost</p>
+                    <p className="text-lg font-bold text-gray-900 dark:text-white mt-1 truncate">
+                      {localCurrencySymbol} {Number(jobSummaryMetrics.totalActualCost || 0).toLocaleString()}
+                    </p>
+                    <p className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 mt-0.5">
+                      🇿🇦 R {(conversionRate > 0 ? (Number(jobSummaryMetrics.totalActualCost || 0) / conversionRate) : 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </p>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* 3. CR-002: Filtered Job Records Table */}
+            <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 shadow-xs overflow-hidden">
+              <div className="px-5 py-3.5 bg-gray-50/70 dark:bg-gray-750 border-b border-gray-200 dark:border-gray-700 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+                <div>
+                  <h4 className="font-bold text-gray-800 dark:text-white text-sm flex items-center gap-2">
+                    <Table2 className="w-4 h-4 text-blue-600" />
+                    Job Summary Details ({jobReportTotalCount} records)
+                  </h4>
+                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                    Filtered job entries for the selected period
+                  </p>
+                </div>
+                <div className="text-xs text-gray-500 dark:text-gray-400">
+                  Page {jobReportPage} of {Math.max(1, Math.ceil(jobReportTotalCount / jobReportPageSize))}
+                </div>
+              </div>
+
+              {loadingJobReport ? (
+                <div className="p-4 space-y-3 animate-pulse">
+                  {/* Table Header Skeleton */}
+                  <div className="grid grid-cols-8 gap-4 px-3.5 py-3 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
+                    {Array.from({ length: 8 }).map((_, i) => (
+                      <div key={i} className="h-3.5 bg-gray-300 dark:bg-gray-600 rounded" />
+                    ))}
+                  </div>
+                  {/* Table Rows Skeleton */}
+                  {Array.from({ length: 6 }).map((_, r) => (
+                    <div
+                      key={r}
+                      className="grid grid-cols-8 gap-4 px-3.5 py-3 border-b border-gray-100 dark:border-gray-700/50"
+                    >
+                      {Array.from({ length: 8 }).map((_, c) => (
+                        <div key={c} className="h-3.5 bg-gray-200 dark:bg-gray-700 rounded" />
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              ) : jobReportRecords.length === 0 ? (
+                <div className="p-10 text-center text-gray-500">
+                  <FileSpreadsheet className="w-10 h-10 text-gray-300 mx-auto mb-2" />
+                  <p className="font-medium text-sm">No job records found for this period</p>
+                  <p className="text-xs text-gray-400 mt-1">Try adjusting the period, date range, or filters</p>
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs border-collapse">
+                    <thead className="bg-gray-50 dark:bg-gray-700 text-gray-600 dark:text-gray-300 font-semibold border-b border-gray-200 dark:border-gray-700">
+                      <tr>
+                        <th className="px-3.5 py-3">Job #</th>
+                        <th className="px-3.5 py-3">Job Name</th>
+                        <th className="px-3.5 py-3">Client</th>
+                        <th className="px-3.5 py-3">Category</th>
+                        <th className="px-3.5 py-3">Priority</th>
+                        <th className="px-3.5 py-3">Status</th>
+                        <th className="px-3.5 py-3">Due Date</th>
+                        <th className="px-3.5 py-3">Vendor</th>
+                        <th className="px-3.5 py-3 text-right">Est. Hours</th>
+                        <th className="px-3.5 py-3 text-right">Est. Cost</th>
+                        <th className="px-3.5 py-3 text-right">Actual Cost</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-100 dark:divide-gray-700 text-gray-700 dark:text-gray-200">
+                      {jobReportRecords.map((j: any, idx: number) => {
+                        const estCost = Number(j.cost || j.estimatedCost || 0);
+                        const actCost = Number(j.actualCost || 0);
+                        const zarEst = conversionRate > 0 ? (estCost / conversionRate).toFixed(2) : estCost.toFixed(2);
+                        const zarAct = conversionRate > 0 ? (actCost / conversionRate).toFixed(2) : actCost.toFixed(2);
+
+                        return (
+                          <tr key={j.jobId || j.id || idx} className="hover:bg-blue-50/40 dark:hover:bg-gray-700/50 transition">
+                            <td className="px-3.5 py-2.5 font-bold text-blue-700 dark:text-blue-400">
+                              {j.jobNumber || `#${j.id || "-"}`}
+                            </td>
+                            <td className="px-3.5 py-2.5 font-medium max-w-xs truncate" title={j.jobName || j.title}>
+                              {j.jobName || j.title || "-"}
+                            </td>
+                            <td className="px-3.5 py-2.5 truncate max-w-[140px]">
+                              {j.clientName || "-"}
+                            </td>
+                            <td className="px-3.5 py-2.5">
+                              {j.categoryName || "-"}
+                            </td>
+                            <td className="px-3.5 py-2.5">
+                              {getPriorityBadge(j.priorityName || j.priority)}
+                            </td>
+                            <td className="px-3.5 py-2.5">
+                              {getJobStatusBadge(j.statusName || j.status || j.jobStatus)}
+                            </td>
+                            <td className="px-3.5 py-2.5 text-gray-600 dark:text-gray-300 whitespace-nowrap">
+                              {j.dueDate ? new Date(j.dueDate).toLocaleDateString("en-GB") : "-"}
+                            </td>
+                            <td className="px-3.5 py-2.5 truncate max-w-[130px]">
+                              {j.vendorName || j.assignedVendorName || "-"}
+                            </td>
+                            <td className="px-3.5 py-2.5 text-right font-medium">
+                              {j.estimatedHours ? `${j.estimatedHours} hrs` : "-"}
+                            </td>
+                            <td className="px-3.5 py-2.5 text-right whitespace-nowrap">
+                              <div className="font-semibold text-gray-800 dark:text-gray-100">
+                                {estCost > 0 ? `${localCurrencySymbol} ${estCost.toLocaleString()}` : "-"}
+                              </div>
+                              {estCost > 0 && (
+                                <div className="text-[10px] text-emerald-700 dark:text-emerald-400 font-medium">
+                                  R {Number(zarEst).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                </div>
+                              )}
+                            </td>
+                            <td className="px-3.5 py-2.5 text-right whitespace-nowrap">
+                              <div className="font-semibold text-gray-800 dark:text-gray-100">
+                                {actCost > 0 ? `${localCurrencySymbol} ${actCost.toLocaleString()}` : "-"}
+                              </div>
+                              {actCost > 0 && (
+                                <div className="text-[10px] text-emerald-700 dark:text-emerald-400 font-medium">
+                                  R {Number(zarAct).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                </div>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+
+              {/* Pagination footer */}
+              <div className="px-4 py-3 border-t border-gray-200 dark:border-gray-700 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
+                <div className="text-gray-600 dark:text-gray-400">
+                  Showing{" "}
+                  <span className="font-semibold">
+                    {jobReportTotalCount === 0 ? 0 : (jobReportPage - 1) * jobReportPageSize + 1}
+                  </span>{" "}
+                  to{" "}
+                  <span className="font-semibold">
+                    {Math.min(jobReportPage * jobReportPageSize, jobReportTotalCount)}
+                  </span>{" "}
+                  of <span className="font-semibold">{jobReportTotalCount}</span> records
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <select
+                    value={jobReportPageSize}
+                    onChange={(e) => {
+                      setJobReportPageSize(Number(e.target.value));
+                      setJobReportPage(1);
+                    }}
+                    className="px-2.5 py-1 rounded border border-gray-300 dark:bg-gray-700 dark:text-white"
+                  >
+                    <option value={10}>10 / page</option>
+                    <option value={25}>25 / page</option>
+                    <option value={50}>50 / page</option>
+                  </select>
+
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => setJobReportPage((prev) => Math.max(1, prev - 1))}
+                      disabled={jobReportPage <= 1}
+                      className="px-2.5 py-1 rounded border border-gray-300 dark:border-gray-700 disabled:opacity-40 hover:bg-gray-100 dark:hover:bg-gray-700"
+                    >
+                      Prev
+                    </button>
+                    <span className="px-2 font-medium">
+                      {jobReportPage} / {Math.max(1, Math.ceil(jobReportTotalCount / jobReportPageSize))}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setJobReportPage((prev) =>
+                          prev < Math.ceil(jobReportTotalCount / jobReportPageSize) ? prev + 1 : prev
+                        )
+                      }
+                      disabled={jobReportPage >= Math.ceil(jobReportTotalCount / jobReportPageSize)}
+                      className="px-2.5 py-1 rounded border border-gray-300 dark:border-gray-700 disabled:opacity-40 hover:bg-gray-100 dark:hover:bg-gray-700"
+                    >
+                      Next
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* ================= KPI CARDS ================= */}
         {activeSubTab === "summary" && (

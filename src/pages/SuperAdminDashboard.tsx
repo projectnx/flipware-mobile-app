@@ -86,7 +86,12 @@ import "react-big-calendar/lib/css/react-big-calendar.css";
 import { apiService, BASE_URL } from "../services/api";
 import ProducManagment from "../components/admin/ProducManagment";
 import ScheduleJobDashboard from "../components/admin/ScheduleJob";
-import { getLocalDateTime } from "../services/utils";
+import { getLocalDateTime, getUserAddons, isModuleActive } from "../services/utils";
+import DashboardPage from "../components/admin/JobDashboard";
+import ProjectsPage from "../components/admin/ProjectManagment";
+import PhasesPage from "../components/admin/PhasesPage";
+import ProjectReports from "../components/admin/ProjectReport";
+import SLAManagement from "../components/admin/sla/SLAManagement";
 import AssetTracking from "../components/admin/AssetTraking";
 import EDRManagement from "../components/admin/EDRManagement";
 import CustomerManagment from "../components/admin/CustomerManagment";
@@ -107,6 +112,10 @@ import InvoiceManagement from "../components/admin/JobInvoiceManagment";
 import BottomNavigation from "../components/layout/BottomNavigation";
 import UpgradePlan from "../components/admin/Subscription";
 import LocationWiseJobsMap from "../components/dashboard/LocationWiseJobsMap";
+import BulkJobImport from "../components/admin/BulkJobImport";
+import DayPlannerPage from "./DayPlannerPage";
+import AiAssistantPage from "./AiAssistantPage";
+import AiBillingPage from "./AiBillingPage";
 
 const locales = { "en-US": enUS };
 const localizer = dateFnsLocalizer({
@@ -131,6 +140,11 @@ const SuperAdminDashboard = () => {
   const [selectedJob, setSelectedJob] = useState();
   const menus = roleSidebarConfig[user?.userRoleName] || [];
   const existingUser = JSON.parse(sessionStorage.getItem("userData")) || {};
+  const currentUser = user || existingUser;
+  const isSuperAdmin = currentUser?.SuperAdminMode || currentUser?.userRoleName === "SuperAdmin";
+  const addons = getUserAddons(currentUser);
+  const hasProjectAddon = isSuperAdmin || isModuleActive(addons, 2);
+  const hasSlaAddon = isSuperAdmin || isModuleActive(addons, 13);
   const [globalSerchList, setGlobalSerchList] = useState([]);
   const [showModal, setShowModal] = useState(false);
   const [searchResults, setSearchResults] = useState([]);
@@ -292,7 +306,7 @@ const SuperAdminDashboard = () => {
       "
           >
             <h1 className="text-[24px] font-bold tracking-tight">
-              Welcome back 👋
+              Welcome back ðŸ‘‹
             </h1>
 
             <p className="text-[20px] font-semibold mt-1">
@@ -300,7 +314,7 @@ const SuperAdminDashboard = () => {
             </p>
 
             <p className="text-sm text-blue-100 mt-3 leading-relaxed">
-              Here’s your latest activity and dashboard overview.
+              Hereâ€™s your latest activity and dashboard overview.
             </p>
           </div>
 
@@ -342,7 +356,7 @@ const SuperAdminDashboard = () => {
                 border border-green-100
               "
                   >
-                    ● Live
+                    â— Live
                   </div>
                 </div>
 
@@ -826,7 +840,7 @@ const SuperAdminDashboard = () => {
                   to="/admin/vendors"
                   className="text-sm text-blue-600 hover:text-blue-700 font-medium"
                 >
-                  View all →
+                  View all â†’
                 </Link>
               </div>
             </div>
@@ -996,7 +1010,7 @@ const SuperAdminDashboard = () => {
                 to="/admin/jobs"
                 className="text-sm text-green-600 hover:text-green-700 font-medium"
               >
-                View all →
+                View all â†’
               </Link>
             </div>
           </div>
@@ -1074,7 +1088,7 @@ const SuperAdminDashboard = () => {
                       {job.title}
                     </p>
                     <p className="text-xs text-gray-500 mt-1">
-                      Job #{job.id} • {job.jobNumber}
+                      Job #{job.id} â€¢ {job.jobNumber}
                     </p>
                   </div>
                 </div>
@@ -1314,7 +1328,9 @@ const SuperAdminDashboard = () => {
       "
         >
           <Routes>
-            <Route path="/" element={<DashboardHome />} />
+            <Route path="/" element={<DashboardPage />} />
+            <Route path="/project-dashboard" element={<DashboardPage />} />
+            <Route path="/myadmin" element={<DashboardHome />} />
             <Route path="/vendors" element={<VendorManagement />} />
             {/* <Route path="/subscription" element={<SubscriptionUI />} /> */}
             <Route path="/users" element={<UserManagement />} />
@@ -1322,17 +1338,26 @@ const SuperAdminDashboard = () => {
             <Route path="/quotation" element={<QuotationsManagement />} />
             <Route path="/products" element={<ProducManagment />} />
             <Route path="/schedule" element={<ScheduleJobDashboard />} />
+            <Route path="/day-planner" element={<DayPlannerPage />} />
+            <Route path="/projects" element={<ProjectsPage />} />
+            <Route path="/phases" element={<PhasesPage />} />
             <Route path="/customers" element={<CustomerManagment />} />
             <Route path="/asset-tracking" element={<AssetTracking />} />
             <Route path="/jobs" element={<JobManagement />} />
+            <Route path="/bulk-import" element={<BulkJobImport />} />
+            <Route path="/bulk-import/:batchId" element={<BulkJobImport />} />
             {/* <Route path="/edr" element={<EDRManagement />} /> */}
             <Route path="/teams" element={<TeamManagement />} />
             <Route path="/master-data" element={<MasterData />} />
+            <Route path="/sla" element={<SLAManagement />} />
             <Route path="/global-search" element={<GlobalSearchResults />} />
+            <Route path="/ai-assistant" element={<AiAssistantPage />} />
+            <Route path="/ai-billing" element={<AiBillingPage />} />
             <Route path="/support" element={<SupportManagement />} />
             <Route path="/branches" element={<BranchManagement />} />
             <Route path="/logs" element={<SystemLogs />} />
             <Route path="/reports" element={<ReportSection />} />
+            <Route path="/project-reports" element={<ProjectReports />} />
             <Route path="/settings" element={<AdminSettings />} />
             <Route path="/subscription" element={<UpgradePlan />} />
 
@@ -1351,3 +1376,5 @@ const SuperAdminDashboard = () => {
 };
 
 export default SuperAdminDashboard;
+
+

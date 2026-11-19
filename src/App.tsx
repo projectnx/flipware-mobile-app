@@ -23,6 +23,14 @@ import MobileHero from './pages/Home';
 import { initPushNotifications } from './services/pushNotification';
 import LoadingSpinner from './components/LoadingSpinner';
 import { useTheme } from './contexts/ThemeContext';
+import UserManualPage from './pages/UserManualPage';
+import DisclaimerPage from './pages/DisclaimerPage';
+import FAQPage from './pages/FAQ';
+import PrivacyPolicy from './pages/PrivacyPolicy';
+import TermsConditions from './pages/TermsConditions';
+import AboutUs from './pages/AboutUs';
+import SessionExpiredModal from './components/SessionExpiredModal';
+import { AiChatBot } from './components/ai/AiChatBot';
 
 function PublicEntry({ children }: { children: React.ReactNode }) {
   const { user, isLoading } = useAuth();
@@ -118,6 +126,7 @@ function Layout() {
     <div className="app-shell min-h-screen pt-safe pb-safe bg-gray-50 dark:bg-gray-900">
       <main>
         <ToastContainer />
+        <SessionExpiredModal />
         <Routes>
           {/* Public routes */}
           <Route path="/" element={<PublicEntry><LandingPage /></PublicEntry>} />
@@ -151,6 +160,13 @@ function Layout() {
             element={<Pricing />}
           />
 
+          <Route path="/user-menual" element={<UserManualPage />} />
+          <Route path="/disclaimer" element={<DisclaimerPage />} />
+          <Route path="/corporate-faq" element={<FAQPage />} />
+          <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+          <Route path="/terms-conditions" element={<TermsConditions />} />
+          <Route path="/about" element={<AboutUs />} />
+
 
           {/* Private role routes */}
           {roleConfig && (
@@ -158,6 +174,7 @@ function Layout() {
               path={roleConfig.path}
               element={
                 <ProtectedRoute requiredRole={user.userRoleName}>
+                  <AiChatBot />
                   <roleConfig.component />
                 </ProtectedRoute>
               }

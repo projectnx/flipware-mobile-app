@@ -2,16 +2,18 @@ import { NavLink, useLocation } from "react-router-dom";
 import { roleSidebarConfig } from "../../services/roleSidebarConfig";
 
 const bottomNavConfig: Record<string, string[]> = {
-  SuperAdmin: ["Home", "Jobs", "Settings"],
+  SuperAdmin: ["Home", "Project Dashboard", "Day Planner", "Jobs", "Settings"],
+  TenantAdmin: ["Project Dashboard", "Day Planner", "Jobs", "Home", "Settings"],
+  FieldTechnician: ["Home", "Day Planner", "Jobs", "Products"],
   OfficeAdmin: ["Home", "Jobs", "Invoices", "Settings"],
   Dispatcher: ["Home", "Jobs", "Settings"],
   Supervisor: ["Home", "Jobs", "Settings"],
   TeamLead: ["Home", "Jobs", "Settings"],
   User: ["Home", "Jobs", "Invoices", "Settings"],
-  VendorAdmin: ["Home", "Jobs", "Invoices", "Settings"],
+  VendorAdmin: ["Home", "Day Planner", "Jobs", "Invoices", "Settings"],
   Client: ["Jobs", "Invoices", "Settings"],
   Customer: ["Home", "Jobs", "Invoices", "Settings"],
-  Default: ["Home"],
+  Default: ["Home", "Day Planner", "Jobs"],
 };
 
 const BottomNavigation = ({ role }: { role: string }) => {
@@ -23,11 +25,15 @@ const BottomNavigation = ({ role }: { role: string }) => {
 
   // ✅ active check custom
   const isTabActive = (href: string) => {
+    if (!href || href === "#") return false;
     // exact match
     if (location.pathname === href) return true;
 
-    // nested route match (example /jobs/123)
-    // if (href !== "/" && location.pathname.startsWith(href)) return true;
+    // nested route match (example /jobs/123 or /technician/day-planner)
+    const basePaths = ["/", "/admin", "/vendor", "/technician", "/client", "/customer"];
+    if (!basePaths.includes(href) && location.pathname.startsWith(href)) {
+      return true;
+    }
 
     return false;
   };

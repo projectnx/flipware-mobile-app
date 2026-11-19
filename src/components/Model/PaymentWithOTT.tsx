@@ -114,14 +114,10 @@ const PaymentWithOTT = ({
     text: `Pay Now • ZAR ${finalAmount}`,
 
     onSuccess: (response) => {
-      console.log("Payment success", response);
-      showSuccess("Payment Successful!");
       onSuccess();
     },
 
-    onClose: () => {
-      console.log("Payment closed");
-    },
+    
   };
 
   const handleResetVoucher = () => {

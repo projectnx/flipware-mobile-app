@@ -20,12 +20,7 @@ const TableSkeleton = () => {
               {/* Icon */}
               <div className="w-12 h-12 rounded-2xl bg-gray-200 dark:bg-gray-800" />
 
-              <div className="space-y-2">
-                {/* Title */}
-                <div className="h-4 w-40 rounded bg-gray-200 dark:bg-gray-800" />
-                {/* Sub */}
-                <div className="h-3 w-28 rounded bg-gray-200 dark:bg-gray-800" />
-              </div>
+              
             </div>
 
             {/* Status pill */}

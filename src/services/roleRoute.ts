@@ -22,6 +22,7 @@ import BranchManagerDashBoard from "../pages/BranchManagerDashBoard";
 import BranchAdminDashBoard from "../pages/BranchAdminDashBoard";
 import SupervisorDashboard from "../pages/SupervisorDashboard";
 import AuditorDashboard from "../pages/AuditorDashboard";
+import ProjectManagerDashboard from "../pages/ProjectManagerDashboard";
 
 
 export const   RoleRoutes = {
@@ -72,6 +73,10 @@ export const   RoleRoutes = {
    BranchManager:{
      path: "/branch-Manager/*",
     component: BranchManagerDashBoard,
+  },
+   ProjectManager:{
+     path: "/project-manager/*",
+    component: ProjectManagerDashboard,
   },
   Default: {
     path: "*",

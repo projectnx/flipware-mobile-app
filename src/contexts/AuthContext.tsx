@@ -1,8 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { apiService } from "../services/api";
-import { showSuccess } from "../services/toast";
+import { showError, showSuccess } from "../services/toast";
 import { useNavigate } from "react-router-dom";
-import { initPushNotifications } from "../services/pushNotification";
 import { clearAuthSession, getAuthSession, saveAuthSession } from "../services/mobileStorage";
 interface User {
   userRoleName: string;
@@ -13,6 +12,29 @@ interface User {
   lastName: string;
   isEmailVerified: boolean;
   isPhoneVerified: boolean;
+  vendorId?: string;
+  clientId?: string;
+  vendorType?: string;
+  profileImage?: string;
+  currencySymbol?: string;
+  currency?: string;
+  currentConversionRate?: any;
+  MainCurrencySymbol?: string;
+  customerId?: string;
+  displayName?: string;
+  displayEmail?: string;
+  displayDesignation?: string;
+  displayLogoUrl?: string;
+  displayCustomLogoUrl?: string;
+  displayDarkLogoUrl?: string;
+  token?: string;
+  tenantId?: string;
+  preferredLanguage?: string;
+  userTypeName?: string;
+  SuperAdminMode?: boolean;
+  planDaysLeft?: any;
+  isPlanActive?: any;
+  [key: string]: any;
 }
 
 interface AuthContextType {
@@ -22,7 +44,9 @@ interface AuthContextType {
     password: string,
     rememberMe?: boolean,
   ) => Promise<boolean>;
-  loginWithOtp: (email: string, otp: string) => Promise<boolean>;
+  loginWithOtp?: (email: string, otp: string) => Promise<boolean>;
+  loginWithMobileOtp: (mobile: string, otp: string) => Promise<boolean>;
+  loginWithEmailOtp: (email: string, otp: string) => Promise<boolean>;
   logout: () => void;
   register: (userData: any) => Promise<boolean>;
   requestPasswordReset: (email: string) => Promise<boolean>;
@@ -384,6 +408,7 @@ const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   const value = {
     user,
     login,
+    loginWithOtp: loginWithEmailOtp,
     loginWithMobileOtp,
     loginWithEmailOtp,
     logout,

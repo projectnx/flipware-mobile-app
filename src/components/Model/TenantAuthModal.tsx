@@ -122,8 +122,7 @@ console.log("finalamount",finalamount)
 
   const handleInitializeBilling = async () => {
     try {
-      setShowPayment(false);
-      setUiState("loading");
+     setUiState("loading");
 
       const payload = {
         email: form.email,
@@ -133,6 +132,7 @@ console.log("finalamount",finalamount)
       const res = await apiService.initializebilling(payload);
       
       if (res?.isSuccess) {
+        setShowPayment(false)
         handleRegisterAfterPayment()
       } else {
         showError(res?.message);
@@ -201,8 +201,7 @@ console.log("finalamount",finalamount)
           PlanName={formatPlanName(selectedPlan?.subscriptionPlanTypeName)}
           onSuccess={handleInitializeBilling}
           onClose={() => {
-            setShowPayment(false);
-            setUiState("form");
+           
           }}
         />
       )}

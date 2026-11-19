@@ -8,7 +8,7 @@ interface TabSkeletonProps {
 }
 
 const TabSkeleton: React.FC<TabSkeletonProps> = ({
-  tabCount = 3,
+  tabCount = 2,
   showContent = true,
   contentHeight = 200,
   className = '',

@@ -1,5 +1,6 @@
 import React, { useEffect, useLayoutEffect, useState } from "react";
-import { Trash2, Loader2 } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Trash2, Loader2, ShoppingCart, ShoppingBag } from "lucide-react";
 import { apiService, BASE_URL } from "../../services/api";
 import { showError, showSuccess } from "../../services/toast";
 import { useAuth } from "../../contexts/AuthContext";
@@ -17,7 +18,7 @@ const AmazonStyleCart = () => {
       const response = await apiService.AddToCartProductList();
       const cartItems = response?.data || [];
       setCart(cartItems);
-      sessionStorage.setItem("cartCount", cartItems.length.toString());
+      localStorage.setItem("cartCount", cartItems.length.toString());
       window.dispatchEvent(new Event("cartUpdated"));
     } catch (error) {
       console.error("Error fetching cart items:", error.message || error);
@@ -109,123 +110,205 @@ const AmazonStyleCart = () => {
         ) : cart.length > 0 ? (
           cart.map((item) => (
             <div
-  key={item.id}
-  className="
-    bg-white rounded-2xl border border-gray-200
-    shadow-sm hover:shadow-md transition
-    mb-5 overflow-hidden
-    flex flex-col sm:flex-row
-  "
->
-  {/* Product Image */}
-  <div
-    className="
-      w-full h-56
-      sm:w-56 sm:h-72
-      bg-gray-100
-      overflow-hidden
-    "
-  >
-    <img
-      src={`${BASE_URL}/${item?.productImage}`}
-      alt={item.productName}
-      className="w-full h-full object-cover"
-    />
-  </div>
+              key={item.id}
+              className="flex flex-col sm:flex-row bg-white rounded-2xl shadow-md border border-gray-200 mb-5 overflow-hidden hover:shadow-lg transition-shadow"
+            >
+              {/* Product Image */}
+              <div className="w-56 h-72 bg-gray-100 rounded-xl overflow-hidden shadow-md">
+                <img
+                  src={`${BASE_URL}/${item?.productImage}`}
+                  alt={item.productName}
+                  className="w-full h-full object-cover"
+                />
+              </div>
 
-  {/* Product Info */}
-  <div className="flex-1 p-4 sm:p-5 flex flex-col justify-between">
-    <div>
-      <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-2">
-        {item.productName}
-      </h3>
 
-      <div className="space-y-2 text-sm text-gray-700">
+              {/* Product Info */}
+              <div className="flex-1 p-5 flex flex-col justify-between">
+                <div>
+                  <h3 className="text-lg font-semibold text-gray-900 hover:text-blue-700 transition-colors ">
+                    {item.productName}
+                  </h3>
 
-        <div className="flex justify-between">
-          <span>Unit Price</span>
-          <span className="font-medium">
-            {user?.currencySymbol} {item.unitPrice?.toLocaleString() || 0}
-          </span>
-        </div>
+                  <div className="mt-3 w-full space-y-2 text-sm text-gray-700 dark:text-gray-300">
 
-        <div className="flex justify-between">
-          <span>Courier</span>
-          <span>
-            {user?.currencySymbol} {item.courierCharge?.toLocaleString() || 0}
-          </span>
-        </div>
+                    {/* UNIT PRICE */}
+                    <div className="flex justify-between">
+                      <span>Unit Price:</span>
+                      <span>
+                        {user?.currencySymbol} {item.unitPrice?.toLocaleString() || 0}
+                        {item.convertedUnitPrice ? (
+                          <span className="ml-2 text-xs text-green-600">
+                            ({user?.MainCurrencySymbol}: ₹{item.convertedUnitPrice?.toLocaleString()})
+                          </span>
+                        ) : null}
+                      </span>
+                    </div>
 
-        <div className="flex justify-between">
-          <span>Extra</span>
-          <span>
-            {user?.currencySymbol} {item.extraCharge?.toLocaleString() || 0}
-          </span>
-        </div>
+                    {/* COURIER */}
+                    <div className="flex justify-between">
+                      <span>Courier Charge:</span>
+                      <span>
+                        {user?.currencySymbol} {item.courierCharge?.toLocaleString() || 0}
+                        {item.convertedCourierCharge ? (
+                          <span className="ml-2 text-xs text-green-600">
+                            ({user?.MainCurrencySymbol}: ₹{item.convertedCourierCharge?.toLocaleString()})
+                          </span>
+                        ) : null}
+                      </span>
+                    </div>
 
-        <div className="flex justify-between">
-          <span>Tax</span>
-          <span>
-            {user?.currencySymbol} {item.taxAmount?.toLocaleString() || 0}
-          </span>
-        </div>
+                    {/* EXTRA */}
+                    <div className="flex justify-between">
+                      <span>Extra Charge:</span>
+                      <span>
+                        {user?.currencySymbol} {item.extraCharge?.toLocaleString() || 0}
+                        {item.convertedExtraCharge ? (
+                          <span className="ml-2 text-xs text-green-600">
+                            ({user?.MainCurrencySymbol}: ₹{item.convertedExtraCharge?.toLocaleString()})
+                          </span>
+                        ) : null}
+                      </span>
+                    </div>
 
-        <hr className="my-2" />
-      </div>
-    </div>
+                    {/* TAX */}
+                    <div className="flex justify-between">
+                      <span>Tax Amount:</span>
+                      <span>
+                        {user?.currencySymbol} {item.taxAmount?.toLocaleString() || 0}
+                        {item.convertedTaxAmount ? (
+                          <span className="ml-2 text-xs text-green-600">
+                            ({user?.MainCurrencySymbol}: ₹{item.convertedTaxAmount?.toLocaleString()})
+                          </span>
+                        ) : null}
+                      </span>
+                    </div>
 
-    {/* Bottom Section */}
-    <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                    <hr className="border-gray-300 dark:border-gray-600" />
 
-      {/* Quantity */}
-      <div className="flex items-center border rounded-lg bg-gray-50 w-fit">
-        <button className="px-3 py-2">−</button>
 
-        <span className="px-4 py-2 font-medium">
-          {item.quantity}
-        </span>
 
-        <button className="px-3 py-2">+</button>
-      </div>
+                  </div>
 
-      {/* Price Summary */}
-      <div className="text-left space-y-1">
-        <p className="text-sm">
-          Subtotal:
-          <span className="ml-1 font-semibold">
-            {user?.currencySymbol} {item.subTotalPrice?.toLocaleString()}
-          </span>
-        </p>
+                </div>
 
-        <p className="text-base font-bold text-green-600">
-          Total: {user?.currencySymbol} {item.totalPrice?.toLocaleString()}
-        </p>
+                {/* Quantity Controls */}
+                <div className="flex items-center justify-between mt-4">
+                  <div className="flex items-center border rounded-lg bg-gray-50">
+                    {item.quantity > 1 ? (
+                      <button
+                        onClick={() =>
+                          handleAddToCart(item.productId, item.quantity - 1)
+                        }
+                        disabled={loadingItemId === item.productId}
+                        className="px-3 py-2 hover:bg-gray-100"
+                      >
+                        −
+                      </button>
+                    ) : (
+                      <button
+                        onClick={() => removeItem(item.id)}
+                        disabled={loadingItemId === item.productId}
+                        className="px-3 py-2 text-red-500 hover:bg-red-50"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    )}
 
-        {user?.currencySymbol !== user?.MainCurrencySymbol && (
-          <div className="text-xs inline-block bg-blue-50 text-blue-700 px-2 py-1 rounded">
-            ≈ {user?.MainCurrencySymbol}{" "}
-            {Number(item.convertedTotalPrice).toFixed(2)}
-          </div>
-        )}
+                    <span className="px-4 py-2 text-gray-800 dark:text-white">
+                      {loadingItemId === item.productId ? (
+                        <Loader2 className="w-4 h-4 animate-spin text-blue-500" />
+                      ) : (
+                        item.quantity
+                      )}
+                    </span>
 
-        <button className="flex items-center text-sm text-red-500 mt-1">
-          <Trash2 className="w-4 h-4 mr-1" />
-          Remove
-        </button>
-      </div>
-    </div>
-  </div>
-</div>
+                    <button
+                      onClick={() =>
+                        handleAddToCart(item.productId, item.quantity + 1)
+                      }
+                      disabled={loadingItemId === item.productId}
+                      className="px-3 py-2 hover:bg-gray-100"
+                    >
+                      +
+                    </button>
+                  </div>
 
+                  <div className="flex flex-col items-start text-left space-y-2">
+
+                    {/* Subtotal */}
+                    <p className="text-base font-semibold text-gray-900 dark:text-gray-100">
+                      Sub-total:{" "}
+                      <span className="text-gray-800 dark:text-white">
+                        {user?.currencySymbol} {item.subTotalPrice?.toLocaleString()}
+                      </span>
+                    </p>
+
+                    {/* Total */}
+                    <div className="flex flex-col gap-1 text-left">
+                      {/* Total Price */}
+                      <div className="flex items-center gap-2">
+                        <p className="text-base font-semibold text-gray-900 dark:text-gray-100">
+                          Total:
+                        </p>
+
+                        <span className="text-green-600 dark:text-green-400 text-lg font-bold">
+                          {user?.currencySymbol} {item.totalPrice?.toLocaleString()}
+                        </span>
+
+
+                      </div>
+
+                      {/* {user?.MainCurrencySymbol} Converted Price */}
+                      {user?.currencySymbol !== user?.MainCurrencySymbol && (
+                        <div className="text-xs px-2 py-1 bg-blue-50 dark:bg-blue-900/40 
+                    text-blue-700 dark:text-blue-300 rounded-md inline-block">
+                          ≈ {user?.MainCurrencySymbol}{" "}
+                          <span className="font-semibold">
+                            {Number(item.convertedTotalPrice)
+                              .toFixed(2)
+                              .toLocaleString()}
+
+                          </span>
+                        </div>
+                      )}
+                    </div>
+
+
+
+                    {/* {user?.MainCurrencySymbol} Conversion */}
+
+
+                    {/* Remove Button */}
+                    <button
+                      onClick={() => removeItem(item.id)}
+                      className="flex items-center text-sm text-red-500 hover:text-red-600 transition mt-1"
+                    >
+                      <Trash2 className="w-4 h-4 mr-1" /> Remove
+                    </button>
+                  </div>
+
+
+                </div>
+              </div>
+            </div>
           ))
         ) : (
-          <div className="flex flex-col items-center justify-center py-16">
-            <div className="w-full max-w-md bg-white text-gray-600 p-8 rounded-2xl shadow text-center">
-              <p className="text-xl font-medium">🛒 Your cart is empty</p>
-              <p className="text-sm mt-2 text-gray-500">
-                Add items to your cart to see them here.
-              </p>
+          <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm p-10 sm:p-14 text-center max-w-lg mx-auto my-8">
+            <div className="w-20 h-20 mx-auto mb-4 rounded-2xl bg-blue-50 dark:bg-blue-950/40 border border-blue-100 dark:border-blue-900/50 flex items-center justify-center text-blue-600 dark:text-blue-400">
+              <ShoppingCart className="w-10 h-10" />
             </div>
+            <h3 className="text-xl font-bold text-gray-900 dark:text-white">Your Cart is Empty</h3>
+            <p className="text-sm text-gray-500 dark:text-gray-400 mt-2 max-w-sm mx-auto">
+              You haven't added any products to your cart yet. Browse our product catalog to get started.
+            </p>
+            <Link
+              to="/vendor/product"
+              className="inline-flex items-center gap-2 px-5 py-2.5 mt-6 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl shadow-sm hover:shadow transition-all"
+            >
+              <ShoppingBag className="w-4 h-4" />
+              Browse Products
+            </Link>
           </div>
         )}
       </div>

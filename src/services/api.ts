@@ -1,95 +1,173 @@
 import { showError } from "./toast";
+import { triggerSessionExpired } from "./sessionExpiry";
+import type { JobCompletionReportPayload, JobCompletionReportCustomDataResponse } from "../types/jobCompletionReport";
+import type { AiChatResponse, AiConversation, AiMessage, AiTenantSettings, AiUsage } from "../types/aiChat";
+import type { AiPlan, AiSubscription, AiBillingCheckoutResponse, AiWallet, AiLedgerEntry, AiBillingUsageEntry, AiRateCard } from "../types/aiBilling";
 
-export const BASE_URL = 'http://laxmibhushan-001-site22.ltempurl.com'
+export const BASE_URL = 'http://pms-api.flipware.org'
 export const PayStack = 'pk_test_803e85209844cd703842a9f6fef3b7d8ef5153df'
 
 
 const API_BASE_URL = `${BASE_URL}/api`
 class ApiService {
   private getAuthHeaders(skipJson: boolean = false): HeadersInit {
-    const token = localStorage.getItem('authToken') || localStorage.getItem('authToken');
+    const token = localStorage.getItem('authToken') || localStorage.getItem('token');
     return {
       ...(!skipJson && { "Content-Type": "application/json" }), // add JSON header unless skipJson is true
       ...(token && { Authorization: `Bearer ${token}` }),
     };
   }
 
-private async handleResponse(response: Response) {
-  let data: any = null;
+  private async handleResponse(response: Response, isAuthRequest: boolean = false) {
+    let data: any = null;
 
-  const contentType = response.headers.get("content-type");
+    const contentType = response.headers.get("content-type");
 
-  try {
-    if (contentType && contentType.includes("application/json")) {
-      data = await response.json();
-    } else {
-      const text = await response.text();
-      data = text ? { message: text } : null;
+    try {
+      if (contentType && contentType.includes("application/json")) {
+        data = await response.json();
+      } else {
+        const text = await response.text();
+        data = text ? { message: text } : null;
+      }
+    } catch (err) {
+      const url = response.url || "";
+      const isLoginOrAuth =
+        isAuthRequest ||
+        url.includes("/auth/login") ||
+        url.includes("/auth/login-mobile-otp") ||
+        url.includes("/auth/login-email-otp") ||
+        url.includes("/auth/register") ||
+        url.includes("/google-login") ||
+        (typeof window !== "undefined" && window.location.pathname === "/login");
+
+      if (
+        !isLoginOrAuth &&
+        typeof err === "object" &&
+        err !== null &&
+        "status" in err &&
+        err.status === 401
+      ) {
+        triggerSessionExpired();
+      }
+      data = null;
     }
-  } catch (err) {
-    
-     if (err.status === 401) {
-    localStorage.clear()
-  }
-    data = null;
-  }
 
-   // ❌ Error Handling
-  if (!response.ok) {
-    let errorMessage = "";
+    // ❌ Error Handling
+    if (!response.ok) {
+      let errorMessage = "";
 
-    switch (response.status) {
-      case 400:
-        errorMessage = data?.message || "Bad Request (Invalid Data)";
-        break;
+      const url = response.url || "";
+      const isLoginOrAuth =
+        isAuthRequest ||
+        url.includes("/auth/login") ||
+        url.includes("/auth/login-mobile-otp") ||
+        url.includes("/auth/login-email-otp") ||
+        url.includes("/auth/register") ||
+        url.includes("/auth/verify-otp") ||
+        url.includes("/auth/resend-otp") ||
+        url.includes("/auth/forgot-password") ||
+        url.includes("/auth/reset-password") ||
+        url.includes("/google-login") ||
+        (typeof window !== "undefined" && window.location.pathname === "/login");
 
-      case 401:
-        errorMessage = "Unauthorized. Please login again.";
-    localStorage.clear()
-        break;
+      switch (response.status) {
+        case 400: {
+          const message = data?.message || data?.error || "Bad Request (Invalid Data)";
 
-        
+          if (message === "Jobs not found.") {
+            errorMessage = "";
+          } else {
+            errorMessage = message;
+          }
+          break;
+        }
 
-      case 404:
-        errorMessage = "Requested resource not found.";
-        break;
+        case 401:
+          if (isLoginOrAuth) {
+            // Login or authentication failed: show the actual error message from server
+            errorMessage =
+              data?.message ||
+              data?.error ||
+              "Invalid email or password. Please check your credentials.";
+          } else {
+            // Token missing / expired on protected APIs: show popup, then redirect to login
+            errorMessage = "Your session has expired. Please login again.";
+            if (typeof window !== "undefined") {
+              triggerSessionExpired("/login");
+            }
+          }
+          break;
 
-      case 409:
-        errorMessage = data?.message || "Conflict occurred.";
-        break;
+        case 404:
+          errorMessage = data?.message || data?.error || "Requested resource not found.";
+          break;
 
-      case 422:
-        errorMessage = data?.message || "Validation failed.";
-        break;
+        case 409:
+          errorMessage = data?.message || data?.error || "Conflict occurred.";
+          break;
 
-      case 429:
-        errorMessage = "Too many requests. Please try again later.";
-        break;
+        case 422:
+          errorMessage = data?.message || data?.error || "Validation failed.";
+          break;
 
-      case 500:
-        errorMessage =
-          "Server error. Our technical team will fix it soon.";
-        break;
+        case 429:
+          errorMessage = "Too many requests. Please try again later.";
+          break;
 
-      case 502:
-      case 503:
-      case 504:
-        errorMessage =
-          "Service unavailable. Please try again after some time.";
-        break;
+        case 500:
+          errorMessage =
+            data?.message ||
+            "Server error. Our technical team will fix it soon.";
+          break;
 
-      default:
-        errorMessage =
-          data?.message ||
-          data?.error ||
-          `Something went wrong (Status: ${response.status})`;
+        case 502:
+        case 503:
+        case 504:
+          errorMessage =
+            "Service unavailable. Please try again after some time.";
+          break;
+
+        default:
+          errorMessage =
+            data?.message ||
+            data?.error ||
+            `Something went wrong`;
+      }
+      if (response.status !== 402) {
+        showError(errorMessage);
+      }
+      throw new Error(errorMessage);
     }
-  if(response.status !== 402){
-     showError(errorMessage)}
-    throw new Error(errorMessage);
+
+    return data;
   }
-  return data;
-}
+
+  private buildQueryParams(filter: any = {}): string {
+    if (!filter) return "";
+    if (filter instanceof FormData) {
+      return new URLSearchParams(
+        Array.from(filter.entries(), ([key, value]) => [key, value.toString()] as [string, string])
+      ).toString();
+    }
+    if (typeof filter === "object") {
+      const params = new URLSearchParams();
+      Object.keys(filter).forEach((key) => {
+        const val = filter[key];
+        if (Array.isArray(val)) {
+          val.forEach((item) => {
+            if (item !== undefined && item !== null && item !== "") {
+              params.append(key, String(item));
+            }
+          });
+        } else if (val !== undefined && val !== null && val !== "") {
+          params.append(key, String(val));
+        }
+      });
+      return params.toString();
+    }
+    return "";
+  }
 
 
   // Auth APIs
@@ -99,7 +177,7 @@ private async handleResponse(response: Response) {
       headers: this.getAuthHeaders(),
       body: JSON.stringify({ email, password, rememberMe })
     });
-    return this.handleResponse(response);
+    return this.handleResponse(response, true);
   }
 
 
@@ -109,7 +187,7 @@ private async handleResponse(response: Response) {
       headers: this.getAuthHeaders(),
       body: JSON.stringify({ emailOrMobile: String(mobile), otp: otp })
     });
-    return this.handleResponse(response);
+    return this.handleResponse(response, true);
   }
 
   async loginWithEmailOtp(email: string, otp: string) {
@@ -118,7 +196,7 @@ private async handleResponse(response: Response) {
       headers: this.getAuthHeaders(),
       body: JSON.stringify({ emailOrMobile: email, otp: otp })
     });
-    return this.handleResponse(response);
+    return this.handleResponse(response, true);
   }
 
   async register(userData: any) {
@@ -139,14 +217,14 @@ private async handleResponse(response: Response) {
     return this.handleResponse(response);
   }
 
-    async tenantPaymentTerms(id: any) {
+  async tenantPaymentTerms(id: any) {
     const response = await fetch(`${API_BASE_URL}/paymentterms/by-tenant?tenantId=${id}`, {
       headers: this.getAuthHeaders(),
     });
     return this.handleResponse(response);
   }
 
-  
+
 
   async ChangesPassword(data: string) {
     const response = await fetch(`${API_BASE_URL}/auth/change-password`, {
@@ -203,8 +281,9 @@ private async handleResponse(response: Response) {
 
   // User APIs
   async getUsers(filter: any = {}) {
-    const params = new URLSearchParams(filter);
-    const response = await fetch(`${API_BASE_URL}/users/list?${params}`, {
+    const params = this.buildQueryParams(filter);
+    const url = params ? `${API_BASE_URL}/users/list?${params}` : `${API_BASE_URL}/users/list`;
+    const response = await fetch(url, {
       headers: this.getAuthHeaders()
     });
     return this.handleResponse(response);
@@ -248,7 +327,7 @@ private async handleResponse(response: Response) {
     return this.handleResponse(response);
   }
 
-  
+
   async createStaff(userData: any) {
     const response = await fetch(`${API_BASE_URL}/users/admin-staff`, {
       method: 'POST',
@@ -258,7 +337,7 @@ private async handleResponse(response: Response) {
     return this.handleResponse(response);
   }
 
- async updateStaff(id: string, userData: any) {
+  async updateStaff(id: string, userData: any) {
     const response = await fetch(`${API_BASE_URL}/users/admin-staff/${id}`, {
       method: 'PUT',
       headers: this.getAuthHeaders(),
@@ -266,7 +345,7 @@ private async handleResponse(response: Response) {
     });
     return this.handleResponse(response);
   }
-  
+
 
   async updateUser(id: string, userData: any) {
     const response = await fetch(`${API_BASE_URL}/users/${id}`, {
@@ -302,17 +381,15 @@ private async handleResponse(response: Response) {
 
   // Vendor APIs
   async getVendors(filter: any = {}) {
-    const params = new URLSearchParams(filter);
-
-
-    const response = await fetch(`${API_BASE_URL}/vendors?${params}`, {
+    const params = this.buildQueryParams(filter);
+    const url = params ? `${API_BASE_URL}/vendors?${params}` : `${API_BASE_URL}/vendors`;
+    const response = await fetch(url, {
       headers: this.getAuthHeaders()
     });
     return this.handleResponse(response);
   }
 
-    async getDropdownVendors(filter: any = {}) {
-    const params = new URLSearchParams(filter);
+  async getDropdownVendors() {
 
 
     const response = await fetch(`${API_BASE_URL}/vendors/dropdown`, {
@@ -360,13 +437,128 @@ private async handleResponse(response: Response) {
     return this.handleResponse(response);
   }
 
-  async BOQExtract(data: any) {
-    const response = await fetch(`${API_BASE_URL}/boq/extract`, {
+  // Alternate BOQ extract v2 API
+  async boqExtraction(data: any) {
+    const response = await fetch(`${API_BASE_URL}/boq/extract-v2`, {
       method: 'POST',
       headers: this.getAuthHeaders(true),
       body: data
     });
     return this.handleResponse(response);
+  }
+
+  // Primary BOQ Extract with automatic fallback to boqExtraction (/api/boq/extract-v2) on error
+  async BOQExtract(data: any) {
+    try {
+      const response = await fetch(`${API_BASE_URL}/boq/extract`, {
+        method: 'POST',
+        headers: this.getAuthHeaders(true),
+        body: data
+      });
+
+      if (response.ok) {
+        const contentType = response.headers.get("content-type");
+        let result: any = null;
+        if (contentType && contentType.includes("application/json")) {
+          result = await response.json();
+        } else {
+          const text = await response.text();
+          result = text ? { message: text } : null;
+        }
+
+        const isSuccess =
+          result?.status?.toLowerCase() === "success" ||
+          result?.status?.toLowerCase() === "completed" ||
+          (Array.isArray(result?.items) && result.items.length > 0);
+
+        if (isSuccess) {
+          return result;
+        }
+
+        console.warn("Primary /boq/extract response was not successful, switching to alternate /boq/extract-v2...", result);
+      } else {
+        console.warn(`Primary /boq/extract failed with HTTP ${response.status}, switching to alternate /boq/extract-v2...`);
+      }
+    } catch (error) {
+      console.warn("Primary /boq/extract encountered an error, switching to alternate /boq/extract-v2...", error);
+    }
+
+    // Alternate API fallback
+    return this.boqExtraction(data);
+  }
+
+  // Primary BOQ Extract from direct public HTTP(S) URL (legacy endpoint: /api/boq/extract-url)
+  async boqExtractUrl(data: { boqFileUrl: string } | string) {
+    const payload = typeof data === "string" ? { boqFileUrl: data } : data;
+    const response = await fetch(`${API_BASE_URL}/boq/extract-url`, {
+      method: 'POST',
+      headers: this.getAuthHeaders(),
+      body: JSON.stringify(payload)
+    });
+    return this.handleResponse(response);
+  }
+
+  // Alternate BOQ Extract from direct public HTTP(S) URL using AI (/api/boq/extract-ai-url)
+  async boqExtractAiUrl(data: { boqFileUrl: string; numberFormat?: string; sheetName?: string; layoutHint?: string } | string) {
+    const payload = typeof data === "string"
+      ? { boqFileUrl: data, numberFormat: "invariant" }
+      : { numberFormat: "invariant", ...data };
+    const response = await fetch(`${API_BASE_URL}/boq/extract-v2-url`, {
+      method: 'POST',
+      headers: this.getAuthHeaders(),
+      body: JSON.stringify(payload)
+    });
+    return this.handleResponse(response);
+  }
+
+  // Combined BOQ Extract from URL for Job Details:
+  // 1st: /api/boq/extract-url (legacy) -> 2nd: /api/boq/extract-ai-url (AI) fallback
+  async boqExtractFromUrl(boqFileUrl: string, options?: { numberFormat?: string; sheetName?: string; layoutHint?: string }) {
+    try {
+      console.log("Primary BOQ extraction attempt via /api/boq/extract-url...", boqFileUrl);
+      const response = await fetch(`${API_BASE_URL}/boq/extract-url`, {
+        method: 'POST',
+        headers: this.getAuthHeaders(),
+        body: JSON.stringify({ boqFileUrl })
+      });
+
+      if (response.ok) {
+        const contentType = response.headers.get("content-type");
+        let result: any = null;
+        if (contentType && contentType.includes("application/json")) {
+          result = await response.json();
+        } else {
+          const text = await response.text();
+          result = text ? { message: text } : null;
+        }
+
+        const isSuccess =
+          result?.status?.toLowerCase() === "success" ||
+          result?.status?.toLowerCase() === "completed" ||
+          result?.status?.toLowerCase() === "needs-review" ||
+          (Array.isArray(result?.items) && result.items.length > 0) ||
+          (Array.isArray(result?.extractionDetails?.items) && result.extractionDetails.items.length > 0) ||
+          (Array.isArray(result?.data?.items) && result.data.items.length > 0);
+
+        if (isSuccess) {
+          return result;
+        }
+        console.warn("Primary /api/boq/extract-url response did not indicate success, falling back to /api/boq/extract-ai-url...", result);
+      } else {
+        console.warn(`Primary /api/boq/extract-url failed with HTTP ${response.status}, falling back to /api/boq/extract-ai-url...`);
+      }
+    } catch (error) {
+      console.warn("Primary /api/boq/extract-url threw error, falling back to /api/boq/extract-ai-url...", error);
+    }
+
+    // 2nd alternative: AI URL extract
+    console.log("Alternate BOQ extraction attempt via /api/boq/extract-ai-url...", boqFileUrl);
+    return this.boqExtractAiUrl({
+      boqFileUrl,
+      numberFormat: options?.numberFormat || "invariant",
+      ...(options?.sheetName ? { sheetName: options.sheetName } : {}),
+      ...(options?.layoutHint ? { layoutHint: options.layoutHint } : {})
+    });
   }
 
 
@@ -430,24 +622,97 @@ private async handleResponse(response: Response) {
 
   // Job APIs
   async getJob(filter: any = {}) {
-    const params = new URLSearchParams(filter);
-    const response = await fetch(`${API_BASE_URL}/jobs?${params}`, {
+    const params = this.buildQueryParams(filter);
+    const url = params ? `${API_BASE_URL}/jobs?${params}` : `${API_BASE_URL}/jobs`;
+    const response = await fetch(url, {
       headers: this.getAuthHeaders()
     });
     return this.handleResponse(response);
   }
 
   async getJobs(filter: any = {}) {
-    const params = new URLSearchParams(filter);
-    const response = await fetch(`${API_BASE_URL}/jobs/list?${params}`, {
+    const params = this.buildQueryParams(filter);
+    const url = params ? `${API_BASE_URL}/jobs/list?${params}` : `${API_BASE_URL}/jobs/list`;
+    const response = await fetch(url, {
       headers: this.getAuthHeaders()
     });
     return this.handleResponse(response);
   }
 
-   async getJobGeos(filter: any = {}) {
-    const params = new URLSearchParams(filter);
-    const response = await fetch(`${API_BASE_URL}/jobs/geo?${params}`, {
+  async getDayPlannerJobs(filter: any = {}) {
+    const filterWithCacheBuster = { ...filter, _t: Date.now() };
+    const params = this.buildQueryParams(filterWithCacheBuster);
+    const url = params ? `${API_BASE_URL}/jobs/day-planner?${params}` : `${API_BASE_URL}/jobs/day-planner`;
+    const response = await fetch(url, {
+      headers: {
+        ...this.getAuthHeaders(),
+        "Cache-Control": "no-cache, no-store, must-revalidate",
+        Pragma: "no-cache",
+      },
+      cache: "no-store",
+    });
+    return this.handleResponse(response);
+  }
+
+  async exportDayPlannerJobs(format: "pdf" | "xlsx" | "excel" | string, filter: any = {}) {
+    const isExcel = format.toLowerCase().includes("xls") || format.toLowerCase().includes("excel");
+    const apiFormat = isExcel ? "xlsx" : "pdf";
+    const params = this.buildQueryParams(filter);
+    const url = params
+      ? `${API_BASE_URL}/jobs/day-planner/export/${apiFormat}?${params}`
+      : `${API_BASE_URL}/jobs/day-planner/export/${apiFormat}`;
+    const response = await fetch(url, {
+      headers: this.getAuthHeaders(true),
+    });
+    if (!response.ok) {
+      let errorMsg = `Export failed with status: ${response.status}`;
+      try {
+        const text = await response.text();
+        if (text) {
+          const parsed = JSON.parse(text);
+          errorMsg = parsed.message || parsed.title || text;
+        }
+      } catch (_) { }
+      throw new Error(errorMsg);
+    }
+    return response.blob();
+  }
+
+  async getDayPlannerPeriods() {
+    const response = await fetch(`${API_BASE_URL}/settingdata/day-planner-periods`, {
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  // 📍 Day Planner Live Map: Post field technician current GPS location
+  async postTechnicianLocation(payload: { latitude: number; longitude: number; accuracyMeters?: number }) {
+    const response = await fetch(`${API_BASE_URL}/jobs/day-planner/location`, {
+      method: "POST",
+      headers: this.getAuthHeaders(),
+      body: JSON.stringify(payload),
+    });
+    return this.handleResponse(response);
+  }
+
+  // 📡 Day Planner Live Map: Get live snapshot for a specific field agent
+  async getAgentLiveState(agentId: number | string) {
+    const timestamp = Date.now();
+    const response = await fetch(`${API_BASE_URL}/jobs/day-planner/agents/${agentId}/live?_t=${timestamp}`, {
+      headers: {
+        ...this.getAuthHeaders(),
+        "Cache-Control": "no-cache, no-store, must-revalidate",
+        Pragma: "no-cache",
+      },
+      cache: "no-store",
+    });
+    return this.handleResponse(response);
+  }
+
+  async getJobGeos(filter: any = {}) {
+    const params = this.buildQueryParams(filter);
+    const url = params ? `${API_BASE_URL}/jobs/geo?${params}` : `${API_BASE_URL}/jobs/geo`;
+    const response = await fetch(url, {
       headers: this.getAuthHeaders()
     });
     return this.handleResponse(response);
@@ -567,6 +832,71 @@ private async handleResponse(response: Response) {
   }
 
 
+  // ================= Bulk Job Import APIs =================
+  async downloadJobBulkImportTemplate(): Promise<Blob> {
+    const response = await fetch(`${API_BASE_URL}/jobs/bulk-import/template`, {
+      headers: this.getAuthHeaders(true),
+    });
+    if (!response.ok) {
+      let errorMessage = "Failed to download bulk import template";
+      try {
+        const errorData = await response.json();
+        errorMessage = errorData?.message || errorData?.error || errorMessage;
+      } catch { }
+      throw new Error(errorMessage);
+    }
+    return response.blob();
+  }
+
+  async uploadJobBulkImport(fileData: FormData): Promise<any> {
+    const response = await fetch(`${API_BASE_URL}/jobs/bulk-import/upload`, {
+      method: 'POST',
+      headers: this.getAuthHeaders(true),
+      body: fileData,
+    });
+    return this.handleResponse(response);
+  }
+
+  async getJobBulkImportBatch(batchId: string): Promise<any> {
+    const response = await fetch(`${API_BASE_URL}/jobs/bulk-import/${batchId}`, {
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  async getJobBulkImportRows(params: { batchId?: string; pageNumber?: number; pageSize?: number }): Promise<any> {
+    const queryParams: Record<string, string> = {
+      pageNumber: String(params.pageNumber || 1),
+      pageSize: String(params.pageSize || 20),
+    };
+    if (params.batchId && params.batchId.trim()) {
+      queryParams.batchId = params.batchId.trim();
+    }
+    const query = new URLSearchParams(queryParams).toString();
+    const response = await fetch(`${API_BASE_URL}/jobs/bulk-import/rows?${query}`, {
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  async approveJobBulkImport(batchId: string, comment?: string): Promise<any> {
+    const response = await fetch(`${API_BASE_URL}/jobs/bulk-import/${batchId}/approve`, {
+      method: 'POST',
+      headers: this.getAuthHeaders(),
+      body: JSON.stringify({ comment: comment || "" }),
+    });
+    return this.handleResponse(response);
+  }
+
+  async rejectJobBulkImport(batchId: string, comment?: string): Promise<any> {
+    const response = await fetch(`${API_BASE_URL}/jobs/bulk-import/${batchId}/reject`, {
+      method: 'POST',
+      headers: this.getAuthHeaders(),
+      body: JSON.stringify({ comment: comment || "" }),
+    });
+    return this.handleResponse(response);
+  }
+
   //schedulejob 
   async getScheeduleJob(filter: any = {}) {
     const params = new URLSearchParams(filter);
@@ -669,7 +999,7 @@ private async handleResponse(response: Response) {
     return this.handleResponse(response);
   }
 
-    async getActiveBranchByTenant(id: any) {
+  async getActiveBranchByTenant(id: any) {
     const response = await fetch(`${API_BASE_URL}/settingdata/active-branches?tenantId=${id}`, {
       headers: this.getAuthHeaders()
     });
@@ -1011,8 +1341,9 @@ private async handleResponse(response: Response) {
   }
 
 
-  async getUserRoles(id:any) {
-    const response = await fetch(`${API_BASE_URL}/settingdata/staff-roles?userType=${id}`, {
+  async getUserRoles(id?: any) {
+    const url = id !== undefined && id !== null ? `${API_BASE_URL}/settingdata/staff-roles?userType=${id}` : `${API_BASE_URL}/settingdata/staff-roles`;
+    const response = await fetch(url, {
       headers: this.getAuthHeaders()
     });
     return this.handleResponse(response);
@@ -1132,6 +1463,20 @@ private async handleResponse(response: Response) {
     return this.handleResponse(response);
   }
 
+  async getQuoteTypes() {
+    const response = await fetch(`${API_BASE_URL}/settingdata/quote-types`, {
+      headers: this.getAuthHeaders()
+    });
+    return this.handleResponse(response);
+  }
+
+  async getRatePriceTypes() {
+    const response = await fetch(`${API_BASE_URL}/settingdata/rate-price-types`, {
+      headers: this.getAuthHeaders()
+    });
+    return this.handleResponse(response);
+  }
+
   //Client 
   async createClinetRequest(data: any) {
     const response = await fetch(`${API_BASE_URL}/clients`, {
@@ -1142,7 +1487,7 @@ private async handleResponse(response: Response) {
     return this.handleResponse(response);
   }
 
-   async createJobRequest(data: FormData) {
+  async createJobRequest(data: FormData) {
     const response = await fetch(`${API_BASE_URL}/clients/job`, {
       method: 'POST',
       headers: this.getAuthHeaders(true),
@@ -1476,20 +1821,20 @@ private async handleResponse(response: Response) {
 
 
 
-   // Product Catelog APIs
-async getProductCatelogList(filter: any = {}) {
-  const params = new URLSearchParams(filter).toString();
+  // Product Catelog APIs
+  async getProductCatelogList(filter: any = {}) {
+    const params = new URLSearchParams(filter).toString();
 
-  const url = params
-    ? `${API_BASE_URL}/productcategories/list?${params}`
-    : `${API_BASE_URL}/productcategories`;
+    const url = params
+      ? `${API_BASE_URL}/productcategories/list?${params}`
+      : `${API_BASE_URL}/productcategories`;
 
-  const response = await fetch(url, {
-    headers: this.getAuthHeaders(),
-  });
+    const response = await fetch(url, {
+      headers: this.getAuthHeaders(),
+    });
 
-  return this.handleResponse(response);
-}
+    return this.handleResponse(response);
+  }
 
   async getProductCatelogs(filter: any = {}) {
     const params = new URLSearchParams(filter);
@@ -1702,9 +2047,10 @@ async getProductCatelogList(filter: any = {}) {
   }
 
   //AssetMaintenance
-  async getAssetMaintenance(filter: FormData) {
-    const params = new URLSearchParams(filter);
-    const response = await fetch(`${API_BASE_URL}/assetmaintenance/list?${params}`, {
+  async getAssetMaintenance(filter: any = {}) {
+    const params = this.buildQueryParams(filter);
+    const url = params ? `${API_BASE_URL}/assetmaintenance/list?${params}` : `${API_BASE_URL}/assetmaintenance/list`;
+    const response = await fetch(url, {
       headers: this.getAuthHeaders()
     });
     return this.handleResponse(response);
@@ -1807,10 +2153,26 @@ async getProductCatelogList(filter: any = {}) {
   }
 
   async getClinetAssignVendor(jobId: any) {
+    const userDataStr = localStorage.getItem("userData");
+    if (userDataStr) {
+      try {
+        const u = JSON.parse(userDataStr);
+        const role = (u?.userRoleName || u?.role || "").toLowerCase().replace(/[\s_-]/g, "");
+        if (role === "fieldtechnician" || role === "technician") {
+          return { data: [], statusCode: 200, message: "Field technicians are not allowed to load BOQ" };
+        }
+      } catch (e) {
+        // ignore parse error
+      }
+    }
     const response = await fetch(`${API_BASE_URL}/jobs/assigned-vendors/${jobId}`, {
       headers: this.getAuthHeaders(),
     });
     return this.handleResponse(response);
+  }
+
+  async getJobAssignedVendors(jobId: any) {
+    return this.getClinetAssignVendor(jobId);
   }
 
   async UserLockUnlock(data: any, id: number) {
@@ -1831,7 +2193,7 @@ async getProductCatelogList(filter: any = {}) {
     return this.handleResponse(response);
   }
 
-   async UserProfileCreate(data: any, id: number) {
+  async UserProfileCreate(data: any, id: number) {
     const response = await fetch(`${API_BASE_URL}/users/${id}/profile-image`, {
       method: "POST",
       headers: this.getAuthHeaders(true),
@@ -1866,7 +2228,7 @@ async getProductCatelogList(filter: any = {}) {
     return this.handleResponse(response);
   }
 
-    async getCurrentSubscription(id:any) {
+  async getCurrentSubscription(id: any) {
     const response = await fetch(`${API_BASE_URL}/subscription/active/${id}`, {
       headers: this.getAuthHeaders(),
     });
@@ -1890,7 +2252,7 @@ async getProductCatelogList(filter: any = {}) {
     return this.handleResponse(response);
   }
 
-    async Renewsubscribe(customerId: any, planId: any, userType: any) {
+  async Renewsubscribe(customerId: any, planId: any, userType: any) {
     const response = await fetch(`${API_BASE_URL}/subscription/renew?customerId=${customerId}&planId=${planId}&userType=${userType}&paymentRef=323232`, {
       method: "POST",
       headers: this.getAuthHeaders(),
@@ -2025,8 +2387,8 @@ async getProductCatelogList(filter: any = {}) {
     return this.handleResponse(response);
   }
 
-  async getMaterialsPendingApproval(filters:any) {
-        const params = new URLSearchParams(filters).toString();
+  async getMaterialsPendingApproval(filters: any) {
+    const params = new URLSearchParams(filters).toString();
     const response = await fetch(`${API_BASE_URL}/materials/pending-approval/list?${params}`, {
       headers: this.getAuthHeaders()
     });
@@ -2059,8 +2421,8 @@ async getProductCatelogList(filter: any = {}) {
     return this.handleResponse(response);
   }
 
-  async updateBranch( id: any, data: any) {
-    
+  async updateBranch(id: any, data: any) {
+
     const response = await fetch(`${API_BASE_URL}/branches/${id}`, {
       method: "PUT",
       headers: this.getAuthHeaders(),
@@ -2564,7 +2926,7 @@ async getProductCatelogList(filter: any = {}) {
 
   async getVendorJobInvoice(filter: any = {}) {
     const params = new URLSearchParams(filter);
-    const response = await fetch(`${API_BASE_URL}/job-invoices/vendor/list??${params}`, {
+    const response = await fetch(`${API_BASE_URL}/job-invoices/vendor/list?${params}`, {
       headers: this.getAuthHeaders()
     });
     return this.handleResponse(response);
@@ -2615,7 +2977,7 @@ async getProductCatelogList(filter: any = {}) {
   }
 
 
-  async getPaymentTermsData(filter: any = {}) {
+  async getPaymentTermsData() {
     const response = await fetch(`${API_BASE_URL}/paymentterms`, {
       headers: this.getAuthHeaders()
     });
@@ -2636,21 +2998,21 @@ async getProductCatelogList(filter: any = {}) {
     return this.handleResponse(response);
   }
 
-async UnReadnotifications(status: number) {
-  const response = await fetch(
-    `${API_BASE_URL}/notifications/unread?status=${status}`,
-    {
-      method: "GET",
-      headers: this.getAuthHeaders(),
-    }
-  );
-  const warning = response.headers.get("X-Subscription-Warning");
-      if (warning) {
-        localStorage.setItem("subscriptionWarning", warning);
+  async UnReadnotifications(status: number) {
+    const response = await fetch(
+      `${API_BASE_URL}/notifications/unread?status=${status}`,
+      {
+        method: "GET",
+        headers: this.getAuthHeaders(),
       }
+    );
+    const warning = response.headers.get("X-Subscription-Warning");
+    if (warning) {
+      localStorage.setItem("subscriptionWarning", warning);
+    }
 
-  return this.handleResponse(response);
-}
+    return this.handleResponse(response);
+  }
 
   async MarkNotificationRead(id: any) {
     const response = await fetch(`${API_BASE_URL}/notifications/read/${id}`, {
@@ -2660,17 +3022,17 @@ async UnReadnotifications(status: number) {
     return this.handleResponse(response);
   }
 
-// Tenants
-   async createTenants(data:any) {
+  // Tenants
+  async createTenants(data: any) {
     const response = await fetch(`${API_BASE_URL}/tenants`, {
-       method: "POST",
+      method: "POST",
       headers: this.getAuthHeaders(),
-      body:    JSON.stringify(data),
+      body: JSON.stringify(data),
     });
     return this.handleResponse(response);
   }
 
-    async getTenants() {
+  async getTenants() {
     const response = await fetch(`${API_BASE_URL}/tenants`, {
       headers: this.getAuthHeaders()
     });
@@ -2678,68 +3040,68 @@ async UnReadnotifications(status: number) {
   }
 
   //biling 
-  async initializebilling (data:any) {
+  async initializebilling(data: any) {
     const response = await fetch(`${API_BASE_URL}/billing/initialize`, {
-       method: "POST",
+      method: "POST",
       headers: this.getAuthHeaders(),
-      body:    JSON.stringify(data),
+      body: JSON.stringify(data),
     });
     return this.handleResponse(response);
   }
-   async RedemVoucher (data:any) {
+  async RedemVoucher(data: any) {
     const response = await fetch(`${API_BASE_URL}/ott-vouchers/redemption/remit`, {
-     method: "POST",
+      method: "POST",
       headers: this.getAuthHeaders(),
-     body:    JSON.stringify(data),
+      body: JSON.stringify(data),
     });
     return this.handleResponse(response);
   }
-   async verifyPayment (data:any) {
+  async verifyPayment(data: any) {
     const response = await fetch(`${API_BASE_URL}/billing/verify`, {
-     method: "POST",
+      method: "POST",
       headers: this.getAuthHeaders(),
-     body:    JSON.stringify(data),
+      body: JSON.stringify(data),
     });
     return this.handleResponse(response);
   }
 
   //OTT voucher 
-    async OTTRedemption (data:any) {
+  async OTTRedemption(data: any) {
     const response = await fetch(`${API_BASE_URL}/ott-vouchers/redemption/check/${data}`, {
-      
+
       headers: this.getAuthHeaders(),
     });
     return this.handleResponse(response);
   }
 
   //Tanenet Google Sign 
-    async TanentSignUpWithGoogle(data:any) {
+  async TanentSignUpWithGoogle(data: any) {
     const response = await fetch(`${API_BASE_URL}/tenants/google-login`, {
-       method: "POST",
+      method: "POST",
       headers: this.getAuthHeaders(),
-      body:    JSON.stringify(data),
+      body: JSON.stringify(data),
+    });
+    return this.handleResponse(response, true);
+  }
+
+  // PUT  /api/campaigncontacts/accept
+  async AcceptCampaignContacts(data: any) {
+    const response = await fetch(`${API_BASE_URL}/campaigncontacts/accept?code=${data}`, {
+      method: "PUT",
+      headers: this.getAuthHeaders(),
+      body: JSON.stringify(data),
     });
     return this.handleResponse(response);
   }
 
-  // PUT  /api/campaigncontacts/accept
-async AcceptCampaignContacts(data: any) {
-  const response = await fetch(`${API_BASE_URL}/campaigncontacts/accept?code=${data}`, {
-    method: "PUT",
-    headers: this.getAuthHeaders(),
-    body: JSON.stringify(data),
-  });
-  return this.handleResponse(response);
-}
+  async OpenCampaignContacts(data: any) {
+    const response = await fetch(`${API_BASE_URL}/campaigncontacts/open?code=${data}`, {
+      method: "PUT",
+      headers: this.getAuthHeaders(),
 
-async OpenCampaignContacts(data: any) {
-  const response = await fetch(`${API_BASE_URL}/campaigncontacts/open?code=${data}`, {
-    method: "PUT",
-    headers: this.getAuthHeaders(),
-   
-  });
-  return this.handleResponse(response);
-}
+    });
+    return this.handleResponse(response);
+  }
 
   async getUserManual() {
     const response = await fetch(`${API_BASE_URL}/globaldocuments/user-manual`, {
@@ -2748,12 +3110,1898 @@ async OpenCampaignContacts(data: any) {
     return response;
   }
 
-    async getNDA() {
+  async getNDA() {
     const response = await fetch(`${API_BASE_URL}/globaldocuments/nda`, {
       headers: this.getAuthHeaders()
     });
     return response;
   }
 
+  async createProject(data: any) {
+    const response = await fetch(`${API_BASE_URL}/projects`, {
+      method: "POST",
+      headers: this.getAuthHeaders(),
+      body: JSON.stringify(data),
+    });
+    return this.handleResponse(response);
+  }
+
+  async getProjectList(filter: any = {}) {
+    const params = new URLSearchParams(filter);
+    const response = await fetch(`${API_BASE_URL}/projects/list?${params}`, {
+      headers: this.getAuthHeaders()
+    });
+    return this.handleResponse(response);
+  }
+
+  async getProjectById(id: number | string) {
+    const response = await fetch(
+      `${API_BASE_URL}/projects/${id}`,
+      {
+
+        headers: this.getAuthHeaders(),
+      }
+    );
+
+    return this.handleResponse(response);
+  }
+
+  async updateProject(id: number | string, data: any) {
+    const response = await fetch(
+      `${API_BASE_URL}/projects/${id}`,
+      {
+        method: "PUT",
+        headers: this.getAuthHeaders(),
+        body: JSON.stringify(data),
+      }
+    );
+    return this.handleResponse(response);
+  }
+
+  async deleteProject(id: number | string) {
+    const response = await fetch(
+      `${API_BASE_URL}/projects/${id}`,
+      {
+        method: "DELETE",
+        headers: this.getAuthHeaders(),
+      }
+    );
+    return this.handleResponse(response);
+  }
+
+  // Project Phases
+  async createProjectPhase(data: any) {
+    const response = await fetch(`${API_BASE_URL}/projectphases`, {
+      method: "POST",
+      headers: this.getAuthHeaders(),
+      body: JSON.stringify(data),
+    });
+    return this.handleResponse(response);
+  }
+
+  async getProjectPhases() {
+    const response = await fetch(`${API_BASE_URL}/projectphases`, {
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  async getProjectPhaseList(filter: any = {}) {
+    const params = new URLSearchParams(filter);
+    const response = await fetch(`${API_BASE_URL}/projectphases/list?${params}`, {
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  async getProjectPhaseById(id: number | string) {
+    const response = await fetch(`${API_BASE_URL}/projectphases/${id}`, {
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  async updateProjectPhase(id: number | string, data: any) {
+    const response = await fetch(`${API_BASE_URL}/projectphases/${id}`, {
+      method: "PUT",
+      headers: this.getAuthHeaders(),
+      body: JSON.stringify(data),
+    });
+    return this.handleResponse(response);
+  }
+
+  async deleteProjectPhase(id: number | string) {
+    const response = await fetch(`${API_BASE_URL}/projectphases/${id}`, {
+      method: "DELETE",
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  async updateProjectPhaseStatus(
+    id: number | string,
+    action:
+      | "submit"
+      | "approve"
+      | "reject"
+      | "activate"
+      | "hold"
+      | "resume"
+      | "complete"
+      | "cancel"
+  ) {
+    const response = await fetch(
+      `${API_BASE_URL}/projectphases/${id}/${action}`,
+      {
+        method: "POST",
+        headers: this.getAuthHeaders(),
+      }
+    );
+    return this.handleResponse(response);
+  }
+
+  async changeProjectPhaseStatus(id: number | string, data: any) {
+    const response = await fetch(
+      `${API_BASE_URL}/projectphases/${id}/change-status`,
+      {
+        method: "POST",
+        headers: this.getAuthHeaders(),
+        body: JSON.stringify(data),
+      }
+    );
+    return this.handleResponse(response);
+  }
+
+
+  // Common Project Status Action
+  async updateProjectStatus(
+    id: number | string,
+    action:
+      | "submit"
+      | "approve"
+      | "reject"
+      | "activate"
+      | "hold"
+      | "resume"
+      | "complete"
+      | "cancel"
+  ) {
+    const response = await fetch(
+      `${API_BASE_URL}/projects/${id}/${action}`,
+      {
+        method: "POST",
+        headers: this.getAuthHeaders(),
+      }
+    );
+
+    return this.handleResponse(response);
+  }
+
+
+  async getProjectDashboard() {
+    const response = await fetch(`${API_BASE_URL}/projects/dashboard`, {
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response)
+  }
+
+
+
+  // Dashboard Summary Cards
+  async getDashboardCards() {
+    const response = await fetch(`${API_BASE_URL}/projects/dashboard/cards`, {
+      headers: this.getAuthHeaders(),
+    });
+
+    return this.handleResponse(response);
+  }
+
+  // Budget Trend
+  async getBudgetTrend() {
+    const response = await fetch(`${API_BASE_URL}/projects/dashboard/budget-trend`, {
+      headers: this.getAuthHeaders(),
+    });
+
+    return this.handleResponse(response);
+  }
+
+  // Job Status Distribution
+  async getJobStatus() {
+    const response = await fetch(`${API_BASE_URL}/projects/dashboard/job-status`, {
+      headers: this.getAuthHeaders(),
+    });
+
+    return this.handleResponse(response);
+  }
+
+  // Project Progress
+  async getProjectProgress() {
+    const response = await fetch(`${API_BASE_URL}/projects/dashboard/project-progress`, {
+      headers: this.getAuthHeaders(),
+    });
+
+    return this.handleResponse(response);
+  }
+
+  // Top Vendors
+  async getTopVendors() {
+    const response = await fetch(`${API_BASE_URL}/projects/dashboard/top-vendors`, {
+      headers: this.getAuthHeaders(),
+    });
+
+    return this.handleResponse(response);
+  }
+
+  // Pending Approvals
+  async getPendingApprovals() {
+    const response = await fetch(`${API_BASE_URL}/projects/dashboard/pending-approvals`, {
+      headers: this.getAuthHeaders(),
+    });
+
+    return this.handleResponse(response);
+  }
+
+  // Recent Activities
+  async getRecentActivities() {
+    const response = await fetch(`${API_BASE_URL}/projects/dashboard/recent-activities`, {
+      headers: this.getAuthHeaders(),
+    });
+
+    return this.handleResponse(response);
+  }
+
+  // Executive Summary
+  async getProjectExecutiveSummaryReport() {
+    const response = await fetch(
+      `${API_BASE_URL}/project-reports/executive-summary`,
+      {
+        headers: this.getAuthHeaders(),
+      }
+    );
+
+    return this.handleResponse(response);
+  }
+
+  // Budget
+  async getProjectBudgetReport() {
+    const response = await fetch(
+      `${API_BASE_URL}/project-reports/budget`,
+      {
+        headers: this.getAuthHeaders(),
+      }
+    );
+
+    return this.handleResponse(response);
+  }
+
+  // Budget Variance
+  async getProjectBudgetVarianceReport() {
+    const response = await fetch(
+      `${API_BASE_URL}/project-reports/budget-variance`,
+      {
+        headers: this.getAuthHeaders(),
+      }
+    );
+
+    return this.handleResponse(response);
+  }
+
+  // Progress
+  async getProjectProgressReport() {
+    const response = await fetch(
+      `${API_BASE_URL}/project-reports/progress`,
+      {
+        headers: this.getAuthHeaders(),
+      }
+    );
+
+    return this.handleResponse(response);
+  }
+
+  // Timeline
+  async getProjectTimelineReport() {
+    const response = await fetch(
+      `${API_BASE_URL}/project-reports/timeline`,
+      {
+        headers: this.getAuthHeaders(),
+      }
+    );
+
+    return this.handleResponse(response);
+  }
+
+  // Phases
+  async getProjectPhaseReport() {
+    const response = await fetch(
+      `${API_BASE_URL}/project-reports/phases`,
+      {
+        headers: this.getAuthHeaders(),
+      }
+    );
+
+    return this.handleResponse(response);
+  }
+
+  // Delayed Projects
+  async getProjectDelayedReport() {
+    const response = await fetch(
+      `${API_BASE_URL}/project-reports/delayed`,
+      {
+        headers: this.getAuthHeaders(),
+      }
+    );
+
+    return this.handleResponse(response);
+  }
+
+  // Upcoming Deadlines
+  async getProjectUpcomingDeadlinesReport() {
+    const response = await fetch(
+      `${API_BASE_URL}/project-reports/upcoming-deadlines`,
+      {
+        headers: this.getAuthHeaders(),
+      }
+    );
+
+    return this.handleResponse(response);
+  }
+
+  // Project Managers
+  async getProjectManagersReport() {
+    const response = await fetch(
+      `${API_BASE_URL}/project-reports/project-managers`,
+      {
+        headers: this.getAuthHeaders(),
+      }
+    );
+
+    return this.handleResponse(response);
+  }
+
+  // Jobs
+  async getProjectJobsReport() {
+    const response = await fetch(
+      `${API_BASE_URL}/project-reports/jobs`,
+      {
+        headers: this.getAuthHeaders(),
+      }
+    );
+
+    return this.handleResponse(response);
+  }
+
+  // Vendor Performance
+  async getProjectVendorPerformanceReport() {
+    const response = await fetch(
+      `${API_BASE_URL}/project-reports/vendor-performance`,
+      {
+        headers: this.getAuthHeaders(),
+      }
+    );
+
+    return this.handleResponse(response);
+  }
+
+  // Cost Analysis
+  async getProjectCostAnalysisReport() {
+    const response = await fetch(
+      `${API_BASE_URL}/project-reports/cost-analysis`,
+      {
+        headers: this.getAuthHeaders(),
+      }
+    );
+
+    return this.handleResponse(response);
+  }
+
+  // Invoices
+  async getProjectInvoicesReport() {
+    const response = await fetch(
+      `${API_BASE_URL}/project-reports/invoices`,
+      {
+        headers: this.getAuthHeaders(),
+      }
+    );
+
+    return this.handleResponse(response);
+  }
+
+  // Resources
+  async getProjectResourcesReport() {
+    const response = await fetch(
+      `${API_BASE_URL}/project-reports/resources`,
+      {
+        headers: this.getAuthHeaders(),
+      }
+    );
+
+    return this.handleResponse(response);
+  }
+
+  // Workload
+  async getProjectWorkloadReport() {
+    const response = await fetch(
+      `${API_BASE_URL}/project-reports/workload`,
+      {
+        headers: this.getAuthHeaders(),
+      }
+    );
+
+    return this.handleResponse(response);
+  }
+
+  // Branch Summary
+  async getProjectBranchSummaryReport() {
+    const response = await fetch(
+      `${API_BASE_URL}/project-reports/branch-summary`,
+      {
+        headers: this.getAuthHeaders(),
+      }
+    );
+
+    return this.handleResponse(response);
+  }
+
+  // KPI Dashboard
+  async getProjectKPIReport() {
+    const response = await fetch(
+      `${API_BASE_URL}/project-reports/kpi`,
+      {
+        headers: this.getAuthHeaders(),
+      }
+    );
+
+    return this.handleResponse(response);
+  }
+
+  //export project report
+  async exportReportExcel(params: any) {
+    const query = params ? new URLSearchParams(params).toString() : "";
+
+
+    const url = `${API_BASE_URL}/report-exports/export/excel${query ? `?${query}` : ""
+      }`;
+
+    const response = await fetch(url, {
+      headers: this.getAuthHeaders(),
+    });
+
+    return response.blob();
+  }
+
+  async exportReportPdf(params: any) {
+    const query = params ? new URLSearchParams(params).toString() : "";
+
+    const url = `${API_BASE_URL}/report-exports/export/pdf${query ? `?${query}` : ""
+      }`;
+
+    const response = await fetch(url, {
+      headers: this.getAuthHeaders(),
+    });
+
+    return response.blob();
+  }
+  async exportReportCsv(params?: any) {
+    const query = params ? new URLSearchParams(params).toString() : "";
+
+    const url = `${API_BASE_URL}/report-exports/export/csv${query ? `?${query}` : ""
+      }`;
+
+    const response = await fetch(url, {
+      headers: this.getAuthHeaders(),
+    });
+
+    return response.blob();
+  }
+
+  // 📊 CR-002: Job Summary Report & Export
+  async getJobSummary(filter: any = {}) {
+    const params = new URLSearchParams(
+      Object.entries(filter).reduce((acc: any, [key, val]) => {
+        if (val !== undefined && val !== null && val !== "") acc[key] = String(val);
+        return acc;
+      }, {})
+    );
+    const response = await fetch(`${API_BASE_URL}/jobs/summary?${params}`, {
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  async exportJobSummaryReport(format: "pdf" | "excel", filter: any = {}) {
+    const params = new URLSearchParams(
+      Object.entries(filter).reduce((acc: any, [key, val]) => {
+        if (val !== undefined && val !== null && val !== "") acc[key] = String(val);
+        return acc;
+      }, {})
+    );
+    const url = `${API_BASE_URL}/jobs/summary/export/${format}?${params}`;
+    const response = await fetch(url, {
+      headers: this.getAuthHeaders(),
+    });
+    if (!response.ok) {
+      throw new Error(`Export failed with status: ${response.status}`);
+    }
+    return response.blob();
+  }
+
+  // Job Report Periods (/api/settingdata/job-report-periods)
+  async getJobReportPeriods() {
+    const response = await fetch(
+      `${API_BASE_URL}/settingdata/job-report-periods`,
+      {
+        headers: this.getAuthHeaders(),
+      }
+    );
+    return this.handleResponse(response);
+  }
+
+  // Get Report Types
+  async getReportTypes() {
+    const response = await fetch(
+      `${API_BASE_URL}/settingdata/report-types`,
+      {
+        headers: this.getAuthHeaders(),
+      }
+    );
+    return this.handleResponse(response);
+  }
+  // Modules
+  async getSettingModules() {
+    const response = await fetch(
+      `${API_BASE_URL}/settingdata/modules`,
+      {
+        headers: this.getAuthHeaders(),
+      }
+    );
+
+    return this.handleResponse(response);
+  }
+
+  async getSettingModuleTypes() {
+    const response = await fetch(
+      `${API_BASE_URL}/settingdata/module-types`,
+      {
+        headers: this.getAuthHeaders(),
+      }
+    );
+
+    return this.handleResponse(response);
+  }
+
+  async getActiveProject() {
+    const response = await fetch(
+      `${API_BASE_URL}/projects/active`,
+      {
+        headers: this.getAuthHeaders(),
+      }
+    );
+
+    return this.handleResponse(response);
+  }
+
+  async getPhaseByProjectId(projectId: any) {
+    const response = await fetch(
+      `${API_BASE_URL}/projectphases/by-project/${projectId}`,
+      {
+        headers: this.getAuthHeaders(),
+      }
+    );
+
+    return this.handleResponse(response);
+  }
+
+  // ============================
+  // Subscription Plan Module
+  // ============================
+
+  // Search
+  async getSubscriptionPlanModuleList(params: any) {
+    const response = await fetch(
+      `${API_BASE_URL}/subscriptionplanmodule/search`,
+      {
+        method: "POST",
+        headers: this.getAuthHeaders(),
+        body: JSON.stringify(params),
+      }
+    );
+
+    return this.handleResponse(response);
+  }
+
+
+  // ==================== SLA POLICY APIS ====================
+  async getSLAPolicies(filters: Record<string, any> = {}) {
+    const cleanFilters: Record<string, any> = {};
+    Object.keys(filters).forEach((key) => {
+      if (filters[key] !== undefined && filters[key] !== null && filters[key] !== "") {
+        cleanFilters[key] = filters[key];
+      }
+    });
+    const params = new URLSearchParams(cleanFilters).toString();
+    const url = params ? `${API_BASE_URL}/slapolicy?${params}` : `${API_BASE_URL}/slapolicy`;
+    const response = await fetch(url, {
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  async getSLAPolicyById(id: number | string) {
+    const response = await fetch(`${API_BASE_URL}/slapolicy/${id}`, {
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  async createSLAPolicy(data: any) {
+    const response = await fetch(`${API_BASE_URL}/slapolicy`, {
+      method: "POST",
+      headers: this.getAuthHeaders(),
+      body: JSON.stringify(data),
+    });
+    return this.handleResponse(response);
+  }
+
+  async updateSLAPolicy(id: number | string, data: any) {
+    const response = await fetch(`${API_BASE_URL}/slapolicy/${id}`, {
+      method: "PUT",
+      headers: this.getAuthHeaders(),
+      body: JSON.stringify(data),
+    });
+    return this.handleResponse(response);
+  }
+
+  async deleteSLAPolicy(id: number | string) {
+    const response = await fetch(`${API_BASE_URL}/slapolicy/${id}`, {
+      method: "DELETE",
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  async updateSLAPolicyStatus(id: number | string, isActive: boolean) {
+    const response = await fetch(`${API_BASE_URL}/slapolicy/${id}/status?isActive=${isActive}`, {
+      method: "PATCH",
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  async getActiveSLAPolicies() {
+    const response = await fetch(`${API_BASE_URL}/slapolicy/active`, {
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  async getSLAPoliciesByPriority(jobPriority: number | string) {
+    const response = await fetch(`${API_BASE_URL}/slapolicy/by-priority/${jobPriority}`, {
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  async getSLAPolicyByCode(code: string) {
+    const response = await fetch(`${API_BASE_URL}/slapolicy/code/${encodeURIComponent(code)}`, {
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  async getSLAPolicyDashboard() {
+    const response = await fetch(`${API_BASE_URL}/slapolicy/dashboard`, {
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  // ==================== SLA ESCALATION APIS ====================
+  async getSLAEscalationLevelsByPolicy(slaPolicyId: number | string) {
+    const response = await fetch(`${API_BASE_URL}/slaescalation/policy/${slaPolicyId}/levels`, {
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  async getSLAEscalationLevelById(id: number | string) {
+    const response = await fetch(`${API_BASE_URL}/slaescalation/level/${id}`, {
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  async createSLAEscalationLevel(data: any) {
+    const response = await fetch(`${API_BASE_URL}/slaescalation/level`, {
+      method: "POST",
+      headers: this.getAuthHeaders(),
+      body: JSON.stringify(data),
+    });
+    return this.handleResponse(response);
+  }
+
+  async updateSLAEscalationLevel(id: number | string, data: any) {
+    const response = await fetch(`${API_BASE_URL}/slaescalation/level/${id}`, {
+      method: "PUT",
+      headers: this.getAuthHeaders(),
+      body: JSON.stringify(data),
+    });
+    return this.handleResponse(response);
+  }
+
+  async deleteSLAEscalationLevel(id: number | string) {
+    const response = await fetch(`${API_BASE_URL}/slaescalation/level/${id}`, {
+      method: "DELETE",
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  async getEscalationActions() {
+    const response = await fetch(`${API_BASE_URL}/settingdata/escalation-actions`, {
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  async getSLAStatusList() {
+    try {
+      const response = await fetch(`${API_BASE_URL}/settingdata/sla-status`, {
+        headers: this.getAuthHeaders(),
+      });
+      if (response.ok) {
+        return await this.handleResponse(response);
+      }
+    } catch (err) {
+      console.warn("Could not fetch /settingdata/sla-status, trying fallback", err);
+    }
+
+    try {
+      const fallbackResponse = await fetch(`${API_BASE_URL}/sla-status`, {
+        headers: this.getAuthHeaders(),
+      });
+      return await this.handleResponse(fallbackResponse);
+    } catch (err) {
+      console.error("Error fetching SLA status list:", err);
+      return [];
+    }
+  }
+
+  // ==================== SLA BUSINESS CALENDAR APIS ====================
+  async getActiveSLABusinessCalendars() {
+    const response = await fetch(`${API_BASE_URL}/slabusinesscalendar/active`, {
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  async getSLABusinessCalendars(filters: Record<string, any> = {}) {
+    const cleanFilters: Record<string, any> = {};
+    Object.keys(filters).forEach((key) => {
+      if (filters[key] !== undefined && filters[key] !== null && filters[key] !== "") {
+        cleanFilters[key] = filters[key];
+      }
+    });
+    const params = new URLSearchParams(cleanFilters).toString();
+    const url = params ? `${API_BASE_URL}/slabusinesscalendar?${params}` : `${API_BASE_URL}/slabusinesscalendar`;
+    const response = await fetch(url, {
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  async getSLABusinessCalendarById(id: number | string) {
+    const response = await fetch(`${API_BASE_URL}/slabusinesscalendar/${id}`, {
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  async createSLABusinessCalendar(data: any) {
+    const response = await fetch(`${API_BASE_URL}/slabusinesscalendar`, {
+      method: "POST",
+      headers: this.getAuthHeaders(),
+      body: JSON.stringify(data),
+    });
+    return this.handleResponse(response);
+  }
+
+  async updateSLABusinessCalendar(id: number | string, data: any) {
+    const response = await fetch(`${API_BASE_URL}/slabusinesscalendar/${id}`, {
+      method: "PUT",
+      headers: this.getAuthHeaders(),
+      body: JSON.stringify(data),
+    });
+    return this.handleResponse(response);
+  }
+
+  async deleteSLABusinessCalendar(id: number | string) {
+    const response = await fetch(`${API_BASE_URL}/slabusinesscalendar/${id}`, {
+      method: "DELETE",
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  async updateSLABusinessCalendarStatus(id: number | string, isActive: boolean) {
+    const response = await fetch(`${API_BASE_URL}/slabusinesscalendar/${id}/status?isActive=${isActive}`, {
+      method: "PATCH",
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  async setDefaultSLABusinessCalendar(id: number | string) {
+    const response = await fetch(`${API_BASE_URL}/slabusinesscalendar/${id}/set-default`, {
+      method: "PATCH",
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  async getDefaultSLABusinessCalendar() {
+    const response = await fetch(`${API_BASE_URL}/slabusinesscalendar/default`, {
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  // ==================== SLA BUSINESS HOLIDAY APIS ====================
+  async createSLABusinessHoliday(data: any) {
+    const response = await fetch(`${API_BASE_URL}/slabusinessholiday`, {
+      method: "POST",
+      headers: this.getAuthHeaders(),
+      body: JSON.stringify(data),
+    });
+    return this.handleResponse(response);
+  }
+
+  async updateSLABusinessHoliday(id: number | string, data: any) {
+    const response = await fetch(`${API_BASE_URL}/slabusinessholiday/${id}`, {
+      method: "PUT",
+      headers: this.getAuthHeaders(),
+      body: JSON.stringify(data),
+    });
+    return this.handleResponse(response);
+  }
+
+  async deleteSLABusinessHoliday(id: number | string) {
+    const response = await fetch(`${API_BASE_URL}/slabusinessholiday/${id}`, {
+      method: "DELETE",
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  async getSLABusinessHolidayById(id: number | string) {
+    const response = await fetch(`${API_BASE_URL}/slabusinessholiday/${id}`, {
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  async updateSLABusinessHolidayStatus(id: number | string, isActive: boolean) {
+    const response = await fetch(`${API_BASE_URL}/slabusinessholiday/${id}/status?isActive=${isActive}`, {
+      method: "PATCH",
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  async getSLABusinessHolidaysByCalendar(businessCalendarId: number | string) {
+    const response = await fetch(`${API_BASE_URL}/slabusinessholiday/calendar/${businessCalendarId}`, {
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  async getActiveSLABusinessHolidaysByCalendar(businessCalendarId: number | string) {
+    const response = await fetch(`${API_BASE_URL}/slabusinessholiday/calendar/${businessCalendarId}/active`, {
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  // ==================== SLA ESCALATION PROCESS APIS ====================
+  async processSLAEscalationInstance(slaInstanceId: number | string) {
+    const response = await fetch(`${API_BASE_URL}/slaescalation/instance/${slaInstanceId}/process`, {
+      method: "POST",
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  async processDueSLAEscalation() {
+    const response = await fetch(`${API_BASE_URL}/slaescalation/process-due`, {
+      method: "POST",
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  async getSLAEscalationHistory(slaInstanceId: number | string) {
+    const response = await fetch(`${API_BASE_URL}/slaescalation/instance/${slaInstanceId}/history`, {
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  // ==================== SLA INSTANCE APIS ====================
+  async startSLAInstance(data: any) {
+    const response = await fetch(`${API_BASE_URL}/slainstance/start`, {
+      method: "POST",
+      headers: this.getAuthHeaders(),
+      body: JSON.stringify(data),
+    });
+    return this.handleResponse(response);
+  }
+
+  async completeSLAResponse(data: { slaInstanceId: number | string; completedAt?: string }) {
+    const response = await fetch(`${API_BASE_URL}/slainstance/complete-response`, {
+      method: "POST",
+      headers: this.getAuthHeaders(),
+      body: JSON.stringify(data),
+    });
+    return this.handleResponse(response);
+  }
+
+  async pauseSLAInstance(data: { slaInstanceId: number | string; reason?: string }) {
+    const response = await fetch(`${API_BASE_URL}/slainstance/pause`, {
+      method: "POST",
+      headers: this.getAuthHeaders(),
+      body: JSON.stringify(data),
+    });
+    return this.handleResponse(response);
+  }
+
+  async resumeSLAInstance(slaInstanceId: number | string) {
+    const response = await fetch(`${API_BASE_URL}/slainstance/resume/${slaInstanceId}`, {
+      method: "POST",
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  async resolveSLAInstance(data: { slaInstanceId: number | string; resolvedAt?: string }) {
+    const response = await fetch(`${API_BASE_URL}/slainstance/resolve`, {
+      method: "POST",
+      headers: this.getAuthHeaders(),
+      body: JSON.stringify(data),
+    });
+    return this.handleResponse(response);
+  }
+
+  async cancelSLAInstance(slaInstanceId: number | string) {
+    const response = await fetch(`${API_BASE_URL}/slainstance/cancel/${slaInstanceId}`, {
+      method: "POST",
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  async getSLAInstances(filters: Record<string, any> = {}) {
+    const cleanFilters: Record<string, any> = {};
+    Object.keys(filters).forEach((key) => {
+      if (filters[key] !== undefined && filters[key] !== null && filters[key] !== "") {
+        cleanFilters[key] = filters[key];
+      }
+    });
+    const params = new URLSearchParams(cleanFilters).toString();
+    const url = params ? `${API_BASE_URL}/slainstance?${params}` : `${API_BASE_URL}/slainstance`;
+    const response = await fetch(url, {
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  async getSLAInstanceById(id: number | string) {
+    const response = await fetch(`${API_BASE_URL}/slainstance/${id}`, {
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  async getSLAInstancesByEntity(entityType: string, entityId: number | string) {
+    const response = await fetch(`${API_BASE_URL}/slainstance/entity?entityType=${encodeURIComponent(entityType)}&entityId=${entityId}`, {
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  async getActiveSLAInstanceByEntity(entityType: string, entityId: number | string) {
+    const response = await fetch(`${API_BASE_URL}/slainstance/entity/active?entityType=${encodeURIComponent(entityType)}&entityId=${entityId}`, {
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  async getBreachedSLAInstances() {
+    const response = await fetch(`${API_BASE_URL}/slainstance/breached`, {
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  // ==================== SLA PAUSE APIS ====================
+  async getSLAPauseById(id: number | string) {
+    const response = await fetch(`${API_BASE_URL}/slapause/${id}`, {
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  async getSLAPauseByInstance(slaInstanceId: number | string) {
+    const response = await fetch(`${API_BASE_URL}/slapause/instance/${slaInstanceId}`, {
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  async getActiveSLAPauseByInstance(slaInstanceId: number | string) {
+    const response = await fetch(`${API_BASE_URL}/slapause/instance/${slaInstanceId}/active`, {
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  async getTotalPauseMinutesByInstance(slaInstanceId: number | string) {
+    const response = await fetch(`${API_BASE_URL}/slapause/instance/${slaInstanceId}/total-minutes`, {
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  // ==================== SUBSCRIPTION PLAN MODULE (ADD-ONS) ====================
+  async createSubscriptionPlanModule(data: any) {
+    const response = await fetch(`${API_BASE_URL}/subscriptionplanmodule`, {
+      method: "POST",
+      headers: this.getAuthHeaders(),
+      body: JSON.stringify(data),
+    });
+    return this.handleResponse(response);
+  }
+
+  async updateSubscriptionPlanModule(id: number | string, data: any) {
+    const response = await fetch(`${API_BASE_URL}/subscriptionplanmodule/${id}`, {
+      method: "PUT",
+      headers: this.getAuthHeaders(),
+      body: JSON.stringify(data),
+    });
+    return this.handleResponse(response);
+  }
+
+  async deleteSubscriptionPlanModule(id: number | string) {
+    const response = await fetch(`${API_BASE_URL}/subscriptionplanmodule/${id}`, {
+      method: "DELETE",
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  async getSubscriptionPlanModuleById(id: number | string) {
+    const response = await fetch(`${API_BASE_URL}/subscriptionplanmodule/${id}`, {
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  async updateSubscriptionPlanModuleStatus(id: number | string, isActive: boolean) {
+    const response = await fetch(`${API_BASE_URL}/subscriptionplanmodule/${id}/status?isActive=${isActive}`, {
+      method: "PATCH",
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  async searchSubscriptionPlanModules(filter: any = {}) {
+    const response = await fetch(`${API_BASE_URL}/subscriptionplanmodule/search`, {
+      method: "POST",
+      headers: this.getAuthHeaders(),
+      body: JSON.stringify(filter),
+    });
+    return this.handleResponse(response);
+  }
+
+  async getActiveSubscriptionPlanModules() {
+    const response = await fetch(`${API_BASE_URL}/subscriptionplanmodule/active`, {
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  async getSubscriptionPlanModuleByCode(code: string) {
+    const response = await fetch(`${API_BASE_URL}/subscriptionplanmodule/code/${encodeURIComponent(code)}`, {
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  async getSubscriptionPlanModuleByType(moduleType: number | string) {
+    const response = await fetch(`${API_BASE_URL}/subscriptionplanmodule/module-type/${moduleType}`, {
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  async getSubscriptionPlanModuleDashboard() {
+    const response = await fetch(`${API_BASE_URL}/subscriptionplanmodule/dashboard`, {
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  // ==================== SUBSCRIPTION PLAN PHRASE (FEATURE TREE) ====================
+  async createSubscriptionPlanPhrase(data: any[]) {
+    const response = await fetch(`${API_BASE_URL}/subscriptionplanphrase`, {
+      method: "POST",
+      headers: this.getAuthHeaders(),
+      body: JSON.stringify(data),
+    });
+    return this.handleResponse(response);
+  }
+
+  async getSubscriptionPlanPhrases(planId?: number | string) {
+    const url = planId ? `${API_BASE_URL}/subscriptionplanphrase?planId=${planId}` : `${API_BASE_URL}/subscriptionplanphrase`;
+    const response = await fetch(url, {
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  async updateSubscriptionPlanPhrase(id: number | string, data: any) {
+    const response = await fetch(`${API_BASE_URL}/subscriptionplanphrase/${id}`, {
+      method: "PUT",
+      headers: this.getAuthHeaders(),
+      body: JSON.stringify(data),
+    });
+    return this.handleResponse(response);
+  }
+
+  async deleteSubscriptionPlanPhrase(id: number | string) {
+    const response = await fetch(`${API_BASE_URL}/subscriptionplanphrase/${id}`, {
+      method: "DELETE",
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  async getSubscriptionPlanPhraseTree(planId: number | string) {
+    const response = await fetch(`${API_BASE_URL}/subscriptionplanphrase/tree/${planId}`, {
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  // ==================== SUBSCRIPTION MODULE USAGE (CONSUMPTION & TRACKING) ====================
+  async consumeSubscriptionModuleUsage(data: { customerAddonSubscriptionId: number; quantity: number; notes?: string }) {
+    const response = await fetch(`${API_BASE_URL}/subscriptionmoduleusage/consume`, {
+      method: "POST",
+      headers: this.getAuthHeaders(),
+      body: JSON.stringify(data),
+    });
+    return this.handleResponse(response);
+  }
+
+  async searchSubscriptionModuleUsage(filter: any = {}) {
+    const response = await fetch(`${API_BASE_URL}/subscriptionmoduleusage/search`, {
+      method: "POST",
+      headers: this.getAuthHeaders(),
+      body: JSON.stringify(filter),
+    });
+    return this.handleResponse(response);
+  }
+
+  async getSubscriptionModuleUsageById(id: number | string) {
+    const response = await fetch(`${API_BASE_URL}/subscriptionmoduleusage/${id}`, {
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  async getSubscriptionModuleUsageBySubscription(customerAddonSubscriptionId: number | string) {
+    const response = await fetch(`${API_BASE_URL}/subscriptionmoduleusage/subscription/${customerAddonSubscriptionId}`, {
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  async getLatestSubscriptionModuleUsage(customerAddonSubscriptionId: number | string) {
+    const response = await fetch(`${API_BASE_URL}/subscriptionmoduleusage/subscription/${customerAddonSubscriptionId}/latest`, {
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  async getSubscriptionModuleUsageSummary(customerAddonSubscriptionId: number | string) {
+    const response = await fetch(`${API_BASE_URL}/subscriptionmoduleusage/summary/${customerAddonSubscriptionId}`, {
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  // ==================== CUSTOMER ADD-ON SUBSCRIPTIONS ====================
+  async purchaseCustomerAddonSubscription(data: { customerId: number; userType: number; subscriptionPlanModuleId: number; paymentReference?: string | null }) {
+    const response = await fetch(`${API_BASE_URL}/customeraddonsubscription/purchase`, {
+      method: "POST",
+      headers: this.getAuthHeaders(),
+      body: JSON.stringify(data),
+    });
+    return this.handleResponse(response);
+  }
+
+  async getCustomerAddonSubscriptions(customerId: number | string, userType: number | string = 6) {
+    const response = await fetch(`${API_BASE_URL}/customeraddonsubscription/customer/${customerId}/${userType}`, {
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  async renewCustomerAddonSubscription(data: { id: number; paymentReference?: string | null }) {
+    const response = await fetch(`${API_BASE_URL}/customeraddonsubscription/renew`, {
+      method: "POST",
+      headers: this.getAuthHeaders(),
+      body: JSON.stringify(data),
+    });
+    return this.handleResponse(response);
+  }
+
+  async cancelCustomerAddonSubscription(id: number | string) {
+    const response = await fetch(`${API_BASE_URL}/customeraddonsubscription/cancel`, {
+      method: "POST",
+      headers: this.getAuthHeaders(),
+      body: JSON.stringify({ id }),
+    });
+    return this.handleResponse(response);
+  }
+
+  // ==================== JOB COMPLETION REPORTS ====================
+  private async handleDownloadReportResponse(response: Response, defaultFileName: string) {
+    if (response.status === 401) {
+      if (typeof window !== "undefined") {
+        triggerSessionExpired("/login");
+      }
+      throw new Error("Your session has expired. Please login again.");
+    }
+
+    if (!response.ok) {
+      let errorMessage = `Failed to download completion report (Status: ${response.status})`;
+      try {
+        const contentType = response.headers.get("content-type");
+        if (contentType && contentType.includes("application/json")) {
+          const errJson = await response.json();
+          errorMessage = errJson.message || errJson.error || errorMessage;
+        } else {
+          const errText = await response.text();
+          if (errText) {
+            try {
+              const parsed = JSON.parse(errText);
+              errorMessage = parsed.message || parsed.error || errText;
+            } catch {
+              errorMessage = errText;
+            }
+          }
+        }
+      } catch { }
+      showError(errorMessage);
+      throw new Error(errorMessage);
+    }
+
+    let fileName = defaultFileName;
+    const disposition = response.headers.get("content-disposition");
+    if (disposition) {
+      const utf8Match = disposition.match(/filename\*=UTF-8''([^;]+)/i);
+      const normalMatch = disposition.match(/filename="?([^";]+)"?/i);
+      const rawName = utf8Match ? decodeURIComponent(utf8Match[1]) : (normalMatch ? normalMatch[1] : null);
+      if (rawName) {
+        fileName = rawName.replace(/^["']|["']$/g, "").trim();
+      }
+    }
+
+    const contentType = (response.headers.get("content-type") || "").toLowerCase();
+    const blob = await response.blob();
+    let finalBlob = blob;
+    let finalFileName = fileName;
+
+    if (!contentType.includes("application/pdf")) {
+      try {
+        const text = await blob.text();
+        const trimmed = text.trim();
+
+        if (trimmed.startsWith("JVBERi0") || trimmed.startsWith("data:application/pdf;base64,")) {
+          const cleanBase64 = trimmed.replace(/^data:application\/pdf;base64,/, "");
+          const binary = atob(cleanBase64);
+          const bytes = new Uint8Array(binary.length);
+          for (let i = 0; i < binary.length; i++) {
+            bytes[i] = binary.charCodeAt(i);
+          }
+          finalBlob = new Blob([bytes], { type: "application/pdf" });
+          if (!finalFileName.toLowerCase().endsWith(".pdf")) {
+            finalFileName = finalFileName.replace(/\.[^/.]+$/, "") + ".pdf";
+          }
+        } else if (trimmed.startsWith("{") && trimmed.endsWith("}")) {
+          try {
+            const json = JSON.parse(trimmed);
+            const base64Data = json.imageBase64 || json.fileBase64 || json.base64 || json.data || json.content;
+            if (typeof base64Data === "string" && (base64Data.startsWith("JVBERi0") || base64Data.startsWith("data:application/pdf;base64,"))) {
+              const cleanBase64 = base64Data.replace(/^data:application\/pdf;base64,/, "");
+              const binary = atob(cleanBase64);
+              const bytes = new Uint8Array(binary.length);
+              for (let i = 0; i < binary.length; i++) {
+                bytes[i] = binary.charCodeAt(i);
+              }
+              finalBlob = new Blob([bytes], { type: "application/pdf" });
+              if (!finalFileName.toLowerCase().endsWith(".pdf")) {
+                finalFileName = finalFileName.replace(/\.[^/.]+$/, "") + ".pdf";
+              }
+            }
+          } catch { }
+        } else if (trimmed.startsWith("%PDF-")) {
+          finalBlob = new Blob([text], { type: "application/pdf" });
+          if (!finalFileName.toLowerCase().endsWith(".pdf")) {
+            finalFileName = finalFileName.replace(/\.[^/.]+$/, "") + ".pdf";
+          }
+        } else if (trimmed.startsWith("<!DOCTYPE") || trimmed.startsWith("<html")) {
+          finalBlob = new Blob([text], { type: "text/html" });
+          if (!finalFileName.toLowerCase().endsWith(".html")) {
+            finalFileName = finalFileName.replace(/\.[^/.]+$/, "") + ".html";
+          }
+        } else {
+          if (!finalFileName.includes(".")) {
+            finalFileName += ".pdf";
+          }
+        }
+      } catch {
+        // Fall back to original blob
+      }
+    }
+
+    if (contentType.includes("application/pdf") && !finalFileName.toLowerCase().endsWith(".pdf")) {
+      finalFileName += ".pdf";
+    }
+
+    return { blob: finalBlob, fileName: finalFileName };
+  }
+
+  async downloadJobCompletionReport(jobId: number | string) {
+    const token = localStorage.getItem("authToken");
+    const response = await fetch(`${API_BASE_URL}/jobs/${jobId}/completion-report`, {
+      method: "GET",
+      headers: {
+        ...(token && { Authorization: `Bearer ${token}` }),
+        Accept: "application/pdf, text/plain, application/octet-stream, */*",
+      },
+    });
+    return this.handleDownloadReportResponse(response, `Job_${jobId}_Completion_Report.pdf`);
+  }
+
+  async downloadCustomJobCompletionReport(jobId: number | string, data: JobCompletionReportPayload) {
+    const token = localStorage.getItem("authToken");
+    const response = await fetch(`${API_BASE_URL}/jobs/${jobId}/completion-report`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(token && { Authorization: `Bearer ${token}` }),
+        Accept: "application/pdf, text/plain, application/octet-stream, */*",
+      },
+      body: JSON.stringify(data),
+    });
+    return this.handleDownloadReportResponse(response, `Job_${jobId}_Completion_Report.pdf`);
+  }
+
+  // Load saved customization for the job (/api/jobs/{jobId}/completion-report/custom-data)
+  async getJobCompletionReportCustomData(
+    jobId: number | string
+  ): Promise<JobCompletionReportCustomDataResponse | null> {
+    try {
+      const response = await fetch(`${API_BASE_URL}/jobs/${jobId}/completion-report/custom-data`, {
+        method: "GET",
+        headers: {
+          ...this.getAuthHeaders(true),
+          Accept: "application/json, text/plain, */*",
+        },
+      });
+
+      if (response.ok) {
+        const contentType = response.headers.get("content-type") || "";
+        if (contentType.includes("application/json")) {
+          return await response.json();
+        }
+        const text = await response.text();
+        if (text) {
+          try {
+            return JSON.parse(text);
+          } catch {
+            return null;
+          }
+        }
+        return null;
+      }
+
+      if (response.status === 404) {
+        return null;
+      }
+
+      return this.handleResponse(response);
+    } catch (err) {
+      console.warn("Failed to load saved custom completion report data:", err);
+      return null;
+    }
+  }
+
+  // Save/replace custom report data (/api/jobs/{jobId}/completion-report/custom-data)
+  async saveJobCompletionReportCustomData(
+    jobId: number | string,
+    data: JobCompletionReportPayload
+  ): Promise<JobCompletionReportCustomDataResponse> {
+    const response = await fetch(`${API_BASE_URL}/jobs/${jobId}/completion-report/custom-data`, {
+      method: "PUT",
+      headers: {
+        ...this.getAuthHeaders(false),
+        Accept: "application/json, text/plain, */*",
+      },
+      body: JSON.stringify(data),
+    });
+
+    if (response.ok) {
+      const contentType = response.headers.get("content-type") || "";
+      if (contentType.includes("application/json")) {
+        return await response.json();
+      }
+      const text = await response.text();
+      if (text) {
+        try {
+          return JSON.parse(text);
+        } catch {
+          return { isSuccess: true, message: text, data } as any;
+        }
+      }
+      return { isSuccess: true, data } as any;
+    }
+
+    return this.handleResponse(response);
+  }
+
+
+  // ==================== AI ASSISTANT & RAG APIS ====================
+  async postAiChat(payload: { conversationId?: number | null; message: string }): Promise<AiChatResponse> {
+    const body: any = { message: payload.message };
+    if (payload.conversationId && payload.conversationId > 0) {
+      body.conversationId = payload.conversationId;
+    }
+    const response = await fetch(`${API_BASE_URL}/ai/chat`, {
+      method: "POST",
+      headers: {
+        ...this.getAuthHeaders(false),
+        Accept: "application/json, text/plain, */*",
+      },
+      body: JSON.stringify(body),
+    });
+
+    if (response.ok) {
+      const contentType = response.headers.get("content-type") || "";
+      if (contentType.includes("application/json")) {
+        return await response.json();
+      }
+      const text = await response.text();
+      if (text) {
+        try {
+          return JSON.parse(text);
+        } catch {
+          return { isSuccess: true, message: "Success", data: text, statusCode: 200 };
+        }
+      }
+      return { isSuccess: true, data: "", statusCode: 200 };
+    }
+
+    return this.handleResponse(response);
+  }
+
+  async getAiConversations(page: number = 1, pageSize: number = 20): Promise<{ isSuccess?: boolean; data?: AiConversation[]; items?: AiConversation[] } | any> {
+    const response = await fetch(`${API_BASE_URL}/ai/conversations?page=${page}&pageSize=${pageSize}`, {
+      method: "GET",
+      headers: {
+        ...this.getAuthHeaders(true),
+        Accept: "application/json, text/plain, */*",
+      },
+    });
+
+    if (response.ok) {
+      const contentType = response.headers.get("content-type") || "";
+      if (contentType.includes("application/json")) {
+        return await response.json();
+      }
+      const text = await response.text();
+      try {
+        return JSON.parse(text);
+      } catch {
+        return { isSuccess: true, data: [] };
+      }
+    }
+
+    return this.handleResponse(response);
+  }
+
+  async getAiConversationMessages(id: number | string, page: number = 1, pageSize: number = 50): Promise<{ isSuccess?: boolean; data?: AiMessage[]; items?: AiMessage[] } | any> {
+    const response = await fetch(`${API_BASE_URL}/ai/conversations/${id}/messages?page=${page}&pageSize=${pageSize}`, {
+      method: "GET",
+      headers: {
+        ...this.getAuthHeaders(true),
+        Accept: "application/json, text/plain, */*",
+      },
+    });
+
+    if (response.ok) {
+      const contentType = response.headers.get("content-type") || "";
+      if (contentType.includes("application/json")) {
+        return await response.json();
+      }
+      const text = await response.text();
+      try {
+        return JSON.parse(text);
+      } catch {
+        return { isSuccess: true, data: [] };
+      }
+    }
+
+    return this.handleResponse(response);
+  }
+
+  async deleteAiConversation(id: number | string): Promise<any> {
+    const response = await fetch(`${API_BASE_URL}/ai/conversations/${id}`, {
+      method: "DELETE",
+      headers: {
+        ...this.getAuthHeaders(true),
+        Accept: "application/json, text/plain, */*",
+      },
+    });
+
+    if (response.ok) {
+      const contentType = response.headers.get("content-type") || "";
+      if (contentType.includes("application/json")) {
+        return await response.json();
+      }
+      return { isSuccess: true };
+    }
+
+    return this.handleResponse(response);
+  }
+
+  async getAiTenantSettings(tenantId?: number | string | null): Promise<any> {
+    const query = tenantId ? `?tenantId=${tenantId}` : "";
+    const response = await fetch(`${API_BASE_URL}/ai/settings/tenant${query}`, {
+      method: "GET",
+      headers: {
+        ...this.getAuthHeaders(true),
+        Accept: "application/json, text/plain, */*",
+      },
+    });
+
+    if (response.ok) {
+      const contentType = response.headers.get("content-type") || "";
+      if (contentType.includes("application/json")) {
+        return await response.json();
+      }
+      const text = await response.text();
+      try {
+        return JSON.parse(text);
+      } catch {
+        return { isSuccess: true, data: null };
+      }
+    }
+
+    return this.handleResponse(response);
+  }
+
+  async updateAiTenantSettings(
+    tenantId: number | string | null | undefined,
+    data: { isEnabled: boolean; monthlyRequestLimit: number; maxRequestsPerMinute: number }
+  ): Promise<any> {
+    const query = tenantId ? `?tenantId=${tenantId}` : "";
+    const response = await fetch(`${API_BASE_URL}/ai/settings/tenant${query}`, {
+      method: "PUT",
+      headers: {
+        ...this.getAuthHeaders(false),
+        Accept: "application/json, text/plain, */*",
+      },
+      body: JSON.stringify(data),
+    });
+
+    if (response.ok) {
+      const contentType = response.headers.get("content-type") || "";
+      if (contentType.includes("application/json")) {
+        return await response.json();
+      }
+      return { isSuccess: true };
+    }
+
+    return this.handleResponse(response);
+  }
+
+  async getAiUsage(tenantId?: number | string | null): Promise<any> {
+    const query = tenantId ? `?tenantId=${tenantId}` : "";
+    const response = await fetch(`${API_BASE_URL}/ai/usage${query}`, {
+      method: "GET",
+      headers: {
+        ...this.getAuthHeaders(true),
+        Accept: "application/json, text/plain, */*",
+      },
+    });
+
+    if (response.ok) {
+      const contentType = response.headers.get("content-type") || "";
+      if (contentType.includes("application/json")) {
+        return await response.json();
+      }
+      const text = await response.text();
+      try {
+        return JSON.parse(text);
+      } catch {
+        return { isSuccess: true, data: null };
+      }
+    }
+
+    return this.handleResponse(response);
+  }
+
+  // ==================== AI BILLING & WALLET APIS ====================
+  async getAiBillingPlans(): Promise<{ isSuccess?: boolean; data?: AiPlan[] } | any> {
+    const response = await fetch(`${API_BASE_URL}/ai/billing/plans`, {
+      method: "GET",
+      headers: {
+        ...this.getAuthHeaders(true),
+        Accept: "application/json, text/plain, */*",
+      },
+    });
+
+    if (response.ok) {
+      const contentType = response.headers.get("content-type") || "";
+      if (contentType.includes("application/json")) {
+        return await response.json();
+      }
+      const text = await response.text();
+      try { return JSON.parse(text); } catch { return { isSuccess: true, data: [] }; }
+    }
+    return this.handleResponse(response);
+  }
+
+  async subscribeAiPlan(data: { planId: number; idempotencyKey?: string }): Promise<any> {
+    const response = await fetch(`${API_BASE_URL}/ai/billing/subscriptions`, {
+      method: "POST",
+      headers: {
+        ...this.getAuthHeaders(false),
+        Accept: "application/json, text/plain, */*",
+      },
+      body: JSON.stringify(data),
+    });
+
+    if (response.ok) {
+      const contentType = response.headers.get("content-type") || "";
+      if (contentType.includes("application/json")) {
+        return await response.json();
+      }
+      const text = await response.text();
+      try { return JSON.parse(text); } catch { return { isSuccess: true, data: null }; }
+    }
+    return this.handleResponse(response);
+  }
+
+  async topUpAiWallet(data: { amount: number; idempotencyKey?: string }): Promise<any> {
+    const response = await fetch(`${API_BASE_URL}/ai/billing/top-ups`, {
+      method: "POST",
+      headers: {
+        ...this.getAuthHeaders(false),
+        Accept: "application/json, text/plain, */*",
+      },
+      body: JSON.stringify(data),
+    });
+
+    if (response.ok) {
+      const contentType = response.headers.get("content-type") || "";
+      if (contentType.includes("application/json")) {
+        return await response.json();
+      }
+      const text = await response.text();
+      try { return JSON.parse(text); } catch { return { isSuccess: true, data: null }; }
+    }
+    return this.handleResponse(response);
+  }
+
+  async getAiWallet(): Promise<{ isSuccess?: boolean; data?: AiWallet } | any> {
+    const response = await fetch(`${API_BASE_URL}/ai/billing/wallet`, {
+      method: "GET",
+      headers: {
+        ...this.getAuthHeaders(true),
+        Accept: "application/json, text/plain, */*",
+      },
+    });
+
+    if (response.ok) {
+      const contentType = response.headers.get("content-type") || "";
+      if (contentType.includes("application/json")) {
+        return await response.json();
+      }
+      const text = await response.text();
+      try { return JSON.parse(text); } catch { return { isSuccess: true, data: null }; }
+    }
+    return this.handleResponse(response);
+  }
+
+  async getAiSubscription(): Promise<{ isSuccess?: boolean; data?: AiSubscription } | any> {
+    const response = await fetch(`${API_BASE_URL}/ai/billing/subscription`, {
+      method: "GET",
+      headers: {
+        ...this.getAuthHeaders(true),
+        Accept: "application/json, text/plain, */*",
+      },
+    });
+
+    if (response.ok) {
+      const contentType = response.headers.get("content-type") || "";
+      if (contentType.includes("application/json")) {
+        return await response.json();
+      }
+      const text = await response.text();
+      try { return JSON.parse(text); } catch { return { isSuccess: true, data: null }; }
+    }
+    return this.handleResponse(response);
+  }
+
+  async cancelAiSubscription(): Promise<any> {
+    const response = await fetch(`${API_BASE_URL}/ai/billing/subscription/cancel`, {
+      method: "POST",
+      headers: {
+        ...this.getAuthHeaders(false),
+        Accept: "application/json, text/plain, */*",
+      },
+      body: JSON.stringify({}),
+    });
+
+    if (response.ok) {
+      const contentType = response.headers.get("content-type") || "";
+      if (contentType.includes("application/json")) {
+        return await response.json();
+      }
+      return { isSuccess: true };
+    }
+    return this.handleResponse(response);
+  }
+
+  async getAiLedger(page: number = 1, pageSize: number = 50): Promise<{ isSuccess?: boolean; data?: AiLedgerEntry[]; items?: AiLedgerEntry[] } | any> {
+    const response = await fetch(`${API_BASE_URL}/ai/billing/ledger?page=${page}&pageSize=${pageSize}`, {
+      method: "GET",
+      headers: {
+        ...this.getAuthHeaders(true),
+        Accept: "application/json, text/plain, */*",
+      },
+    });
+
+    if (response.ok) {
+      const contentType = response.headers.get("content-type") || "";
+      if (contentType.includes("application/json")) {
+        return await response.json();
+      }
+      const text = await response.text();
+      try { return JSON.parse(text); } catch { return { isSuccess: true, data: [] }; }
+    }
+    return this.handleResponse(response);
+  }
+
+  async getAiBillingUsage(page: number = 1, pageSize: number = 50): Promise<{ isSuccess?: boolean; data?: AiBillingUsageEntry[]; items?: AiBillingUsageEntry[] } | any> {
+    const response = await fetch(`${API_BASE_URL}/ai/billing/usage?page=${page}&pageSize=${pageSize}`, {
+      method: "GET",
+      headers: {
+        ...this.getAuthHeaders(true),
+        Accept: "application/json, text/plain, */*",
+      },
+    });
+
+    if (response.ok) {
+      const contentType = response.headers.get("content-type") || "";
+      if (contentType.includes("application/json")) {
+        return await response.json();
+      }
+      const text = await response.text();
+      try { return JSON.parse(text); } catch { return { isSuccess: true, data: [] }; }
+    }
+    return this.handleResponse(response);
+  }
+
+  // ==================== AI BILLING ADMIN APIS ====================
+  async getAiTenantBillingUsage(tenantId: number | string, page: number = 1, pageSize: number = 50): Promise<any> {
+    const response = await fetch(`${API_BASE_URL}/ai/billing/admin/tenants/${tenantId}/usage?page=${page}&pageSize=${pageSize}`, {
+      method: "GET",
+      headers: {
+        ...this.getAuthHeaders(true),
+        Accept: "application/json, text/plain, */*",
+      },
+    });
+
+    if (response.ok) {
+      const contentType = response.headers.get("content-type") || "";
+      if (contentType.includes("application/json")) {
+        return await response.json();
+      }
+      const text = await response.text();
+      try { return JSON.parse(text); } catch { return { isSuccess: true, data: [] }; }
+    }
+    return this.handleResponse(response);
+  }
+
+  async reconcileAiUsage(tenantId: number | string, usageId: number | string, data: { reason: string; action?: string }): Promise<any> {
+    const response = await fetch(`${API_BASE_URL}/ai/billing/admin/tenants/${tenantId}/usage/${usageId}/reconcile`, {
+      method: "POST",
+      headers: {
+        ...this.getAuthHeaders(false),
+        Accept: "application/json, text/plain, */*",
+      },
+      body: JSON.stringify(data),
+    });
+
+    if (response.ok) {
+      const contentType = response.headers.get("content-type") || "";
+      if (contentType.includes("application/json")) {
+        return await response.json();
+      }
+      return { isSuccess: true };
+    }
+    return this.handleResponse(response);
+  }
+
+  async createAiBillingPlan(data: Partial<AiPlan>): Promise<any> {
+    const response = await fetch(`${API_BASE_URL}/ai/billing/admin/plans`, {
+      method: "POST",
+      headers: {
+        ...this.getAuthHeaders(false),
+        Accept: "application/json, text/plain, */*",
+      },
+      body: JSON.stringify(data),
+    });
+
+    if (response.ok) {
+      const contentType = response.headers.get("content-type") || "";
+      if (contentType.includes("application/json")) {
+        return await response.json();
+      }
+      return { isSuccess: true };
+    }
+    return this.handleResponse(response);
+  }
+
+  async createAiRateCard(data: Partial<AiRateCard>): Promise<any> {
+    const response = await fetch(`${API_BASE_URL}/ai/billing/admin/rate-cards`, {
+      method: "POST",
+      headers: {
+        ...this.getAuthHeaders(false),
+        Accept: "application/json, text/plain, */*",
+      },
+      body: JSON.stringify(data),
+    });
+
+    if (response.ok) {
+      const contentType = response.headers.get("content-type") || "";
+      if (contentType.includes("application/json")) {
+        return await response.json();
+      }
+      return { isSuccess: true };
+    }
+    return this.handleResponse(response);
+  }
 }
 export const apiService = new ApiService();
+
+export const triggerDownloadBlob = (blob: Blob, fileName: string) => {
+  const url = window.URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = fileName;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  setTimeout(() => window.URL.revokeObjectURL(url), 1000);
+};
+
+export const previewBlobInNewTab = (blob: Blob) => {
+  const url = window.URL.createObjectURL(blob);
+  window.open(url, "_blank");
+  setTimeout(() => window.URL.revokeObjectURL(url), 30000);
+};
+
