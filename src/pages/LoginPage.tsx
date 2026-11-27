@@ -17,6 +17,7 @@ import { showError, showSuccess } from "../services/toast";
 import PrivateFooter from "../components/Privatefooter";
 import { apiService } from "../services/api";
 import CountryCodeSelect from "../components/CountryCodeSelect";
+import TechnicianDeviceModal from "../components/device/TechnicianDeviceModal";
 
 const LoginPage = () => {
   const {
@@ -25,6 +26,10 @@ const LoginPage = () => {
     loginWithEmailOtp,
     requestPasswordReset,
     isLoading,
+    deviceChallenge,
+    setDeviceChallenge,
+    completeTechnicianDeviceLogin,
+    cancelDeviceChallenge,
   } = useAuth();
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
@@ -141,7 +146,7 @@ const LoginPage = () => {
           response = await loginWithEmailOtp(formData.email, formData.otp);
         }
 
-        if (!response?.isSuccess) {
+        if (!response) {
           return;
         }
 
@@ -713,6 +718,42 @@ const LoginPage = () => {
         </main>
       </div>
       {/* <PrivateFooter /> */}
+
+      {deviceChallenge && (
+        <TechnicianDeviceModal
+          isOpen={Boolean(deviceChallenge)}
+          onClose={async () => {
+            await cancelDeviceChallenge();
+          }}
+          mode={deviceChallenge.type}
+          initialMessage={deviceChallenge.message}
+          email={deviceChallenge.email}
+          token={deviceChallenge.token}
+          userData={deviceChallenge.user}
+          activeDevice={deviceChallenge.activeDevice}
+          onSuccess={async (t, u) => {
+            // Integration Doc: After setup, sign in again from the registered device to receive the normal application JWT
+            if (deviceChallenge?.loginCredentials) {
+              const creds = deviceChallenge.loginCredentials;
+              if (creds.type === "password" && creds.email && creds.password) {
+                await cancelDeviceChallenge();
+                showSuccess("Device setup complete. Signing in...");
+                await login(creds.email, creds.password);
+                return;
+              } else if (creds.type === "mobile-otp" && creds.mobile) {
+                await cancelDeviceChallenge();
+                showSuccess("Device setup complete! Please verify OTP to sign in.");
+                return;
+              } else if (creds.type === "email-otp" && creds.email) {
+                await cancelDeviceChallenge();
+                showSuccess("Device setup complete! Please verify OTP to sign in.");
+                return;
+              }
+            }
+            await completeTechnicianDeviceLogin(t, u);
+          }}
+        />
+      )}
     </>
   );
 };

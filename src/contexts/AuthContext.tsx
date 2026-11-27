@@ -3,6 +3,25 @@ import { apiService } from "../services/api";
 import { showError, showSuccess } from "../services/toast";
 import { useNavigate } from "react-router-dom";
 import { clearAuthSession, getAuthSession, saveAuthSession } from "../services/mobileStorage";
+import { deviceService } from "../services/deviceService";
+import type { TechnicianDevice } from "../types/device";
+
+export interface DeviceChallengeState {
+  type: "initial-register" | "different-device" | "inactive" | "pending";
+  message?: string;
+  email?: string;
+  token?: string;
+  setupToken?: string;
+  user?: any;
+  activeDevice?: TechnicianDevice | null;
+  loginCredentials?: {
+    email?: string;
+    password?: string;
+    mobile?: string;
+    otp?: string;
+    type: "password" | "mobile-otp" | "email-otp";
+  };
+}
 interface User {
   userRoleName: string;
   id: string;
@@ -53,6 +72,10 @@ interface AuthContextType {
   verifyOtp: (email: string, otp: string, purpose: string) => Promise<boolean>;
   resendOtp: (email: string, purpose: string) => Promise<boolean>;
   isLoading: boolean;
+  deviceChallenge: DeviceChallengeState | null;
+  setDeviceChallenge: (challenge: DeviceChallengeState | null) => void;
+  completeTechnicianDeviceLogin: (token?: string, user?: any) => Promise<boolean>;
+  cancelDeviceChallenge: () => Promise<void>;
 }
 
 export const roleRoutes: Record<string, string> = {
@@ -90,6 +113,7 @@ const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
 }) => {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [deviceChallenge, setDeviceChallenge] = useState<DeviceChallengeState | null>(null);
   const Navigate = useNavigate();
 
   // roleRoutes.ts
@@ -124,8 +148,261 @@ const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     };
   }, []);
 
+  const completeLoginSession = async (token: string, u: any): Promise<boolean> => {
+    const userData: User = {
+      id: u.id,
+      email: u.email,
+      role: u.role,
+      firstName: u.firstName,
+      lastName: u.lastName,
+      isEmailVerified: u.isEmailVerified,
+      isPhoneVerified: u.isPhoneVerified,
+      userRoleName: u.userRoleName,
+      vendorId: u?.vendorId,
+      clientId: u?.clientId,
+      vendorType: u?.vendorType,
+      profileImage: u?.profileImage,
+      currencySymbol: u?.baseCurrencySymbol,
+      currency: u?.currency,
+      currentConversionRate: u?.currentConversionRate,
+      MainCurrencySymbol: u?.currencySymbol,
+      customerId: u?.customerId,
+      displayName: u?.displayName,
+      displayEmail: u?.displayEmail,
+      displayDesignation: u?.displayDesignation,
+      displayLogoUrl: u?.displayLogoUrl,
+      displayCustomLogoUrl: u?.displayCustomLogoUrl,
+      displayDarkLogoUrl: u?.displayDarkLogoUrl,
+      token: token,
+      tenantId: u?.tenantId,
+      preferredLanguage: u?.preferredLanguage,
+      userTypeName: u?.userTypeName,
+      SuperAdminMode: u.userRoleName === "SuperAdmin",
+      planDaysLeft: u.userRoleName === "SuperAdmin" ? true : u?.planDaysLeft,
+      isPlanActive: u.userRoleName === "SuperAdmin" ? 1000000 : u?.isPlanActive,
+    };
 
-  // const { i18n } = useTranslation();
+    setUser(userData);
+    await saveAuthSession(token, userData);
+    const route = roleRoutes[u.userRoleName] || "/";
+    Navigate(route);
+    return true;
+  };
+
+  const handleDeviceCheck = async (
+    token: string,
+    u: any,
+    loginEmail?: string
+  ): Promise<boolean> => {
+    // 1. Robust Technician Role Detection
+    const roleValues = [
+      u?.userRoleName,
+      u?.role,
+      u?.userTypeName,
+      u?.userRole,
+      u?.roleName,
+      ...(Array.isArray(u?.roles) ? u.roles : []),
+    ]
+      .filter(Boolean)
+      .map((r: any) => String(r).toLowerCase().replace(/[\s_-]/g, ""));
+
+    let tokenRole = "";
+    if (token) {
+      try {
+        const parts = token.split(".");
+        if (parts.length === 3) {
+          const payload = JSON.parse(atob(parts[1]));
+          tokenRole = String(
+            payload["http://schemas.microsoft.com/ws/2008/06/identity/claims/role"] ||
+            payload.role ||
+            payload.UserRole ||
+            payload.userRoleName ||
+            ""
+          ).toLowerCase().replace(/[\s_-]/g, "");
+        }
+      } catch (e) {
+        // ignore jwt decode error
+      }
+    }
+
+    const isTechnician =
+      roleValues.some((r) => r === "fieldtechnician" || r === "technician" || r.includes("technician")) ||
+      tokenRole === "fieldtechnician" ||
+      tokenRole === "technician" ||
+      tokenRole.includes("technician");
+
+    console.log("[AuthContext] isTechnician check:", {
+      roleValues,
+      tokenRole,
+      isTechnician,
+    });
+
+    // Non-technician users proceed directly to their role dashboard
+    if (!isTechnician) {
+      await completeLoginSession(token, u);
+      return true;
+    }
+
+    // FieldTechnician user: Validate device with backend using token
+    try {
+      const deviceId = await deviceService.getDeviceIdentifier();
+      const valRes = await apiService.technicianValidateDevice(deviceId, token);
+
+      if (valRes?.data?.isDifferentDevice || valRes?.data?.isUnregistered) {
+        setDeviceChallenge({
+          type: "different-device",
+          message:
+            valRes?.message ||
+            "You are attempting to log in from a different device. Your account is currently registered with another device. Please provide a reason for changing your device.",
+          email: loginEmail || u?.email,
+          token,
+          user: u,
+          activeDevice: valRes?.data?.activeDevice || null,
+        });
+        return false;
+      } else if (
+        valRes?.data?.isNoDeviceRegistered ||
+        valRes?.data?.requiresRegistration ||
+        valRes?.data?.isRegistered === false
+      ) {
+        setDeviceChallenge({
+          type: "initial-register",
+          message:
+            valRes?.message ||
+            "Please register your device to proceed with technician authentication.",
+          email: loginEmail || u?.email,
+          token,
+          user: u,
+        });
+        return false;
+      } else if (valRes?.data?.isInactive) {
+        setDeviceChallenge({
+          type: "inactive",
+          message:
+            valRes?.message ||
+            "Your registered device has been deactivated. Please contact your administrator.",
+          email: loginEmail || u?.email,
+        });
+        await clearAuthSession();
+        return false;
+      } else if (valRes?.data?.isPending) {
+        setDeviceChallenge({
+          type: "pending",
+          message:
+            valRes?.message ||
+            "A device replacement request is currently pending administrator approval.",
+          email: loginEmail || u?.email,
+        });
+        await clearAuthSession();
+        return false;
+      }
+    } catch (valErr: any) {
+      console.warn("technicianValidateDevice check:", valErr);
+      const errMsg = (valErr?.message || "").toLowerCase();
+      const errData = valErr?.response?.data || valErr?.response;
+      const isDiff =
+        errData?.isDifferentDevice ||
+        errData?.differentDevice ||
+        errMsg.includes("different device") ||
+        errMsg.includes("another device");
+      const isUnregistered =
+        errData?.isUnregistered ||
+        errData?.requiresRegistration ||
+        errData?.isRegistered === false ||
+        errMsg.includes("not registered") ||
+        errMsg.includes("no device is registered") ||
+        errMsg.includes("no device") ||
+        valErr?.status === 404 ||
+        valErr?.statusCode === 404;
+      const isInactive =
+        errData?.isInactive || errMsg.includes("inactive") || errMsg.includes("deactivated");
+      const isPending =
+        errData?.isPending || errMsg.includes("pending");
+
+      if (isDiff) {
+        setDeviceChallenge({
+          type: "different-device",
+          message:
+            valErr?.message ||
+            "You are attempting to log in from a different device. Your account is currently registered with another device. Please provide a reason for changing your device.",
+          email: loginEmail || u?.email,
+          token,
+          user: u,
+          activeDevice: errData?.activeDevice || null,
+        });
+        return false;
+      }
+
+      if (isUnregistered) {
+        setDeviceChallenge({
+          type: "initial-register",
+          message:
+            valErr?.message ||
+            "Please register your device to proceed with technician authentication.",
+          email: loginEmail || u?.email,
+          token,
+          user: u,
+        });
+        return false;
+      }
+
+      if (isInactive) {
+        setDeviceChallenge({
+          type: "inactive",
+          message:
+            valErr?.message ||
+            "Your registered device has been deactivated. Please contact your administrator.",
+          email: loginEmail || u?.email,
+        });
+        await clearAuthSession();
+        return false;
+      }
+
+      if (isPending) {
+        setDeviceChallenge({
+          type: "pending",
+          message:
+            valErr?.message ||
+            "A device replacement request is currently pending administrator approval.",
+          email: loginEmail || u?.email,
+        });
+        await clearAuthSession();
+        return false;
+      }
+
+      // Default technician device challenge fallback
+      setDeviceChallenge({
+        type: "initial-register",
+        message: valErr?.message || "Please register your device to proceed with technician authentication.",
+        email: loginEmail || u?.email,
+        token,
+        user: u,
+      });
+      return false;
+    }
+
+    await completeLoginSession(token, u);
+    return true;
+  };
+
+  const cancelDeviceChallenge = async (): Promise<void> => {
+    setDeviceChallenge(null);
+    setUser(null);
+    await clearAuthSession();
+  };
+
+  const completeTechnicianDeviceLogin = async (token?: string, u?: any): Promise<boolean> => {
+    const finalToken = token || deviceChallenge?.token;
+    const finalUser = u || deviceChallenge?.user;
+    if (finalToken && finalUser) {
+      await completeLoginSession(finalToken, finalUser);
+      setDeviceChallenge(null);
+      return true;
+    }
+    setDeviceChallenge(null);
+    return false;
+  };
+
   const login = async (
     email: string,
     password: string,
@@ -136,65 +413,95 @@ const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       const response = await apiService.login(email, password, rememberMe);
 
       if (response.statusCode === 200) {
+        // Doc Integration Guide: Branch on data.requiresDeviceSetup
+        if (response.data?.requiresDeviceSetup) {
+          const setupToken = response.data.setupToken;
+          const reason =
+            response.data.reason ||
+            response.message ||
+            "Credentials verified. Complete device setup, then sign in again.";
+
+          // Do not treat as completed application login. Do not store setup token in session.
+          setDeviceChallenge({
+            type: "initial-register",
+            message: reason,
+            email,
+            token: setupToken,
+            setupToken,
+            user: response.data?.user || null,
+            loginCredentials: {
+              email,
+              password,
+              type: "password",
+            },
+          });
+          return false;
+        }
+
         const { token, user } = response.data;
 
-        const userData: User = {
-          id: user.id,
-          email: user.email,
-          role: user.role,
-          firstName: user.firstName,
-          lastName: user.lastName,
-          isEmailVerified: user.isEmailVerified,
-          isPhoneVerified: user.isPhoneVerified,
-          userRoleName: user.userRoleName,
-          vendorId: user?.vendorId,
-          clientId: user?.clientId,
-          vendorType: user?.vendorType,
-          profileImage: user?.profileImage,
-          currencySymbol: user?.baseCurrencySymbol,
-          currency: user?.currency,
-          currentConversionRate: user?.currentConversionRate,
-          MainCurrencySymbol: user?.currencySymbol,
-          customerId: user?.customerId,
-          displayName: user?.displayName,
-          displayEmail: user?.displayEmail,
-          displayDesignation: user?.displayDesignation,
-          displayLogoUrl: user?.displayLogoUrl,
-          displayCustomLogoUrl: user?.displayCustomLogoUrl,
-          displayDarkLogoUrl: user?.displayDarkLogoUrl,
-          token: token,
-          tenantId: user?.tenantId,
-          preferredLanguage: user?.preferredLanguage,
-          userTypeName:user?.userTypeName,
-          SuperAdminMode: user.userRoleName === "SuperAdmin" ? true : false,
-          planDaysLeft: user.userRoleName === "SuperAdmin" ? true : user?.planDaysLeft,
-          isPlanActive: user.userRoleName === "SuperAdmin" ? 1000000 : user?.isPlanActive,
+        // Save session in storage immediately so subsequent calls are authorized
+        await saveAuthSession(token, user);
 
+        if (response.data?.requiresDeviceRegistration) {
+          setDeviceChallenge({
+            type: "initial-register",
+            message: response.message || "Please register your device to continue.",
+            email,
+            token,
+            user,
+          });
+          return false;
+        }
 
-        };
+        if (response.data?.isDifferentDevice || response.data?.differentDevice) {
+          setDeviceChallenge({
+            type: "different-device",
+            message:
+              response.message ||
+              "You are attempting to log in from a different device. Your account is currently registered with another device. Please provide a reason for changing your device.",
+            email,
+            token,
+            user,
+            activeDevice: response.data?.activeDevice || null,
+          });
+          return false;
+        }
 
-        setUser(userData);
-
-        // i18n.changeLanguage(user?.preferredLanguage ? user?.preferredLanguage : "en");
-
-        // Inside login success handling
-        await saveAuthSession(token, userData);
-
-        // Pick route by role
-        const route = roleRoutes[user.userRoleName] || "/"; // fallback route
-        Navigate(route);
-
-        return true;
-        return true;
+        return await handleDeviceCheck(token, user, email);
       } else {
-        // Show error if status code is not 200
-        showSuccess(
-          response.message || "Login failed. Please check your credentials.",
-        );
+        showError(response.message || "Login failed. Please check your credentials.");
         return false;
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error("Login error:", error);
+      if (error?.isDeviceChallenge) {
+        const errData = error?.response?.data;
+        const errMsg = error?.message || "";
+        const isDiff =
+          errData?.isDifferentDevice ||
+          errMsg.toLowerCase().includes("different device");
+        const isInactive =
+          errData?.isInactive || errMsg.toLowerCase().includes("inactive");
+        const isPending =
+          errData?.isPending || errMsg.toLowerCase().includes("pending");
+
+        setDeviceChallenge({
+          type: isDiff
+            ? "different-device"
+            : isInactive
+              ? "inactive"
+              : isPending
+                ? "pending"
+                : "initial-register",
+          message: errMsg,
+          email,
+          token: error?.response?.data?.token,
+          user: error?.response?.data?.user,
+          activeDevice: errData?.activeDevice || null,
+        });
+        return false;
+      }
       return false;
     } finally {
       setIsLoading(false);
@@ -210,64 +517,94 @@ const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       const response = await apiService.loginWithOtpByMobile(mobile, otp);
 
       if (response.statusCode === 200) {
+        // Doc Integration Guide: Branch on data.requiresDeviceSetup
+        if (response.data?.requiresDeviceSetup) {
+          const setupToken = response.data.setupToken;
+          const reason =
+            response.data.reason ||
+            response.message ||
+            "Credentials verified. Complete device setup, then sign in again.";
+
+          // Do not treat as completed application login. Do not store setup token in session.
+          setDeviceChallenge({
+            type: "initial-register",
+            message: reason,
+            email: mobile,
+            token: setupToken,
+            setupToken,
+            user: response.data?.user || null,
+            loginCredentials: {
+              mobile,
+              otp,
+              type: "mobile-otp",
+            },
+          });
+          return false;
+        }
+
         const { token, user } = response.data;
-        const userData: User = {
-          id: user.id,
-          email: user.email,
-          role: user.role,
-          firstName: user.firstName,
-          lastName: user.lastName,
-          isEmailVerified: user.isEmailVerified,
-          isPhoneVerified: user.isPhoneVerified,
-          userRoleName: user.userRoleName,
-          vendorId: user?.vendorId,
-          clientId: user?.clientId,
-          vendorType: user?.vendorType,
-          profileImage: user?.profileImage,
-          currencySymbol: user?.baseCurrencySymbol,
-          currency: user?.currency,
-          currentConversionRate: user?.currentConversionRate,
-          MainCurrencySymbol: user?.currencySymbol,
-          customerId: user?.customerId,
-          displayName: user?.displayName,
-          displayEmail: user?.displayEmail,
-          displayDesignation: user?.displayDesignation,
-          displayLogoUrl: user?.displayLogoUrl,
-          displayCustomLogoUrl: user?.displayCustomLogoUrl,
-          displayDarkLogoUrl: user?.displayDarkLogoUrl,
-          token: token,
-                    userTypeName:user?.userTypeName,
 
-          tenantId: user?.tenantId,
-          preferredLanguage: user?.preferredLanguage,
-          SuperAdminMode: user.userRoleName === "SuperAdmin" ? true : false,
-          planDaysLeft: user.userRoleName === "SuperAdmin" ? true : user?.planDaysLeft,
-          isPlanActive: user.userRoleName === "SuperAdmin" ? 1000000 : user?.isPlanActive,
+        await saveAuthSession(token, user);
 
+        if (response.data?.requiresDeviceRegistration) {
+          setDeviceChallenge({
+            type: "initial-register",
+            message: response.message || "Please register your device to continue.",
+            email: mobile,
+            token,
+            user,
+          });
+          return false;
+        }
 
-        };
+        if (response.data?.isDifferentDevice || response.data?.differentDevice) {
+          setDeviceChallenge({
+            type: "different-device",
+            message:
+              response.message ||
+              "You are attempting to log in from a different device. Your account is currently registered with another device. Please provide a reason for changing your device.",
+            email: mobile,
+            token,
+            user,
+            activeDevice: response.data?.activeDevice || null,
+          });
+          return false;
+        }
 
-        setUser(userData);
-        // Inside login success handling
-        // i18n.changeLanguage(user?.preferredLanguage ? user?.preferredLanguage : "en");
-
-        await saveAuthSession(token, userData);
-
-        // Pick route by role
-        const route = roleRoutes[user.userRoleName] || "/"; // fallback route
-        Navigate(route);
-
-        return true;
-        return true;
+        return await handleDeviceCheck(token, user, mobile);
       } else {
-        // Show error if status code is not 200
-        showSuccess(
-          response.message || "Login failed. Please check your credentials.",
-        );
+        showError(response.message || "Login failed. Please check your credentials.");
         return false;
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error("Login error:", error);
+      if (error?.isDeviceChallenge) {
+        const errData = error?.response?.data;
+        const errMsg = error?.message || "";
+        const isDiff =
+          errData?.isDifferentDevice ||
+          errMsg.toLowerCase().includes("different device");
+        const isInactive =
+          errData?.isInactive || errMsg.toLowerCase().includes("inactive");
+        const isPending =
+          errData?.isPending || errMsg.toLowerCase().includes("pending");
+
+        setDeviceChallenge({
+          type: isDiff
+            ? "different-device"
+            : isInactive
+              ? "inactive"
+              : isPending
+                ? "pending"
+                : "initial-register",
+          message: errMsg,
+          email: mobile,
+          token: error?.response?.data?.token,
+          user: error?.response?.data?.user,
+          activeDevice: errData?.activeDevice || null,
+        });
+        return false;
+      }
       return false;
     } finally {
       setIsLoading(false);
@@ -283,63 +620,95 @@ const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       const response = await apiService.loginWithEmailOtp(email, otp);
 
       if (response.statusCode === 200) {
+        // Doc Integration Guide: Branch on data.requiresDeviceSetup
+        if (response.data?.requiresDeviceSetup) {
+          const setupToken = response.data.setupToken;
+          const reason =
+            response.data.reason ||
+            response.message ||
+            "Credentials verified. Complete device setup, then sign in again.";
+
+          // Do not treat as completed application login. Do not store setup token in session.
+          setDeviceChallenge({
+            type: "initial-register",
+            message: reason,
+            email,
+            token: setupToken,
+            setupToken,
+            user: response.data?.user || null,
+            loginCredentials: {
+              email,
+              otp,
+              type: "email-otp",
+            },
+          });
+          return false;
+        }
+
         const { token, user } = response.data;
-        const userData: User = {
-          id: user.id,
-          email: user.email,
-          role: user.role,
-          firstName: user.firstName,
-          lastName: user.lastName,
-          isEmailVerified: user.isEmailVerified,
-          isPhoneVerified: user.isPhoneVerified,
-          userRoleName: user.userRoleName,
-          vendorId: user?.vendorId,
-          clientId: user?.clientId,
-          vendorType: user?.vendorType,
-          profileImage: user?.profileImage,
-          currencySymbol: user?.baseCurrencySymbol,
-          currency: user?.currency,
-          currentConversionRate: user?.currentConversionRate,
-          MainCurrencySymbol: user?.currencySymbol,
-          customerId: user?.customerId,
-          displayName: user?.displayName,
-          displayEmail: user?.displayEmail,
-          displayDesignation: user?.displayDesignation,
-          displayLogoUrl: user?.displayLogoUrl,
-          displayCustomLogoUrl: user?.displayCustomLogoUrl,
-          displayDarkLogoUrl: user?.displayDarkLogoUrl,
-          token: token,
-          tenantId: user?.tenantId,
-                    userTypeName:user?.userTypeName,
 
-          preferredLanguage: user?.preferredLanguage,
-          SuperAdminMode: user.userRoleName === "SuperAdmin" ? true : false,
-          planDaysLeft: user.userRoleName === "SuperAdmin" ? true : user?.planDaysLeft,
-          isPlanActive: user.userRoleName === "SuperAdmin" ? 1000000 : user?.isPlanActive
-        };
+        // Save session in storage immediately so subsequent calls are authorized
+        await saveAuthSession(token, user);
 
-        setUser(userData);
-        // Inside login success handling
+        if (response.data?.requiresDeviceRegistration) {
+          setDeviceChallenge({
+            type: "initial-register",
+            message: response.message || "Please register your device to continue.",
+            email,
+            token,
+            user,
+          });
+          return false;
+        }
 
-        // i18n.changeLanguage(user?.preferredLanguage ? user?.preferredLanguage : "en");
+        if (response.data?.isDifferentDevice || response.data?.differentDevice) {
+          setDeviceChallenge({
+            type: "different-device",
+            message:
+              response.message ||
+              "You are attempting to log in from a different device. Your account is currently registered with another device. Please provide a reason for changing your device.",
+            email,
+            token,
+            user,
+            activeDevice: response.data?.activeDevice || null,
+          });
+          return false;
+        }
 
-        await saveAuthSession(token, userData);
-
-        // Pick route by role
-        const route = roleRoutes[user.userRoleName] || "/"; // fallback route
-        Navigate(route);
-
-        return true;
-        return true;
+        return await handleDeviceCheck(token, user, email);
       } else {
-        // Show error if status code is not 200
-        showSuccess(
-          response.message || "Login failed. Please check your credentials.",
-        );
+        showError(response.message || "Login failed. Please check your credentials.");
         return false;
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error("Login error:", error);
+      if (error?.isDeviceChallenge) {
+        const errData = error?.response?.data;
+        const errMsg = error?.message || "";
+        const isDiff =
+          errData?.isDifferentDevice ||
+          errMsg.toLowerCase().includes("different device");
+        const isInactive =
+          errData?.isInactive || errMsg.toLowerCase().includes("inactive");
+        const isPending =
+          errData?.isPending || errMsg.toLowerCase().includes("pending");
+
+        setDeviceChallenge({
+          type: isDiff
+            ? "different-device"
+            : isInactive
+              ? "inactive"
+              : isPending
+                ? "pending"
+                : "initial-register",
+          message: errMsg,
+          email,
+          token: error?.response?.data?.token,
+          user: error?.response?.data?.user,
+          activeDevice: errData?.activeDevice || null,
+        });
+        return false;
+      }
       return false;
     } finally {
       setIsLoading(false);
@@ -417,6 +786,10 @@ const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     verifyOtp,
     resendOtp,
     isLoading,
+    deviceChallenge,
+    setDeviceChallenge,
+    completeTechnicianDeviceLogin,
+    cancelDeviceChallenge,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

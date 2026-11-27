@@ -37,6 +37,7 @@ import {
     User2,
     Lock,
     MapPin,
+    Smartphone,
 } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
 import { useTheme } from "../contexts/ThemeContext";
@@ -82,6 +83,7 @@ import DayPlannerPage from "./DayPlannerPage";
 import BottomNavigation from "../components/layout/BottomNavigation";
 import { getLocalDateTime } from "../services/utils";
 import CountryCurrencySelector from "../services/currencyButton";
+import TechnicianDeviceHistory from "../components/device/TechnicianDeviceHistory";
 
 const locales = { "en-US": enUS };
 
@@ -930,6 +932,17 @@ const FieldTechnicianDashboard = () => {
                                         </div>
                                         <div className="px-4 py-2 border-b border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700 custom:hover:bg-gray-100">
                                             <button onClick={() => {
+                                                navigate(`/technician/device`);
+                                                setUserMenuOpen(false); // ✅ close dropdown
+                                            }} className="flex items-center gap-2 ">
+                                                <Smartphone className="w-4 h-4 text-blue-600" />
+                                                <p className="text-sm font-semibold text-gray-900 dark:text-gray-100 custom:text-custom-text">
+                                                    Registered Device
+                                                </p>
+                                            </button>
+                                        </div>
+                                        <div className="px-4 py-2 border-b border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700 custom:hover:bg-gray-100">
+                                            <button onClick={() => {
                                                 navigate(`/admin/settings`, { state: { isEditable: "security" } });
                                                 setUserMenuOpen(false); // ✅ close dropdown
                                             }} className="flex items-center gap-2 ">
@@ -1137,6 +1150,7 @@ const FieldTechnicianDashboard = () => {
                             element={<DayPlannerPage userRole="FieldTechnician" hideVendorFilter={true} />}
                         />
                         <Route path="/products" element={<ProductManagement />} />
+                        <Route path="/device" element={<TechnicianDeviceHistory />} />
                     </Routes>
                 </main>
                 <PrivateFooter />

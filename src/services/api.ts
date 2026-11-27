@@ -1,5 +1,7 @@
 import { showError } from "./toast";
 import { triggerSessionExpired } from "./sessionExpiry";
+import { deviceService } from "./deviceService";
+import type { DeviceInfoPayload, TechnicianDevice } from "../types/device";
 import type { JobCompletionReportPayload, JobCompletionReportCustomDataResponse } from "../types/jobCompletionReport";
 import type { AiChatResponse, AiConversation, AiMessage, AiTenantSettings, AiUsage } from "../types/aiChat";
 import type { AiPlan, AiSubscription, AiBillingCheckoutResponse, AiWallet, AiLedgerEntry, AiBillingUsageEntry, AiRateCard } from "../types/aiBilling";
@@ -10,8 +12,8 @@ export const PayStack = 'pk_test_803e85209844cd703842a9f6fef3b7d8ef5153df'
 
 const API_BASE_URL = `${BASE_URL}/api`
 class ApiService {
-  private getAuthHeaders(skipJson: boolean = false): HeadersInit {
-    const token = localStorage.getItem('authToken') || localStorage.getItem('token');
+  private getAuthHeaders(skipJson: boolean = false, customToken?: string): HeadersInit {
+    const token = customToken || localStorage.getItem('authToken') || localStorage.getItem('token');
     return {
       ...(!skipJson && { "Content-Type": "application/json" }), // add JSON header unless skipJson is true
       ...(token && { Authorization: `Bearer ${token}` }),
@@ -58,18 +60,20 @@ class ApiService {
       let errorMessage = "";
 
       const url = response.url || "";
+      const isDeviceApi = url.toLowerCase().includes("/techniciandevice/");
       const isLoginOrAuth =
-        isAuthRequest ||
-        url.includes("/auth/login") ||
-        url.includes("/auth/login-mobile-otp") ||
-        url.includes("/auth/login-email-otp") ||
-        url.includes("/auth/register") ||
-        url.includes("/auth/verify-otp") ||
-        url.includes("/auth/resend-otp") ||
-        url.includes("/auth/forgot-password") ||
-        url.includes("/auth/reset-password") ||
-        url.includes("/google-login") ||
-        (typeof window !== "undefined" && window.location.pathname === "/login");
+        !isDeviceApi &&
+        (isAuthRequest ||
+          url.includes("/auth/login") ||
+          url.includes("/auth/login-mobile-otp") ||
+          url.includes("/auth/login-email-otp") ||
+          url.includes("/auth/register") ||
+          url.includes("/auth/verify-otp") ||
+          url.includes("/auth/resend-otp") ||
+          url.includes("/auth/forgot-password") ||
+          url.includes("/auth/reset-password") ||
+          url.includes("/google-login") ||
+          (typeof window !== "undefined" && window.location.pathname === "/login"));
 
       switch (response.status) {
         case 400: {
@@ -84,7 +88,9 @@ class ApiService {
         }
 
         case 401:
-          if (isLoginOrAuth) {
+          if (isDeviceApi) {
+            errorMessage = data?.message || data?.error || "Device unauthorized. Please verify authentication.";
+          } else if (isLoginOrAuth) {
             // Login or authentication failed: show the actual error message from server
             errorMessage =
               data?.message ||
@@ -134,10 +140,32 @@ class ApiService {
             data?.error ||
             `Something went wrong`;
       }
-      if (response.status !== 402) {
+
+      const isDeviceChallenge =
+        isDeviceApi ||
+        Boolean(data?.requiresDeviceRegistration) ||
+        Boolean(data?.isDifferentDevice) ||
+        Boolean(data?.differentDevice) ||
+        Boolean(data?.deviceStatus) ||
+        (typeof errorMessage === "string" &&
+          (errorMessage.toLowerCase().includes("different device") ||
+            errorMessage.toLowerCase().includes("device is not registered") ||
+            errorMessage.toLowerCase().includes("device not registered") ||
+            errorMessage.toLowerCase().includes("no device is registered") ||
+            errorMessage.toLowerCase().includes("device inactive") ||
+            errorMessage.toLowerCase().includes("replacement is pending") ||
+            errorMessage.toLowerCase().includes("device replacement")));
+
+      if (response.status !== 402 && !isDeviceChallenge) {
         showError(errorMessage);
       }
-      throw new Error(errorMessage);
+
+      const error: any = new Error(errorMessage);
+      error.response = data;
+      error.status = response.status;
+      error.statusCode = response.status;
+      error.isDeviceChallenge = isDeviceChallenge;
+      throw error;
     }
 
     return data;
@@ -171,32 +199,203 @@ class ApiService {
 
 
   // Auth APIs
-  async login(email: string, password: string, rememberMe: boolean = false) {
+  async login(
+    email: string,
+    password: string,
+    rememberMe: boolean = false,
+    deviceIdentifier?: string,
+    deviceInfo?: DeviceInfoPayload
+  ) {
+    const finalIdentifier = deviceIdentifier || (await deviceService.getDeviceIdentifier());
+    const finalDeviceInfo = deviceInfo || (await deviceService.getDeviceInfo());
+
     const response = await fetch(`${API_BASE_URL}/auth/login`, {
       method: 'POST',
       headers: this.getAuthHeaders(),
-      body: JSON.stringify({ email, password, rememberMe })
+      body: JSON.stringify({
+        email,
+        password,
+        rememberMe,
+        deviceIdentifier: finalIdentifier,
+        deviceInfo: finalDeviceInfo,
+      }),
     });
+
+    console.log("response login ", response)
     return this.handleResponse(response, true);
   }
 
+  async loginWithOtpByMobile(
+    mobile: string,
+    otp: string,
+    deviceIdentifier?: string,
+    deviceInfo?: DeviceInfoPayload
+  ) {
+    const finalIdentifier = deviceIdentifier || (await deviceService.getDeviceIdentifier());
+    const finalDeviceInfo = deviceInfo || (await deviceService.getDeviceInfo());
 
-  async loginWithOtpByMobile(mobile: string, otp: string) {
     const response = await fetch(`${API_BASE_URL}/auth/login-mobile-otp`, {
       method: 'POST',
       headers: this.getAuthHeaders(),
-      body: JSON.stringify({ emailOrMobile: String(mobile), otp: otp })
+      body: JSON.stringify({
+        emailOrMobile: String(mobile),
+        otp: otp,
+        deviceIdentifier: finalIdentifier,
+        deviceInfo: finalDeviceInfo,
+      }),
     });
     return this.handleResponse(response, true);
   }
 
-  async loginWithEmailOtp(email: string, otp: string) {
+  async loginWithEmailOtp(
+    email: string,
+    otp: string,
+    deviceIdentifier?: string,
+    deviceInfo?: DeviceInfoPayload
+  ) {
+    const finalIdentifier = deviceIdentifier || (await deviceService.getDeviceIdentifier());
+    const finalDeviceInfo = deviceInfo || (await deviceService.getDeviceInfo());
+
     const response = await fetch(`${API_BASE_URL}/auth/login-email-otp`, {
       method: 'POST',
       headers: this.getAuthHeaders(),
-      body: JSON.stringify({ emailOrMobile: email, otp: otp })
+      body: JSON.stringify({
+        emailOrMobile: email,
+        otp: otp,
+        deviceIdentifier: finalIdentifier,
+        deviceInfo: finalDeviceInfo,
+      }),
     });
     return this.handleResponse(response, true);
+  }
+
+  // Technician Device APIs (SRS Section 9 & Swagger Schema)
+  async technicianSetupDevice(deviceData?: Partial<TechnicianDevice>, setupToken?: string) {
+    const finalIdentifier = deviceData?.deviceIdentifier || (await deviceService.getDeviceIdentifier());
+    const finalDeviceInfo = await deviceService.getDeviceInfo();
+
+    const payload = {
+      deviceIdentifier: finalIdentifier,
+      serialNumber: deviceData?.serialNumber !== undefined ? deviceData.serialNumber : finalDeviceInfo.serialNumber,
+      imei1: deviceData?.imei1 !== undefined ? deviceData.imei1 : finalDeviceInfo.imei1,
+      imei2: deviceData?.imei2 !== undefined ? deviceData.imei2 : finalDeviceInfo.imei2,
+      deviceNumber: deviceData?.deviceNumber !== undefined ? deviceData.deviceNumber : finalDeviceInfo.deviceNumber,
+      deviceBrand: deviceData?.deviceBrand || finalDeviceInfo.deviceBrand || "Android",
+      deviceModel: deviceData?.deviceModel || finalDeviceInfo.deviceModel || "Mobile Device",
+      operatingSystem: (deviceData?.operatingSystem || finalDeviceInfo.operatingSystem) === "iOS" ? "iOS" : "Android",
+      osVersion: deviceData?.osVersion || finalDeviceInfo.osVersion || "14",
+      appVersion: deviceData?.appVersion || finalDeviceInfo.appVersion || "1.0.0",
+    };
+
+    const response = await fetch(`${API_BASE_URL}/techniciandevice/setup`, {
+      method: 'POST',
+      headers: this.getAuthHeaders(false, setupToken),
+      body: JSON.stringify(payload),
+    });
+    console.log("response setup device", response);
+    return this.handleResponse(response);
+  }
+
+  async technicianRegisterDevice(deviceData: Partial<TechnicianDevice>, token?: string) {
+    const payload = {
+      deviceIdentifier: deviceData.deviceIdentifier || "",
+      serialNumber: deviceData.serialNumber || null,
+      imei1: deviceData.imei1 || null,
+      imei2: deviceData.imei2 || null,
+      deviceNumber: deviceData.deviceNumber || null,
+      deviceBrand: deviceData.deviceBrand || "Android",
+      deviceModel: deviceData.deviceModel || "Mobile Device",
+      operatingSystem: deviceData.operatingSystem === "iOS" ? "iOS" : "Android",
+      osVersion: deviceData.osVersion || "14",
+      appVersion: deviceData.appVersion || "1.0.0",
+    };
+
+    const response = await fetch(`${API_BASE_URL}/techniciandevice/register`, {
+      method: 'POST',
+      headers: this.getAuthHeaders(false, token),
+      body: JSON.stringify(payload),
+    });
+    console.log("response register ", response)
+
+    return this.handleResponse(response);
+  }
+
+  async technicianValidateDevice(deviceIdentifier: string, token?: string) {
+    const response = await fetch(`${API_BASE_URL}/techniciandevice/validate`, {
+      method: 'POST',
+      headers: this.getAuthHeaders(false, token),
+      body: JSON.stringify({ deviceIdentifier }),
+    });
+    console.log("response validate ", response)
+
+    return this.handleResponse(response);
+  }
+
+  async technicianRequestDeviceChange(payload: {
+    replacementReason: string;
+    remarks?: string | null;
+  }, token?: string) {
+    const response = await fetch(`${API_BASE_URL}/techniciandevice/requestchange`, {
+      method: 'POST',
+      headers: this.getAuthHeaders(false, token),
+      body: JSON.stringify({
+        replacementReason: payload.replacementReason,
+        remarks: payload.remarks || null,
+      }),
+    });
+    return this.handleResponse(response);
+  }
+
+  async technicianCompleteDeviceChange(payload: {
+    requestId: number | string;
+    deviceIdentifier: string;
+    deviceBrand: string;
+    deviceModel: string;
+    operatingSystem: string;
+    osVersion: string;
+    appVersion: string;
+    serialNumber?: string | null;
+    imei1?: string | null;
+    imei2?: string | null;
+    deviceNumber?: string | null;
+  }, token?: string) {
+    const bodyPayload = {
+      requestId: Number(payload.requestId) || 0,
+      deviceIdentifier: payload.deviceIdentifier,
+      serialNumber: payload.serialNumber || null,
+      imei1: payload.imei1 || null,
+      imei2: payload.imei2 || null,
+      deviceNumber: payload.deviceNumber || null,
+      deviceBrand: payload.deviceBrand || "Android",
+      deviceModel: payload.deviceModel || "Mobile Device",
+      operatingSystem: payload.operatingSystem === "iOS" ? "iOS" : "Android",
+      osVersion: payload.osVersion || "14",
+      appVersion: payload.appVersion || "1.0.0",
+    };
+
+    const response = await fetch(`${API_BASE_URL}/techniciandevice/completechange`, {
+      method: 'POST',
+      headers: this.getAuthHeaders(false, token),
+      body: JSON.stringify(bodyPayload),
+    });
+    return this.handleResponse(response);
+  }
+
+  async technicianGetCurrentDevice(token?: string) {
+    const response = await fetch(`${API_BASE_URL}/techniciandevice/getcurrent`, {
+      method: 'GET',
+      headers: this.getAuthHeaders(false, token),
+    });
+    return this.handleResponse(response);
+  }
+
+  async technicianGetDeviceHistory(technicianId?: string | number, token?: string) {
+    const query = technicianId ? `?technicianId=${technicianId}` : '';
+    const response = await fetch(`${API_BASE_URL}/techniciandevice/gethistory${query}`, {
+      method: 'GET',
+      headers: this.getAuthHeaders(false, token),
+    });
+    return this.handleResponse(response);
   }
 
   async register(userData: any) {
