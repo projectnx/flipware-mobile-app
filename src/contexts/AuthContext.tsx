@@ -247,8 +247,25 @@ const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     try {
       const deviceId = await deviceService.getDeviceIdentifier();
       const valRes = await apiService.technicianValidateDevice(deviceId, token);
+      const valData = valRes?.data || {};
+      const valMsg = String(valRes?.message || "").toLowerCase();
+      const serverActiveId = valData?.activeDevice?.deviceIdentifier || valData?.deviceIdentifier;
+      const isIdentifierMismatch =
+        Boolean(serverActiveId && serverActiveId !== deviceId);
 
-      if (valRes?.data?.isDifferentDevice || valRes?.data?.isUnregistered) {
+      if (
+        valData?.isDifferentDevice ||
+        valData?.differentDevice ||
+        valData?.isUnregistered ||
+        valData?.isValid === false ||
+        valData?.isMatch === false ||
+        valData?.isMatched === false ||
+        valData?.deviceMatched === false ||
+        valData?.isAllowed === false ||
+        isIdentifierMismatch ||
+        valMsg.includes("different device") ||
+        valMsg.includes("another device")
+      ) {
         setDeviceChallenge({
           type: "different-device",
           message:
@@ -257,13 +274,17 @@ const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
           email: loginEmail || u?.email,
           token,
           user: u,
-          activeDevice: valRes?.data?.activeDevice || null,
+          activeDevice: valData?.activeDevice || null,
         });
         return false;
       } else if (
-        valRes?.data?.isNoDeviceRegistered ||
-        valRes?.data?.requiresRegistration ||
-        valRes?.data?.isRegistered === false
+        valData?.isNoDeviceRegistered ||
+        valData?.requiresRegistration ||
+        valData?.requiresDeviceSetup ||
+        valData?.isRegistered === false ||
+        valRes?.isSuccess === false ||
+        valMsg.includes("not registered") ||
+        valMsg.includes("no device")
       ) {
         setDeviceChallenge({
           type: "initial-register",
@@ -275,7 +296,7 @@ const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
           user: u,
         });
         return false;
-      } else if (valRes?.data?.isInactive) {
+      } else if (valData?.isInactive) {
         setDeviceChallenge({
           type: "inactive",
           message:
@@ -285,7 +306,7 @@ const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
         });
         await clearAuthSession();
         return false;
-      } else if (valRes?.data?.isPending) {
+      } else if (valData?.isPending) {
         setDeviceChallenge({
           type: "pending",
           message:

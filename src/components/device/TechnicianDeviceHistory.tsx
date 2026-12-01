@@ -25,6 +25,7 @@ import { format } from "date-fns";
 export const TechnicianDeviceHistory: React.FC = () => {
   const { user } = useAuth();
   const [currentDevice, setCurrentDevice] = useState<TechnicianDevice | null>(null);
+  const [localDevice, setLocalDevice] = useState<TechnicianDevice | null>(null);
   const [history, setHistory] = useState<TechnicianDeviceChangeRequest[]>([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -34,17 +35,37 @@ export const TechnicianDeviceHistory: React.FC = () => {
   const loadDeviceData = async () => {
     setLoading(true);
     try {
-      // 1. Fetch current active device
+      // 1. Always fetch THIS physical phone's live hardware info first
+      const localInfo = await deviceService.getDeviceInfo(true);
+      const liveLocalDevice: TechnicianDevice = {
+        deviceIdentifier: localInfo.deviceIdentifier,
+        deviceBrand: localInfo.deviceBrand,
+        deviceModel: localInfo.deviceModel,
+        operatingSystem: localInfo.operatingSystem,
+        osVersion: localInfo.osVersion,
+        appVersion: localInfo.appVersion,
+        serialNumber: localInfo.serialNumber,
+        deviceNumber: localInfo.deviceNumber,
+        isActive: true,
+        status: "Active",
+        registrationDate: new Date().toISOString(),
+      };
+      setLocalDevice(liveLocalDevice);
+
+      // 2. Fetch server-registered device for comparison
+      let serverDevice: TechnicianDevice | null = null;
       try {
         const currentRes = await apiService.technicianGetCurrentDevice();
         if (currentRes?.data) {
-          setCurrentDevice(currentRes.data);
+          serverDevice = currentRes.data;
         }
       } catch (err) {
         console.warn("Could not fetch current device from server:", err);
       }
 
-      // 2. Fetch device replacement and registration history
+      setCurrentDevice(serverDevice);
+
+      // 3. Fetch device replacement and registration history
       try {
         const historyRes = await apiService.technicianGetDeviceHistory(user?.id);
         if (Array.isArray(historyRes?.data)) {
@@ -54,24 +75,6 @@ export const TechnicianDeviceHistory: React.FC = () => {
         }
       } catch (err) {
         console.warn("Could not fetch device history from server:", err);
-      }
-
-      // If current device wasn't returned from server, fallback to local device info for display
-      if (!currentDevice) {
-        const localInfo = await deviceService.getDeviceInfo();
-        setCurrentDevice({
-          deviceIdentifier: localInfo.deviceIdentifier,
-          deviceBrand: localInfo.deviceBrand,
-          deviceModel: localInfo.deviceModel,
-          operatingSystem: localInfo.operatingSystem,
-          osVersion: localInfo.osVersion,
-          appVersion: localInfo.appVersion,
-          serialNumber: localInfo.serialNumber,
-          deviceNumber: localInfo.deviceNumber,
-          isActive: true,
-          status: "Active",
-          registrationDate: new Date().toISOString(),
-        });
       }
     } catch (err) {
       console.error("Error loading device information:", err);
@@ -151,85 +154,140 @@ export const TechnicianDeviceHistory: React.FC = () => {
         </div>
       </div>
 
-      {/* Current Active Registered Device Card */}
-      <div className="rounded-3xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-6 shadow-sm">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 mb-4 border-b border-gray-100 dark:border-gray-800 gap-3">
-          <div className="flex items-center gap-3">
-            <div className="flex items-center justify-center w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400">
-              <Smartphone className="w-6 h-6" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2.5">
-                <h2 className="text-lg font-bold text-gray-900 dark:text-white">
-                  {currentDevice?.deviceBrand || "Current Device"} {currentDevice?.deviceModel || ""}
-                </h2>
-                {getStatusBadge(currentDevice?.status, currentDevice?.isActive)}
+      {/* Current Phone Mismatch Alert */}
+      {localDevice &&
+        currentDevice &&
+        localDevice.deviceIdentifier !== currentDevice.deviceIdentifier && (
+          <div className="rounded-3xl border border-amber-200 dark:border-amber-800 bg-amber-50/80 dark:bg-amber-950/40 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-start gap-3">
+              <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+              <div>
+                <h3 className="text-sm font-bold text-amber-900 dark:text-amber-200">
+                  Different Physical Device Detected
+                </h3>
+                <p className="text-xs text-amber-800 dark:text-amber-300 mt-1">
+                  This phone is <span className="font-semibold">{localDevice.deviceBrand} {localDevice.deviceModel}</span>{" "}
+                  ({localDevice.operatingSystem} {localDevice.osVersion}) with ID{" "}
+                  <code className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-900/60">
+                    {localDevice.deviceIdentifier}
+                  </code>
+                  , while your account is registered to{" "}
+                  <span className="font-semibold">{currentDevice.deviceBrand} {currentDevice.deviceModel}</span>.
+                </p>
               </div>
-              <p className="text-xs text-gray-500 dark:text-gray-400">
-                Primary Authorized Field Device
-              </p>
             </div>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
-          <div className="p-3.5 rounded-2xl bg-gray-50 dark:bg-gray-950/60 border border-gray-100 dark:border-gray-800">
-            <span className="text-gray-500 dark:text-gray-400">Operating System</span>
-            <p className="font-semibold text-gray-900 dark:text-white mt-1">
-              {currentDevice?.operatingSystem || "Android"} (v{currentDevice?.osVersion || "14"})
-            </p>
-          </div>
-
-          <div className="p-3.5 rounded-2xl bg-gray-50 dark:bg-gray-950/60 border border-gray-100 dark:border-gray-800">
-            <span className="text-gray-500 dark:text-gray-400">App Version</span>
-            <p className="font-semibold text-gray-900 dark:text-white mt-1">
-              v{currentDevice?.appVersion || "1.0.0"}
-            </p>
-          </div>
-
-          <div className="p-3.5 rounded-2xl bg-gray-50 dark:bg-gray-950/60 border border-gray-100 dark:border-gray-800">
-            <span className="text-gray-500 dark:text-gray-400">Registered On</span>
-            <p className="font-semibold text-gray-900 dark:text-white mt-1">
-              {currentDevice?.registrationDate
-                ? format(new Date(currentDevice.registrationDate), "dd MMM yyyy")
-                : "Active"}
-            </p>
-          </div>
-
-          <div className="p-3.5 rounded-2xl bg-gray-50 dark:bg-gray-950/60 border border-gray-100 dark:border-gray-800">
-            <span className="text-gray-500 dark:text-gray-400">SIM / Phone</span>
-            <p className="font-semibold text-gray-900 dark:text-white mt-1">
-              {currentDevice?.deviceNumber || "Not Specified"}
-            </p>
-          </div>
-        </div>
-
-        {/* Device ID and Serial info */}
-        <div className="mt-4 pt-4 border-t border-gray-100 dark:border-gray-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-gray-500 dark:text-gray-400 font-medium">Device Identifier:</span>
-            <code className="px-2.5 py-1 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 font-mono text-[11px]">
-              {currentDevice?.deviceIdentifier || "Verified Application ID"}
-            </code>
             <button
               type="button"
-              onClick={() => setShowQrModal(true)}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 dark:bg-blue-950/60 dark:text-blue-300 dark:hover:bg-blue-900/60 font-semibold text-[11px] transition ml-1"
+              onClick={handleRequestChange}
+              className="h-10 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs whitespace-nowrap transition flex-shrink-0"
             >
-              <QrCode className="w-3.5 h-3.5" />
-              <span>View QR</span>
+              Switch To This Device
             </button>
           </div>
-          {currentDevice?.serialNumber && (
-            <div className="flex items-center gap-2">
-              <span className="text-gray-500 dark:text-gray-400 font-medium">Serial No:</span>
-              <span className="font-mono text-gray-800 dark:text-gray-200">
-                {currentDevice.serialNumber}
-              </span>
+        )}
+
+      {/* Current Physical Device Card (Always reflects THIS phone's live hardware) */}
+      {(() => {
+        const isMatched =
+          Boolean(localDevice?.deviceIdentifier) &&
+          Boolean(currentDevice?.deviceIdentifier) &&
+          localDevice?.deviceIdentifier === currentDevice?.deviceIdentifier;
+        const displayDevice: TechnicianDevice | null = localDevice
+          ? {
+              ...localDevice,
+              ...(isMatched && currentDevice
+                ? {
+                    registrationDate: currentDevice.registrationDate,
+                    deviceNumber: currentDevice.deviceNumber,
+                    serialNumber: currentDevice.serialNumber,
+                    status: currentDevice.status,
+                    isActive: currentDevice.isActive,
+                  }
+                : { status: currentDevice ? "Pending" : "Active" }),
+            }
+          : currentDevice;
+
+        return (
+          <div className="rounded-3xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-6 shadow-sm">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 mb-4 border-b border-gray-100 dark:border-gray-800 gap-3">
+              <div className="flex items-center gap-3">
+                <div className="flex items-center justify-center w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400">
+                  <Smartphone className="w-6 h-6" />
+                </div>
+                <div>
+                  <div className="flex items-center gap-2.5">
+                    <h2 className="text-lg font-bold text-gray-900 dark:text-white">
+                      {displayDevice?.deviceBrand || "Current Device"} {displayDevice?.deviceModel || ""}
+                    </h2>
+                    {getStatusBadge(displayDevice?.status, displayDevice?.isActive)}
+                  </div>
+                  <p className="text-xs text-gray-500 dark:text-gray-400">
+                    Current Physical Mobile Device
+                  </p>
+                </div>
+              </div>
             </div>
-          )}
-        </div>
-      </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
+              <div className="p-3.5 rounded-2xl bg-gray-50 dark:bg-gray-950/60 border border-gray-100 dark:border-gray-800">
+                <span className="text-gray-500 dark:text-gray-400">Operating System</span>
+                <p className="font-semibold text-gray-900 dark:text-white mt-1">
+                  {displayDevice?.operatingSystem || "Android"} (v{displayDevice?.osVersion || "14"})
+                </p>
+              </div>
+
+              <div className="p-3.5 rounded-2xl bg-gray-50 dark:bg-gray-950/60 border border-gray-100 dark:border-gray-800">
+                <span className="text-gray-500 dark:text-gray-400">App Version</span>
+                <p className="font-semibold text-gray-900 dark:text-white mt-1">
+                  v{displayDevice?.appVersion || "1.0.0"}
+                </p>
+              </div>
+
+              <div className="p-3.5 rounded-2xl bg-gray-50 dark:bg-gray-950/60 border border-gray-100 dark:border-gray-800">
+                <span className="text-gray-500 dark:text-gray-400">Registered On</span>
+                <p className="font-semibold text-gray-900 dark:text-white mt-1">
+                  {displayDevice?.registrationDate
+                    ? format(new Date(displayDevice.registrationDate), "dd MMM yyyy")
+                    : "Active"}
+                </p>
+              </div>
+
+              <div className="p-3.5 rounded-2xl bg-gray-50 dark:bg-gray-950/60 border border-gray-100 dark:border-gray-800">
+                <span className="text-gray-500 dark:text-gray-400">SIM / Phone</span>
+                <p className="font-semibold text-gray-900 dark:text-white mt-1">
+                  {displayDevice?.deviceNumber || "Not Specified"}
+                </p>
+              </div>
+            </div>
+
+            {/* Device ID and Serial info */}
+            <div className="mt-4 pt-4 border-t border-gray-100 dark:border-gray-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-gray-500 dark:text-gray-400 font-medium">Device Identifier:</span>
+                <code className="px-2.5 py-1 rounded-lg bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 font-mono text-[11px]">
+                  {displayDevice?.deviceIdentifier || "Verified Application ID"}
+                </code>
+                <button
+                  type="button"
+                  onClick={() => setShowQrModal(true)}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 dark:bg-blue-950/60 dark:text-blue-300 dark:hover:bg-blue-900/60 font-semibold text-[11px] transition ml-1"
+                >
+                  <QrCode className="w-3.5 h-3.5" />
+                  <span>View QR</span>
+                </button>
+              </div>
+              {displayDevice?.serialNumber && (
+                <div className="flex items-center gap-2">
+                  <span className="text-gray-500 dark:text-gray-400 font-medium">Serial No:</span>
+                  <span className="font-mono text-gray-800 dark:text-gray-200">
+                    {displayDevice.serialNumber}
+                  </span>
+                </div>
+              )}
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Screen 5: Device Replacement & Registration History Audit Table */}
       <div className="rounded-3xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-6 shadow-sm">
@@ -352,7 +410,7 @@ export const TechnicianDeviceHistory: React.FC = () => {
             <div className="inline-block p-4 bg-white rounded-2xl shadow-inner border border-gray-200 mx-auto">
               <img
                 src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(
-                  currentDevice?.deviceIdentifier || "Flipware-Device"
+                  localDevice?.deviceIdentifier || currentDevice?.deviceIdentifier || "Flipware-Device"
                 )}`}
                 alt="Device QR Code"
                 className="w-48 h-48 object-contain"
@@ -360,7 +418,7 @@ export const TechnicianDeviceHistory: React.FC = () => {
             </div>
 
             <div className="mt-4 p-2.5 rounded-xl bg-gray-50 dark:bg-gray-800 text-gray-700 dark:text-gray-300 font-mono text-[11px] break-all">
-              {currentDevice?.deviceIdentifier}
+              {localDevice?.deviceIdentifier || currentDevice?.deviceIdentifier}
             </div>
 
             <button

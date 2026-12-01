@@ -43,7 +43,6 @@ export const TechnicianDeviceModal: React.FC<TechnicianDeviceModalProps> = ({
   email,
   token,
   userData,
-  activeDevice: propActiveDevice,
   onSuccess,
 }) => {
   // Step state within the modal
@@ -54,10 +53,10 @@ export const TechnicianDeviceModal: React.FC<TechnicianDeviceModalProps> = ({
   const [loading, setLoading] = useState(false);
   const [deviceInfo, setDeviceInfo] = useState<DeviceInfoPayload>({
     deviceIdentifier: "",
-    serialNumber: "",
-    imei1: "",
-    imei2: "",
-    deviceNumber: "",
+    serialNumber: null,
+    imei1: null,
+    imei2: null,
+    deviceNumber: null,
     deviceBrand: "Android",
     deviceModel: "Mobile Device",
     operatingSystem: "Android",
@@ -65,7 +64,6 @@ export const TechnicianDeviceModal: React.FC<TechnicianDeviceModalProps> = ({
     appVersion: "1.0.0",
   });
 
-  const [activeDevice, setActiveDevice] = useState<TechnicianDevice | null>(propActiveDevice || null);
   const [selectedReason, setSelectedReason] = useState<ReplacementReason>("Lost Device");
   const [remarks, setRemarks] = useState("");
   const [remarksError, setRemarksError] = useState("");
@@ -80,7 +78,7 @@ export const TechnicianDeviceModal: React.FC<TechnicianDeviceModalProps> = ({
     description: "Your device is now activated. You can continue to your field dashboard.",
   });
 
-  // Load hardware/OS device info on modal open
+  // Load hardware/OS device info on modal open (autofill mobile-fetched fields only; leave manual inputs empty)
   useEffect(() => {
     if (!isOpen) return;
 
@@ -89,7 +87,13 @@ export const TechnicianDeviceModal: React.FC<TechnicianDeviceModalProps> = ({
       try {
         const info = await deviceService.getDeviceInfo(true);
         if (isMounted) {
-          setDeviceInfo(info);
+          setDeviceInfo({
+            ...info,
+            serialNumber: "",
+            imei1: "",
+            imei2: "",
+            deviceNumber: "",
+          });
         }
       } catch (err) {
         console.error("Error gathering device info:", err);
@@ -143,22 +147,22 @@ export const TechnicianDeviceModal: React.FC<TechnicianDeviceModalProps> = ({
     setLoading(true);
 
     try {
-      // Save any optional extra fields entered by user
-      await deviceService.saveExtraFields({
-        serialNumber: deviceInfo.serialNumber,
-        imei1: deviceInfo.imei1,
-        imei2: deviceInfo.imei2,
-        deviceNumber: deviceInfo.deviceNumber,
-      });
+      const submissionInfo: Partial<TechnicianDevice> = {
+        ...deviceInfo,
+        serialNumber: deviceInfo.serialNumber?.trim() || null,
+        imei1: deviceInfo.imei1?.trim() || null,
+        imei2: deviceInfo.imei2?.trim() || null,
+        deviceNumber: deviceInfo.deviceNumber?.trim() || null,
+      };
 
       // Call POST /api/techniciandevice/setup (or fallback to register)
       let res: any;
       try {
-        res = await apiService.technicianSetupDevice(deviceInfo, token);
+        res = await apiService.technicianSetupDevice(submissionInfo, token);
       } catch (apiErr: any) {
         console.warn("technicianSetupDevice notice, trying technicianRegisterDevice:", apiErr);
         try {
-          res = await apiService.technicianRegisterDevice(deviceInfo, token);
+          res = await apiService.technicianRegisterDevice(submissionInfo, token);
         } catch (regErr: any) {
           console.warn("technicianRegisterDevice fallback notice:", regErr);
         }
@@ -217,31 +221,18 @@ export const TechnicianDeviceModal: React.FC<TechnicianDeviceModalProps> = ({
     setLoading(true);
 
     try {
-      await deviceService.saveExtraFields({
-        serialNumber: deviceInfo.serialNumber,
-        imei1: deviceInfo.imei1,
-        imei2: deviceInfo.imei2,
-        deviceNumber: deviceInfo.deviceNumber,
-      });
-
-      const newDeviceData: Partial<TechnicianDevice> = {
-        deviceIdentifier: deviceInfo.deviceIdentifier,
-        serialNumber: deviceInfo.serialNumber || undefined,
-        imei1: deviceInfo.imei1 || undefined,
-        imei2: deviceInfo.imei2 || undefined,
-        deviceNumber: deviceInfo.deviceNumber || undefined,
-        deviceBrand: deviceInfo.deviceBrand,
-        deviceModel: deviceInfo.deviceModel,
-        operatingSystem: deviceInfo.operatingSystem,
-        osVersion: deviceInfo.osVersion,
-        appVersion: deviceInfo.appVersion,
-        isActive: true,
+      const submissionInfo: Partial<TechnicianDevice> = {
+        ...deviceInfo,
+        serialNumber: deviceInfo.serialNumber?.trim() || null,
+        imei1: deviceInfo.imei1?.trim() || null,
+        imei2: deviceInfo.imei2?.trim() || null,
+        deviceNumber: deviceInfo.deviceNumber?.trim() || null,
       };
 
       // Per Integration Doc: POST /api/TechnicianDevice/Setup handles both registration & replacement
       let res: any;
       try {
-        res = await apiService.technicianSetupDevice(deviceInfo, token);
+        res = await apiService.technicianSetupDevice(submissionInfo, token);
       } catch (setupErr: any) {
         console.warn("technicianSetupDevice notice, trying 2-step request/complete change:", setupErr);
         // Step 1: Request Device Change (FR-05)
@@ -276,10 +267,10 @@ export const TechnicianDeviceModal: React.FC<TechnicianDeviceModalProps> = ({
               operatingSystem: deviceInfo.operatingSystem === "iOS" ? "iOS" : "Android",
               osVersion: deviceInfo.osVersion,
               appVersion: deviceInfo.appVersion,
-              serialNumber: deviceInfo.serialNumber || null,
-              imei1: deviceInfo.imei1 || null,
-              imei2: deviceInfo.imei2 || null,
-              deviceNumber: deviceInfo.deviceNumber || null,
+              serialNumber: submissionInfo.serialNumber,
+              imei1: submissionInfo.imei1,
+              imei2: submissionInfo.imei2,
+              deviceNumber: submissionInfo.deviceNumber,
             },
             token
           );
@@ -387,7 +378,7 @@ export const TechnicianDeviceModal: React.FC<TechnicianDeviceModalProps> = ({
                 </p>
               </div>
 
-              {/* Hardware & OS Details (System Captured) */}
+              {/* Hardware & OS Details (Auto-fetched from Mobile Device) */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
@@ -395,11 +386,9 @@ export const TechnicianDeviceModal: React.FC<TechnicianDeviceModalProps> = ({
                   </label>
                   <input
                     type="text"
-                    required
+                    readOnly
                     value={deviceInfo.deviceBrand}
-                    onChange={(e) => handleInputChange("deviceBrand", e.target.value)}
-                    className="w-full h-10 px-3 text-xs rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-950 text-gray-900 dark:text-white outline-none focus:border-blue-500"
-                    placeholder="e.g. Samsung, Xiaomi"
+                    className="w-full h-10 px-3 text-xs rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-100 dark:bg-gray-950 text-gray-700 dark:text-gray-300 outline-none"
                   />
                 </div>
                 <div>
@@ -408,11 +397,9 @@ export const TechnicianDeviceModal: React.FC<TechnicianDeviceModalProps> = ({
                   </label>
                   <input
                     type="text"
-                    required
+                    readOnly
                     value={deviceInfo.deviceModel}
-                    onChange={(e) => handleInputChange("deviceModel", e.target.value)}
-                    className="w-full h-10 px-3 text-xs rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-950 text-gray-900 dark:text-white outline-none focus:border-blue-500"
-                    placeholder="e.g. Galaxy S21, Pixel 7"
+                    className="w-full h-10 px-3 text-xs rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-100 dark:bg-gray-950 text-gray-700 dark:text-gray-300 outline-none"
                   />
                 </div>
               </div>
@@ -424,11 +411,9 @@ export const TechnicianDeviceModal: React.FC<TechnicianDeviceModalProps> = ({
                   </label>
                   <input
                     type="text"
-                    required
-                    value={deviceInfo.operatingSystem}
-                    onChange={(e) => handleInputChange("operatingSystem", e.target.value)}
-                    className="w-full h-10 px-3 text-xs rounded-xl border border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-950/50 text-gray-700 dark:text-gray-300 outline-none"
                     readOnly
+                    value={deviceInfo.operatingSystem}
+                    className="w-full h-10 px-3 text-xs rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-100 dark:bg-gray-950 text-gray-700 dark:text-gray-300 outline-none"
                   />
                 </div>
                 <div>
@@ -437,11 +422,9 @@ export const TechnicianDeviceModal: React.FC<TechnicianDeviceModalProps> = ({
                   </label>
                   <input
                     type="text"
-                    required
+                    readOnly
                     value={deviceInfo.osVersion}
-                    onChange={(e) => handleInputChange("osVersion", e.target.value)}
-                    className="w-full h-10 px-3 text-xs rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-950 text-gray-900 dark:text-white outline-none focus:border-blue-500"
-                    placeholder="e.g. 14.0"
+                    className="w-full h-10 px-3 text-xs rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-100 dark:bg-gray-950 text-gray-700 dark:text-gray-300 outline-none"
                   />
                 </div>
                 <div>
@@ -450,11 +433,9 @@ export const TechnicianDeviceModal: React.FC<TechnicianDeviceModalProps> = ({
                   </label>
                   <input
                     type="text"
-                    required
+                    readOnly
                     value={deviceInfo.appVersion}
-                    onChange={(e) => handleInputChange("appVersion", e.target.value)}
-                    className="w-full h-10 px-3 text-xs rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-950 text-gray-900 dark:text-white outline-none focus:border-blue-500"
-                    placeholder="1.0.0"
+                    className="w-full h-10 px-3 text-xs rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-100 dark:bg-gray-950 text-gray-700 dark:text-gray-300 outline-none"
                   />
                 </div>
               </div>
@@ -469,7 +450,7 @@ export const TechnicianDeviceModal: React.FC<TechnicianDeviceModalProps> = ({
                     type="text"
                     readOnly
                     value={deviceInfo.deviceIdentifier}
-                    className="w-full h-10 px-3 font-mono text-[11px] rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-100 dark:bg-gray-950 text-gray-600 dark:text-gray-400 outline-none"
+                    className="w-full h-10 px-3 pr-24 font-mono text-[11px] rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-100 dark:bg-gray-950 text-gray-600 dark:text-gray-400 outline-none"
                   />
                   <span className="absolute right-3 top-2.5 text-[10px] uppercase tracking-wider font-semibold text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-950/60 px-1.5 py-0.5 rounded">
                     Verified ID
@@ -477,10 +458,10 @@ export const TechnicianDeviceModal: React.FC<TechnicianDeviceModalProps> = ({
                 </div>
               </div>
 
-              {/* Supplementary / Optional Fields */}
+              {/* Manual User Input Fields (Not auto-fetched; filled by user) */}
               <div className="pt-2 border-t border-gray-100 dark:border-gray-800">
                 <p className="text-[11px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
-                  Supplementary Device Details (Optional)
+                  Device & SIM Details
                 </p>
 
                 <div className="grid grid-cols-2 gap-3 mb-3">
@@ -490,10 +471,10 @@ export const TechnicianDeviceModal: React.FC<TechnicianDeviceModalProps> = ({
                     </label>
                     <input
                       type="tel"
-                      value={deviceInfo.deviceNumber}
+                      value={deviceInfo.deviceNumber || ""}
                       onChange={(e) => handleInputChange("deviceNumber", e.target.value)}
                       className="w-full h-10 px-3 text-xs rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-950 text-gray-900 dark:text-white outline-none focus:border-blue-500"
-                      placeholder="+91..."
+                      placeholder="Enter mobile number"
                     />
                   </div>
                   <div>
@@ -502,10 +483,10 @@ export const TechnicianDeviceModal: React.FC<TechnicianDeviceModalProps> = ({
                     </label>
                     <input
                       type="text"
-                      value={deviceInfo.serialNumber}
+                      value={deviceInfo.serialNumber || ""}
                       onChange={(e) => handleInputChange("serialNumber", e.target.value)}
                       className="w-full h-10 px-3 text-xs rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-950 text-gray-900 dark:text-white outline-none focus:border-blue-500"
-                      placeholder="Optional"
+                      placeholder="Enter serial number"
                     />
                   </div>
                 </div>
@@ -517,10 +498,10 @@ export const TechnicianDeviceModal: React.FC<TechnicianDeviceModalProps> = ({
                     </label>
                     <input
                       type="text"
-                      value={deviceInfo.imei1}
+                      value={deviceInfo.imei1 || ""}
                       onChange={(e) => handleInputChange("imei1", e.target.value)}
                       className="w-full h-10 px-3 text-xs rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-950 text-gray-900 dark:text-white outline-none focus:border-blue-500"
-                      placeholder="Optional"
+                      placeholder="Enter IMEI 1 (*#06#)"
                     />
                   </div>
                   <div>
@@ -529,10 +510,10 @@ export const TechnicianDeviceModal: React.FC<TechnicianDeviceModalProps> = ({
                     </label>
                     <input
                       type="text"
-                      value={deviceInfo.imei2}
+                      value={deviceInfo.imei2 || ""}
                       onChange={(e) => handleInputChange("imei2", e.target.value)}
                       className="w-full h-10 px-3 text-xs rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-950 text-gray-900 dark:text-white outline-none focus:border-blue-500"
-                      placeholder="Optional"
+                      placeholder="Enter IMEI 2 (Optional)"
                     />
                   </div>
                 </div>
@@ -730,38 +711,10 @@ export const TechnicianDeviceModal: React.FC<TechnicianDeviceModalProps> = ({
              ======================================================== */}
           {currentStep === "new-device-form" && (
             <form onSubmit={handleSubmitReplacement} className="space-y-4">
-              {/* Old Device Details (Read-only) as mandated by FR-06 */}
-              <div className="p-3.5 rounded-2xl border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-950/60">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-2">
-                  Previous Registered Device (To Be Deactivated)
-                </p>
-                <div className="grid grid-cols-2 gap-2 text-xs">
-                  <div>
-                    <span className="text-gray-500">Brand & Model:</span>
-                    <p className="font-semibold text-gray-900 dark:text-gray-100">
-                      {activeDevice?.deviceBrand || "Previous Device"}{" "}
-                      {activeDevice?.deviceModel || ""}
-                    </p>
-                  </div>
-                  <div>
-                    <span className="text-gray-500">Operating System:</span>
-                    <p className="font-semibold text-gray-900 dark:text-gray-100">
-                      {activeDevice?.operatingSystem || "Android"}
-                    </p>
-                  </div>
-                  <div className="col-span-2">
-                    <span className="text-gray-500">Device ID:</span>
-                    <p className="font-mono text-[10px] text-gray-600 dark:text-gray-400 truncate">
-                      {activeDevice?.deviceIdentifier || "Recorded in server"}
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* New Device Details to Capture */}
+              {/* New Device Details to Capture (Auto-fetched from Mobile Device) */}
               <div className="space-y-3">
                 <p className="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
-                  New Device Details (To Be Activated)
+                  New Device Details (Auto-Detected)
                 </p>
 
                 <div className="grid grid-cols-2 gap-3">
@@ -771,10 +724,9 @@ export const TechnicianDeviceModal: React.FC<TechnicianDeviceModalProps> = ({
                     </label>
                     <input
                       type="text"
-                      required
+                      readOnly
                       value={deviceInfo.deviceBrand}
-                      onChange={(e) => handleInputChange("deviceBrand", e.target.value)}
-                      className="w-full h-10 px-3 text-xs rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-950 text-gray-900 dark:text-white outline-none focus:border-blue-500"
+                      className="w-full h-10 px-3 text-xs rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-100 dark:bg-gray-950 text-gray-700 dark:text-gray-300 outline-none"
                     />
                   </div>
                   <div>
@@ -783,10 +735,9 @@ export const TechnicianDeviceModal: React.FC<TechnicianDeviceModalProps> = ({
                     </label>
                     <input
                       type="text"
-                      required
+                      readOnly
                       value={deviceInfo.deviceModel}
-                      onChange={(e) => handleInputChange("deviceModel", e.target.value)}
-                      className="w-full h-10 px-3 text-xs rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-950 text-gray-900 dark:text-white outline-none focus:border-blue-500"
+                      className="w-full h-10 px-3 text-xs rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-100 dark:bg-gray-950 text-gray-700 dark:text-gray-300 outline-none"
                     />
                   </div>
                 </div>
@@ -800,7 +751,7 @@ export const TechnicianDeviceModal: React.FC<TechnicianDeviceModalProps> = ({
                       type="text"
                       readOnly
                       value={deviceInfo.operatingSystem}
-                      className="w-full h-9 px-2 text-xs rounded-xl border border-gray-300 dark:border-gray-700 bg-gray-100 dark:bg-gray-950 text-gray-600 dark:text-gray-400 outline-none"
+                      className="w-full h-9 px-2 text-xs rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-100 dark:bg-gray-950 text-gray-600 dark:text-gray-400 outline-none"
                     />
                   </div>
                   <div>
@@ -809,9 +760,9 @@ export const TechnicianDeviceModal: React.FC<TechnicianDeviceModalProps> = ({
                     </label>
                     <input
                       type="text"
+                      readOnly
                       value={deviceInfo.osVersion}
-                      onChange={(e) => handleInputChange("osVersion", e.target.value)}
-                      className="w-full h-9 px-2 text-xs rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-950 text-gray-900 dark:text-white outline-none focus:border-blue-500"
+                      className="w-full h-9 px-2 text-xs rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-100 dark:bg-gray-950 text-gray-600 dark:text-gray-400 outline-none"
                     />
                   </div>
                   <div>
@@ -820,9 +771,9 @@ export const TechnicianDeviceModal: React.FC<TechnicianDeviceModalProps> = ({
                     </label>
                     <input
                       type="text"
+                      readOnly
                       value={deviceInfo.appVersion}
-                      onChange={(e) => handleInputChange("appVersion", e.target.value)}
-                      className="w-full h-9 px-2 text-xs rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-950 text-gray-900 dark:text-white outline-none focus:border-blue-500"
+                      className="w-full h-9 px-2 text-xs rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-100 dark:bg-gray-950 text-gray-600 dark:text-gray-400 outline-none"
                     />
                   </div>
                 </div>
@@ -842,14 +793,14 @@ export const TechnicianDeviceModal: React.FC<TechnicianDeviceModalProps> = ({
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
-                      Mobile Number
+                      SIM / Mobile Number
                     </label>
                     <input
                       type="tel"
-                      value={deviceInfo.deviceNumber}
+                      value={deviceInfo.deviceNumber || ""}
                       onChange={(e) => handleInputChange("deviceNumber", e.target.value)}
                       className="w-full h-9 px-3 text-xs rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-950 text-gray-900 dark:text-white outline-none focus:border-blue-500"
-                      placeholder="Optional"
+                      placeholder="Enter mobile number"
                     />
                   </div>
                   <div>
@@ -858,10 +809,37 @@ export const TechnicianDeviceModal: React.FC<TechnicianDeviceModalProps> = ({
                     </label>
                     <input
                       type="text"
-                      value={deviceInfo.serialNumber}
+                      value={deviceInfo.serialNumber || ""}
                       onChange={(e) => handleInputChange("serialNumber", e.target.value)}
                       className="w-full h-9 px-3 text-xs rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-950 text-gray-900 dark:text-white outline-none focus:border-blue-500"
-                      placeholder="Optional"
+                      placeholder="Enter serial number"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
+                      IMEI 1
+                    </label>
+                    <input
+                      type="text"
+                      value={deviceInfo.imei1 || ""}
+                      onChange={(e) => handleInputChange("imei1", e.target.value)}
+                      className="w-full h-9 px-3 text-xs rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-950 text-gray-900 dark:text-white outline-none focus:border-blue-500"
+                      placeholder="Enter IMEI 1 (*#06#)"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">
+                      IMEI 2
+                    </label>
+                    <input
+                      type="text"
+                      value={deviceInfo.imei2 || ""}
+                      onChange={(e) => handleInputChange("imei2", e.target.value)}
+                      className="w-full h-9 px-3 text-xs rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-950 text-gray-900 dark:text-white outline-none focus:border-blue-500"
+                      placeholder="Enter IMEI 2 (Optional)"
                     />
                   </div>
                 </div>

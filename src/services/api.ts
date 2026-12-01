@@ -276,10 +276,10 @@ class ApiService {
 
     const payload = {
       deviceIdentifier: finalIdentifier,
-      serialNumber: deviceData?.serialNumber !== undefined ? deviceData.serialNumber : finalDeviceInfo.serialNumber,
-      imei1: deviceData?.imei1 !== undefined ? deviceData.imei1 : finalDeviceInfo.imei1,
-      imei2: deviceData?.imei2 !== undefined ? deviceData.imei2 : finalDeviceInfo.imei2,
-      deviceNumber: deviceData?.deviceNumber !== undefined ? deviceData.deviceNumber : finalDeviceInfo.deviceNumber,
+      serialNumber: (deviceData?.serialNumber ?? finalDeviceInfo.serialNumber)?.trim() || null,
+      imei1: (deviceData?.imei1 ?? finalDeviceInfo.imei1)?.trim() || null,
+      imei2: (deviceData?.imei2 ?? finalDeviceInfo.imei2)?.trim() || null,
+      deviceNumber: (deviceData?.deviceNumber ?? finalDeviceInfo.deviceNumber)?.trim() || null,
       deviceBrand: deviceData?.deviceBrand || finalDeviceInfo.deviceBrand || "Android",
       deviceModel: deviceData?.deviceModel || finalDeviceInfo.deviceModel || "Mobile Device",
       operatingSystem: (deviceData?.operatingSystem || finalDeviceInfo.operatingSystem) === "iOS" ? "iOS" : "Android",
