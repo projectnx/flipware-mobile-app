@@ -62,6 +62,7 @@ import PrivateFooter from "../components/Privatefooter";
 import CountryCurrencySelector from "../services/currencyButton";
 import Header from "../components/layout/Header";
 import Sidebar from "../components/layout/Sidebar";
+import BottomNavigation from "../components/layout/BottomNavigation";
 import InvoiceManagement from "../components/admin/JobInvoiceManagment";
 import ProjectsPage from "../components/admin/ProjectManagment";
 import PhasesPage from "../components/admin/PhasesPage";
@@ -93,19 +94,18 @@ const ProjectManagerDashboard = () => {
     console.log("existingUser", existingUser)
     return (
         <div className="flex min-h-screen bg-gray-50">
-            {/* Mobile sidebar backdrop */}
-
+            <BottomNavigation role={user?.userRoleName || "SuperAdmin"} />
 
             {/* Sidebar */}
-            <Sidebar />
+            <Sidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
 
             {/* Main content */}
             <div className="flex-1 min-w-0">
                 {/* Top bar */}
-                <Header />
+                <Header sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
 
                 {/* Page content */}
-                <main className="p-4 lg:p-6 min-w-0 bg-gray-50 dark:bg-gray-900 custom:bg-custom-background min-h-screen">
+                <main className="p-3 sm:p-4 lg:p-6 pb-28 lg:pb-6 min-w-0 overflow-x-hidden bg-gray-50 dark:bg-gray-900 custom:bg-custom-background min-h-screen">
                     <Routes>
                         <Route
                             path="/projects"
@@ -115,6 +115,7 @@ const ProjectManagerDashboard = () => {
                             path="/phases"
                             element={hasProjectAddon ? <PhasesPage /> : <Navigate to="/admin" replace />}
                         />
+                        <Route path="/settings" element={<VendorSettings />} />
 
                         <Route path="*" element={<Navigate to="/admin" replace />} />
                     </Routes>

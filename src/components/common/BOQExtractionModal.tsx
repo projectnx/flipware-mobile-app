@@ -335,9 +335,40 @@ export const BOQExtractionModal: React.FC<BOQExtractionModalProps> = ({
               )}
             </div>
 
-            {/* Items Table */}
+            {/* Items Mobile Cards & Desktop Table */}
             <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-2xl shadow-sm overflow-hidden">
-              <div className="overflow-x-auto max-h-[46vh]">
+              <div className="block md:hidden max-h-[46vh] overflow-y-auto divide-y divide-gray-100 dark:divide-gray-800">
+                {filteredItems.length > 0 ? (
+                  filteredItems.map((item: any, index: number) => {
+                    const detailItem = boqDetails.items?.[index];
+                    const itemNo = item.itemNumber || detailItem?.itemNumber || "";
+                    const sec = item.section || detailItem?.section || "";
+                    const unit = item.unit || detailItem?.unit;
+                    const qty = item.quantity != null && Number(item.quantity) > 0 ? item.quantity : (detailItem?.rawQuantity || item.rawQuantity || "—");
+                    const rate = item.rate != null && Number(item.rate) > 0 ? `R ${Number(item.rate).toFixed(2)}` : (detailItem?.rawRate || "—");
+                    const amt = item.amount != null && Number(item.amount) > 0 ? `R ${Number(item.amount).toFixed(2)}` : (detailItem?.rawAmount || "—");
+                    return (
+                      <div key={item.id || index} className="p-3.5 space-y-1.5 text-xs">
+                        <div className="flex items-start justify-between gap-2">
+                          <span className="font-semibold text-gray-900 dark:text-white leading-snug">
+                            {itemNo ? `#${itemNo} • ` : `${index + 1}. `}{item.description}
+                          </span>
+                          <span className="font-bold text-blue-600 shrink-0">{amt}</span>
+                        </div>
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-gray-500">
+                          <span>{sec || "General"}{unit ? ` • ${unit}` : ""}</span>
+                          <span>Qty: {qty} • Rate: {rate}</span>
+                        </div>
+                      </div>
+                    );
+                  })
+                ) : (
+                  <div className="px-4 py-8 text-center text-xs text-gray-400">
+                    No matching BOQ items found
+                  </div>
+                )}
+              </div>
+              <div className="hidden md:block overflow-x-auto max-h-[46vh]">
                 <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700 text-xs">
                   <thead className="bg-gray-50 dark:bg-gray-800 sticky top-0 z-10">
                     <tr>

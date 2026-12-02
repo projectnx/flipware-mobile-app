@@ -478,7 +478,7 @@ const ReportSection = () => {
       try {
         const blob = await apiService.exportJobSummaryReport(format, params);
         if (blob && blob.size > 0) {
-          triggerDownload(blob, fileName);
+          await triggerDownload(blob, fileName);
           showSuccess(`Job Summary ${format.toUpperCase()} downloaded successfully.`);
           return;
         }
@@ -515,9 +515,9 @@ const ReportSection = () => {
       });
 
       if (format === "excel") {
-        exportToExcel(rowsToExport, fileName.replace(".xlsx", ""));
+        await exportToExcel(rowsToExport, fileName.replace(".xlsx", ""));
       } else {
-        exportToPdf(rowsToExport, fileName.replace(".pdf", ""), "Flipware Job Summary Report ");
+        await exportToPdf(rowsToExport, fileName.replace(".pdf", ""), "Flipware Job Summary Report");
       }
       showSuccess(`Job Summary ${format.toUpperCase()} report generated.`);
     } catch (err) {
@@ -1259,7 +1259,7 @@ const ReportSection = () => {
               {loadingJobReport ? (
                 <div className="p-4 space-y-3 animate-pulse">
                   {/* Table Header Skeleton */}
-                  <div className="grid grid-cols-8 gap-4 px-3.5 py-3 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-8 gap-3 px-3.5 py-3 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
                     {Array.from({ length: 8 }).map((_, i) => (
                       <div key={i} className="h-3.5 bg-gray-300 dark:bg-gray-600 rounded" />
                     ))}
@@ -1268,7 +1268,7 @@ const ReportSection = () => {
                   {Array.from({ length: 6 }).map((_, r) => (
                     <div
                       key={r}
-                      className="grid grid-cols-8 gap-4 px-3.5 py-3 border-b border-gray-100 dark:border-gray-700/50"
+                      className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-8 gap-3 px-3.5 py-3 border-b border-gray-100 dark:border-gray-700/50"
                     >
                       {Array.from({ length: 8 }).map((_, c) => (
                         <div key={c} className="h-3.5 bg-gray-200 dark:bg-gray-700 rounded" />
@@ -1283,7 +1283,53 @@ const ReportSection = () => {
                   <p className="text-xs text-gray-400 mt-1">Try adjusting the period, date range, or filters</p>
                 </div>
               ) : (
-                <div className="overflow-x-auto">
+                <>
+                  <div className="block md:hidden divide-y divide-gray-100 dark:divide-gray-700">
+                    {jobReportRecords.map((j: any, idx: number) => {
+                      const estCost = Number(j.cost || j.estimatedCost || 0);
+                      const actCost = Number(j.actualCost || 0);
+                      return (
+                        <div key={j.jobId || j.id || idx} className="p-4 space-y-2 text-xs">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <span className="font-bold text-blue-700 dark:text-blue-400 block">
+                                {j.jobNumber || `#${j.id || "-"}`}
+                              </span>
+                              <div className="text-sm font-semibold text-gray-900 dark:text-white truncate">
+                                {j.jobName || j.title || "-"}
+                              </div>
+                              <div className="text-gray-500 truncate">
+                                {j.clientName || "-"} • {j.categoryName || "-"}
+                              </div>
+                            </div>
+                            <div className="flex flex-col items-end gap-1 shrink-0">
+                              {getJobStatusBadge(j.statusName || j.status || j.jobStatus)}
+                              {getPriorityBadge(j.priorityName || j.priority)}
+                            </div>
+                          </div>
+                          <div className="flex flex-wrap items-center justify-between gap-2 text-gray-600 dark:text-gray-300 pt-1">
+                            <span>Vendor: {j.vendorName || j.assignedVendorName || "-"}</span>
+                            <span>Due: {j.dueDate ? new Date(j.dueDate).toLocaleDateString("en-GB") : "-"}</span>
+                          </div>
+                          <div className="grid grid-cols-3 gap-2 pt-1 text-center">
+                            <div className="rounded-lg bg-gray-50 dark:bg-gray-700/50 p-1.5">
+                              <span className="text-[10px] text-gray-500 block">Hours</span>
+                              <span className="font-semibold">{j.estimatedHours ? `${j.estimatedHours}h` : "-"}</span>
+                            </div>
+                            <div className="rounded-lg bg-gray-50 dark:bg-gray-700/50 p-1.5">
+                              <span className="text-[10px] text-gray-500 block">Est. Cost</span>
+                              <span className="font-semibold">{estCost > 0 ? `${localCurrencySymbol} ${estCost.toLocaleString()}` : "-"}</span>
+                            </div>
+                            <div className="rounded-lg bg-gray-50 dark:bg-gray-700/50 p-1.5">
+                              <span className="text-[10px] text-gray-500 block">Actual</span>
+                              <span className="font-semibold">{actCost > 0 ? `${localCurrencySymbol} ${actCost.toLocaleString()}` : "-"}</span>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <div className="hidden md:block overflow-x-auto">
                   <table className="w-full text-left text-xs border-collapse">
                     <thead className="bg-gray-50 dark:bg-gray-700 text-gray-600 dark:text-gray-300 font-semibold border-b border-gray-200 dark:border-gray-700">
                       <tr>
@@ -1362,6 +1408,7 @@ const ReportSection = () => {
                     </tbody>
                   </table>
                 </div>
+                </>
               )}
 
               {/* Pagination footer */}

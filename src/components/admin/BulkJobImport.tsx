@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { apiService } from "../../services/api";
 import { showError, showSuccess, showWarning, showInfo } from "../../services/toast";
-import { exportToExcel } from "../../services/exportUtils";
+import { exportToExcel, triggerDownload } from "../../services/exportUtils";
 import TableSkeleton from "../../services/TableSkeleton";
 import type { JobBulkImportBatch, JobBulkImportRowItem } from "../../types/jobBulkImport";
 
@@ -326,14 +326,7 @@ export const BulkJobImport: React.FC = () => {
     setDownloadingTemplate(true);
     try {
       const blob = await apiService.downloadJobBulkImportTemplate();
-      const url = window.URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = "Job_Bulk_Import_Template.xlsx";
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      window.URL.revokeObjectURL(url);
+      await triggerDownload(blob, "Job_Bulk_Import_Template.xlsx");
       showSuccess("Template downloaded successfully!");
     } catch (err: any) {
       console.error("Download failed:", err);
@@ -760,6 +753,72 @@ export const BulkJobImport: React.FC = () => {
               <TableSkeleton rows={pageSize > 10 ? 8 : pageSize} columns={9} />
             </div>
           ) : paginatedRows.length > 0 ? (
+            <>
+              <div className="block md:hidden divide-y divide-gray-200">
+                {paginatedRows.map((row, idx) => {
+                  const s = (row.status || "").toLowerCase();
+                  const isRowValid = s === "valid";
+                  const isRowInvalid = s === "invalid" || s === "failed" || s === "error" || Boolean(row.validationErrors);
+                  const isRowImported = s === "imported" || s === "approved";
+                  const isRowRejected = s === "rejected";
+                  const errorMessage = formatValidationErrors(row.validationErrors);
+                  const effectiveBatchId = row.batchId || selectedBatchId || "";
+                  const shortBatchId = effectiveBatchId ? `${effectiveBatchId.slice(0, 8)}...` : "-";
+
+                  return (
+                    <div key={row.id || `${row.batchId}-${row.excelRowNumber}-${idx}`} className="p-4 space-y-2.5 bg-white">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="text-sm font-semibold text-gray-900 truncate">
+                            {row.job?.title || "-"}
+                          </div>
+                          <div className="text-xs font-mono text-gray-500">
+                            {row.job?.jobNumber || "-"} • Batch {shortBatchId}
+                          </div>
+                        </div>
+                        <div className="shrink-0">{renderStatusBadge(row.status)}</div>
+                      </div>
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-gray-600">
+                        <span className="truncate max-w-[65%]">{row.job?.location || "-"}</span>
+                        <span className="font-medium">{getPriorityLabel(row.job?.priority)}</span>
+                      </div>
+                      {errorMessage ? (
+                        <div className="flex items-start gap-1.5 text-red-700 bg-red-50 p-2 rounded border border-red-200 text-xs">
+                          <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5 text-red-600" />
+                          <span>{errorMessage}</span>
+                        </div>
+                      ) : isRowValid ? (
+                        <span className="text-green-600 text-xs flex items-center font-medium">
+                          <Check className="w-3.5 h-3.5 mr-1" /> Valid for import
+                        </span>
+                      ) : null}
+                      {!isRowImported && !isRowRejected && (
+                        <div className="flex items-center gap-2 pt-1">
+                          {!isRowInvalid && (
+                            <button
+                              onClick={() => openApproveModal(effectiveBatchId, row.excelRowNumber, row.job?.title)}
+                              disabled={!effectiveBatchId}
+                              className="px-3 py-1.5 rounded-lg bg-green-50 text-green-700 text-xs font-medium inline-flex items-center gap-1"
+                            >
+                              <CheckCircle className="w-3.5 h-3.5" />
+                              Approve
+                            </button>
+                          )}
+                          <button
+                            onClick={() => openRejectModal(effectiveBatchId, row.excelRowNumber, row.job?.title)}
+                            disabled={!effectiveBatchId}
+                            className="px-3 py-1.5 rounded-lg bg-red-50 text-red-700 text-xs font-medium inline-flex items-center gap-1"
+                          >
+                            <XCircle className="w-3.5 h-3.5" />
+                            Reject
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+              <div className="hidden md:block overflow-x-auto">
             <table className="min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-50">
                 <tr>
@@ -950,6 +1009,8 @@ export const BulkJobImport: React.FC = () => {
                 })}
               </tbody>
             </table>
+              </div>
+            </>
           ) : (
             <div className="p-12 text-center text-gray-500">
               <FileSpreadsheet className="w-12 h-12 text-gray-300 mx-auto mb-3" />

@@ -38,6 +38,7 @@ import {
   LocateFixed,
 } from "lucide-react";
 import { apiService, BASE_URL } from "../../services/api";
+import { openOrDownloadDocument } from "../../services/exportUtils";
 import { showError, showSuccess } from "../../services/toast";
 import { useAuth } from "../../contexts/AuthContext";
 import { formatDistanceToNow } from "date-fns";
@@ -1867,7 +1868,7 @@ const JobManagement = () => {
                     Close
                   </button>
                   <button
-                    onClick={() => window.open(currentDoc?.uri, "_blank")}
+                    onClick={() => void openOrDownloadDocument(currentDoc?.uri, currentDoc?.fileName)}
                     className="px-4 py-2 rounded-xl bg-blue-600 text-white hover:bg-blue-700 transition-colors"
                   >
                     Open in New Tab

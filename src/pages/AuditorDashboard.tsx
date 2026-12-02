@@ -9,6 +9,7 @@ import ClientManagement from "../components/admin/JobManagement";
 import PrivateFooter from "../components/Privatefooter";
 import Header from "../components/layout/Header";
 import Sidebar from "../components/layout/Sidebar";
+import VendorSettings from "../components/vendor/VendorSettings";
 
 import ReportSection from "../components/admin/JobReportSection";
 
@@ -49,6 +50,7 @@ const AuditorDashboard = () => {
                     <Routes>
                         <Route path="/jobs" element={<ClientManagement />} />
                         <Route path="/reports" element={<ReportSection />} />
+                        <Route path="/settings" element={<VendorSettings />} />
 
                         <Route path="*" element={<Navigate to="/auditor/jobs" replace />} />
                     </Routes>

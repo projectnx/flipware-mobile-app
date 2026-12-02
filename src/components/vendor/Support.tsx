@@ -614,9 +614,33 @@ const SupportManagement = () => {
                             </div>
                         </div>
 
-                        {/* Supports Table */}
+                        {/* Supports Table & Mobile Cards */}
                         <div className="overflow-x-auto">
                             {  teamsData?.items?.length > 0 ? (
+                                <>
+                                <div className="block md:hidden divide-y divide-gray-200">
+                                    {teamsData?.items?.map((support) => (
+                                        <div key={support.id} className="p-4 flex items-center justify-between gap-3 bg-white">
+                                            <div className="min-w-0 space-y-1">
+                                                <div className="text-xs font-mono text-gray-500">
+                                                    {support?.ticketNumber}
+                                                </div>
+                                                <div className="text-sm font-semibold text-gray-900 truncate">
+                                                    {support?.subject}
+                                                </div>
+                                                <div>{getStatusBadge(support?.statusName)}</div>
+                                            </div>
+                                            <button
+                                                onClick={() => handleViewTeam(support)}
+                                                className="px-3 py-2 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 text-xs font-medium inline-flex items-center gap-1 shrink-0"
+                                            >
+                                                <Eye className="w-4 h-4" />
+                                                View
+                                            </button>
+                                        </div>
+                                    ))}
+                                </div>
+                                <div className="hidden md:block">
                                 <table className="min-w-full divide-y divide-gray-200">
                                     <thead className="bg-gray-50">
                                         <tr>
@@ -689,6 +713,8 @@ const SupportManagement = () => {
                                         ))}
                                     </tbody>
                                 </table>
+                                </div>
+                                </>
                             ) : (
                                 // 🔹 Empty State
                                 <div className="flex flex-col items-center justify-center py-10 text-gray-500">

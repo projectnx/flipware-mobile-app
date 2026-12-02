@@ -48,6 +48,7 @@ import {
 } from "lucide-react";
 import boqicon from "../../../public/boqicon.png";
 import { apiService, BASE_URL } from "../../services/api";
+import { triggerDownload, openOrDownloadDocument } from "../../services/exportUtils";
 import { showError, showSuccess } from "../../services/toast";
 import { useAuth } from "../../contexts/AuthContext";
 import { formatDistanceToNow } from "date-fns";
@@ -889,19 +890,10 @@ const JobManagement = () => {
       }
 
       const blob = await response.blob();
-      const blobUrl = window.URL.createObjectURL(blob);
-
-      const link = document.createElement("a");
-      link.href = blobUrl;
-      link.download = fileName;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-
-      setTimeout(() => window.URL.revokeObjectURL(blobUrl), 1000);
+      await triggerDownload(blob, fileName);
     } catch (error) {
       console.error("BOQ download failed:", error);
-      window.open(url, "_blank");
+      void openOrDownloadDocument(url, fileName);
     }
   };
 
@@ -3479,7 +3471,7 @@ const JobManagement = () => {
                       <p className="text-sm">⚠️ Direct preview is not supported for this file format.</p>
                       <button
                         type="button"
-                        onClick={() => window.open(currentDoc?.uri, "_blank")}
+                        onClick={() => void openOrDownloadDocument(currentDoc?.uri, currentDoc?.fileName)}
                         className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700 transition"
                       >
                         Download / Open in New Tab
@@ -3492,7 +3484,7 @@ const JobManagement = () => {
                 <div className="px-6 py-3 border-t border-gray-200 flex justify-end gap-3 bg-gray-50 rounded-b-2xl">
 
                   <button
-                    onClick={() => window.open(currentDoc?.uri, "_blank")}
+                    onClick={() => void openOrDownloadDocument(currentDoc?.uri, currentDoc?.fileName)}
                     className="px-4 py-2 rounded-xl bg-blue-600 text-white hover:bg-blue-700 transition-colors"
                   >
                     Open in New Tab
@@ -4586,7 +4578,7 @@ const JobManagement = () => {
                       Job Priority: {selectedJobForSLA.priorityName || "Standard"}
                     </span>
                   </div>
-                  <div className="grid grid-cols-5 gap-1 p-1 bg-gray-100 dark:bg-gray-700/60 rounded-xl text-xs">
+                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-1 p-1 bg-gray-100 dark:bg-gray-700/60 rounded-xl text-xs">
                     {[
                       { label: "All", value: "all" },
                       { label: "Low (P1)", value: 1 },

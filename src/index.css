@@ -410,5 +410,41 @@ body {
   .rbc-calendar {
     font-size: 11px;
   }
+
+  /* Compact Native-Style Mobile Toast Notifications */
+  .Toastify__toast-container {
+    width: calc(100vw - 24px) !important;
+    max-width: 340px !important;
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%) !important;
+    top: max(10px, env(safe-area-inset-top, 10px)) !important;
+    padding: 0 !important;
+  }
+
+  .Toastify__toast {
+    min-height: 40px !important;
+    padding: 8px 12px !important;
+    margin-bottom: 6px !important;
+    border-radius: 12px !important;
+    font-size: 12.5px !important;
+    line-height: 1.35 !important;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14) !important;
+  }
+
+  .Toastify__toast-icon {
+    width: 16px !important;
+    margin-inline-end: 8px !important;
+  }
+
+  .Toastify__close-button {
+    align-self: center !important;
+    padding: 2px !important;
+  }
+
+  .Toastify__close-button > svg {
+    width: 13px !important;
+    height: 13px !important;
+  }
 }
 

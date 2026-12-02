@@ -103,8 +103,9 @@ const SupervisorDashboard = () => {
               >
                     <Routes>
                         <Route path="/jobs" element={<ClientManagement />} />
-                                              <Route path="/reports" element={<ReportSection />} />
-                                                                      <Route path="/schedule" element={<ScheduleJobDashboard />} />
+                        <Route path="/reports" element={<ReportSection />} />
+                        <Route path="/schedule" element={<ScheduleJobDashboard />} />
+                        <Route path="/settings" element={<VendorSettings />} />
 
                         <Route path="*" element={<Navigate to="/supervisor/jobs" replace />} />
                     </Routes>

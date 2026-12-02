@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import boqicon from "../../../public/boqicon.png";
 import { apiService, BASE_URL } from "../../services/api";
+import { openOrDownloadDocument } from "../../services/exportUtils";
 import { useAuth } from "../../contexts/AuthContext";
 import { showError, showSuccess } from "../../services/toast";
 import ViewLocationModal from "../Model/MapViewLocationModel";
@@ -685,10 +686,108 @@ export default function ScheduleJobDashboard() {
                   Number(selectedJob?.serviceRange * 1000) || 20000
                 }
               />
-              {/* 📋 Job Table */}
+              {/* 📋 Job List (Mobile Cards + Desktop Table) */}
               <div className="table-container">
                 {jobs.length > 0 ? (
-                  <table className="min-w-full divide-y divide-gray-200">
+                  <>
+                    <div className="block md:hidden divide-y divide-gray-200 dark:divide-gray-700">
+                      {jobs.map((job) => (
+                        <div key={job.id} className="p-4 space-y-2.5 bg-white dark:bg-gray-800">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <button
+                                type="button"
+                                onClick={() => openDetailsModal(job, "job")}
+                                className="text-left text-sm font-semibold text-blue-700 hover:underline dark:text-blue-300 leading-snug"
+                              >
+                                {job.title}
+                              </button>
+                              <p className="text-xs text-gray-500 mt-0.5">
+                                {job.categoryName || "General"} •{" "}
+                                <button
+                                  type="button"
+                                  onClick={() => openDetailsModal(job, "client")}
+                                  className="underline text-gray-700 dark:text-gray-300"
+                                >
+                                  {job?.clientName || "N/A"}
+                                </button>
+                              </p>
+                            </div>
+                            <div className="flex flex-col items-end gap-1 shrink-0">
+                              <span
+                                className={`px-2 py-0.5 text-[11px] font-semibold rounded-full ${
+                                  job.statusName === "Completed"
+                                    ? "bg-green-100 text-green-700"
+                                    : job.statusName === "InProgress"
+                                      ? "bg-yellow-100 text-yellow-700"
+                                      : job.statusName === "Cancelled"
+                                        ? "bg-red-100 text-red-700"
+                                        : job.statusName === "Assigned"
+                                          ? "bg-blue-100 text-blue-700"
+                                          : job.statusName === "Pending"
+                                            ? "bg-gray-100 text-gray-700"
+                                            : "bg-purple-100 text-purple-700"
+                                }`}
+                              >
+                                {job.statusName}
+                              </span>
+                              <span
+                                className={`px-2 py-0.5 text-[11px] font-semibold rounded-full ${
+                                  job.priorityName === "High"
+                                    ? "bg-red-100 text-red-700"
+                                    : job.priorityName === "Medium"
+                                      ? "bg-yellow-100 text-yellow-700"
+                                      : job.priorityName === "Low"
+                                        ? "bg-green-100 text-green-700"
+                                        : "bg-gray-100 text-gray-700"
+                                }`}
+                              >
+                                {job.priorityName}
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-1.5 text-xs text-gray-600 dark:text-gray-300">
+                            <MapPin
+                              onClick={() => {
+                                setIsViewOpen(true);
+                                setSelectedJob(job);
+                              }}
+                              className="w-3.5 h-3.5 text-blue-500 shrink-0 cursor-pointer"
+                            />
+                            <span className="truncate">{job?.location || "N/A"}</span>
+                          </div>
+
+                          <div className="grid grid-cols-2 gap-2 text-[11px] text-gray-500 dark:text-gray-400">
+                            <div>Start: {job?.startedAt ? formatScheduleDate(job.startedAt) : "-"}</div>
+                            <div>End: {job?.endDate ? formatScheduleDate(job.endDate) : "-"}</div>
+                          </div>
+
+                          <div className="flex items-center gap-2 pt-1">
+                            <button
+                              type="button"
+                              onClick={() => handleEdit(job)}
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-green-50 text-green-700 text-xs font-medium hover:bg-green-100"
+                            >
+                              <CalendarClock className="w-3.5 h-3.5" />
+                              Schedule
+                            </button>
+                            {isJobCompleted(job) && (
+                              <button
+                                type="button"
+                                onClick={() => handleOpenCompletionReport(job)}
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-medium hover:bg-emerald-100"
+                              >
+                                <FileDown className="w-3.5 h-3.5" />
+                                Completion Report
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="hidden md:block overflow-x-auto">
+                      <table className="min-w-full divide-y divide-gray-200">
                     <thead className="bg-gray-50 dark:bg-gray-700">
                       <tr>
                         {[
@@ -828,6 +927,8 @@ export default function ScheduleJobDashboard() {
                       ))}
                     </tbody>
                   </table>
+                    </div>
+                  </>
                 ) : (
                   // Empty State
                   <div className="flex flex-col items-center justify-center py-10 text-gray-500">
@@ -1191,7 +1292,7 @@ export default function ScheduleJobDashboard() {
                                   typeof rawPath === "string" && (rawPath.startsWith("http") || rawPath.startsWith("blob:"))
                                     ? rawPath
                                     : `${BASE_URL}/${rawPath}`;
-                                window.open(url, "_blank");
+                                void openOrDownloadDocument(url, boq.fileName);
                               }}
                               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-md shadow-sm transition"
                               title="View / Open BOQ Document"

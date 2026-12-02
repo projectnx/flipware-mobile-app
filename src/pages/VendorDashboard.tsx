@@ -834,75 +834,112 @@ const VendorDashboard = () => {
                 </Link>}
               </div>
             </div>
-            {notifications?.length > 0 ? <div className="overflow-x-auto">
-
-              <table className="min-w-full divide-y divide-gray-200">
-                <thead className="bg-gray-50">
-                  <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Job Details
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Location
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Technician
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Priority
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Status
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="bg-white divide-y divide-gray-200 ">
+            {notifications?.length > 0 ? (
+              <>
+                <div className="block md:hidden divide-y divide-gray-100 dark:divide-gray-700">
                   {notifications?.slice(0, 5).map((job) => (
-                    <tr
-                      key={job.id}
-                      className="hover:bg-gray-50 dark:hover:bg-gray-600"
-                    >
-                      <td className="px-6 py-4">
-                        <div>
-                          <div className="text-sm font-medium text-gray-900">
+                    <div key={job.id} className="p-4 space-y-2.5">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="text-sm font-semibold text-gray-900 dark:text-white leading-snug">
                             {job.title}
                           </div>
-                          <div className="text-xs text-gray-500">
+                          <div className="text-xs text-gray-500 mt-0.5">
                             Job #{job.id}
                           </div>
                         </div>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="flex items-center text-sm text-gray-900">
-                          <MapPin
-                            onClick={() => {
-                              setIsViewOpen(true);
-                              setSelectedJob(job);
-                            }}
-                            className="w-4 h-4 mr-2 text-blue-500 cursor-pointer"
-                          />
-                          <span
-                            className="max-w-[150px] truncate block"
-                            title={job.location} // shows full text on hover
-                          >
-                            {job.location}
-                          </span>
+                        <div className="flex flex-col items-end gap-1 shrink-0">
+                          {getStatusBadge(job.statusName)}
+                          {getPriorityBadge(job.priorityName)}
                         </div>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                        {job.technician || "N/A"}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        {getPriorityBadge(job.priorityName)}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        {getStatusBadge(job.statusName)}
-                      </td>
-                    </tr>
+                      </div>
+                      <div className="flex items-center justify-between gap-2 text-xs text-gray-600 dark:text-gray-300">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setIsViewOpen(true);
+                            setSelectedJob(job);
+                          }}
+                          className="flex items-center gap-1.5 min-w-0 text-left"
+                        >
+                          <MapPin className="w-3.5 h-3.5 text-blue-500 shrink-0" />
+                          <span className="truncate">{job.location || "N/A"}</span>
+                        </button>
+                        <span className="shrink-0 text-gray-500">{job.technician || "N/A"}</span>
+                      </div>
+                    </div>
                   ))}
-                </tbody>
-              </table>
-            </div> : <div className="p-10 flex flex-col items-center justify-center text-center">
+                </div>
+                <div className="hidden md:block overflow-x-auto">
+                  <table className="min-w-full divide-y divide-gray-200">
+                    <thead className="bg-gray-50">
+                      <tr>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          Job Details
+                        </th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          Location
+                        </th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          Technician
+                        </th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          Priority
+                        </th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          Status
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="bg-white divide-y divide-gray-200 ">
+                      {notifications?.slice(0, 5).map((job) => (
+                        <tr
+                          key={job.id}
+                          className="hover:bg-gray-50 dark:hover:bg-gray-600"
+                        >
+                          <td className="px-6 py-4">
+                            <div>
+                              <div className="text-sm font-medium text-gray-900">
+                                {job.title}
+                              </div>
+                              <div className="text-xs text-gray-500">
+                                Job #{job.id}
+                              </div>
+                            </div>
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            <div className="flex items-center text-sm text-gray-900">
+                              <MapPin
+                                onClick={() => {
+                                  setIsViewOpen(true);
+                                  setSelectedJob(job);
+                                }}
+                                className="w-4 h-4 mr-2 text-blue-500 cursor-pointer"
+                              />
+                              <span
+                                className="max-w-[150px] truncate block"
+                                title={job.location}
+                              >
+                                {job.location}
+                              </span>
+                            </div>
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                            {job.technician || "N/A"}
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            {getPriorityBadge(job.priorityName)}
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            {getStatusBadge(job.statusName)}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
+            ) : <div className="p-10 flex flex-col items-center justify-center text-center">
               <div className="h-12 w-12 rounded-full bg-gray-100 flex items-center justify-center text-gray-400 text-xl">
                 ðŸ’¼
               </div>
@@ -1139,7 +1176,7 @@ const VendorDashboard = () => {
 
       {/* Sidebar */}
       <BottomNavigation role={"VendorAdmin"} />
-      <Sidebar />
+      <Sidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
 
       {open && (
         <div className="absolute right-0 mt-14 mr-4 w-96 bg-white dark:bg-gray-900 shadow-2xl rounded-2xl border border-gray-100 dark:border-gray-700 z-50 overflow-hidden transition-all duration-200">
@@ -1351,10 +1388,10 @@ const VendorDashboard = () => {
       <div className="flex-1 min-w-0">
         {/* Top bar */}
 
-        <Header />
+        <Header sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
 
         {/* Page content */}
-        <main className="p-4 lg:p-6 min-w-0 bg-gray-50 dark:bg-gray-900 custom:bg-custom-background min-h-screen">
+        <main className="p-3 sm:p-4 lg:p-6 pb-28 lg:pb-6 min-w-0 overflow-x-hidden bg-gray-50 dark:bg-gray-900 custom:bg-custom-background min-h-screen">
           <Routes>
             <Route path="/" element={<DashboardHome />} />
             <Route path="/client" element={<ClientManagement />} />

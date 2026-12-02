@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Search,
   Filter,
@@ -42,6 +42,7 @@ import {
 } from "lucide-react";
 import boqicon from "../../../public/boqicon.png";
 import { apiService, BASE_URL } from "../../services/api";
+import { triggerDownload, openOrDownloadDocument } from "../../services/exportUtils";
 import { showError, showSuccess } from "../../services/toast";
 import { useAuth } from "../../contexts/AuthContext";
 import { formatDistanceToNow } from "date-fns";
@@ -480,14 +481,7 @@ const VendorJobManagement = () => {
       const res = await fetch(url);
       if (!res.ok) throw new Error("Download failed");
       const blob = await res.blob();
-      const blobUrl = window.URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = blobUrl;
-      a.download = fileName;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      window.URL.revokeObjectURL(blobUrl);
+      await triggerDownload(blob, fileName);
     } catch {
       const a = document.createElement("a");
       a.href = url;
@@ -2166,7 +2160,7 @@ const VendorJobManagement = () => {
                       <p className="text-sm">âš ï¸ Direct preview is not supported for this file format.</p>
                       <button
                         type="button"
-                        onClick={() => window.open(currentDoc?.uri, "_blank")}
+                        onClick={() => void openOrDownloadDocument(currentDoc?.uri, currentDoc?.fileName)}
                         className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700 transition"
                       >
                         Download / Open in New Tab
@@ -2184,7 +2178,7 @@ const VendorJobManagement = () => {
                     Close
                   </button>
                   <button
-                    onClick={() => window.open(currentDoc?.uri, "_blank")}
+                    onClick={() => void openOrDownloadDocument(currentDoc?.uri, currentDoc?.fileName)}
                     className="px-4 py-2 rounded-xl bg-blue-600 text-white hover:bg-blue-700 transition-colors"
                   >
                     Open in New Tab

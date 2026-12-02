@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import { Capacitor } from "@capacitor/core";
 import {
   X,
   FileDown,
@@ -324,13 +325,16 @@ export const JobCompletionReportModal: React.FC<JobCompletionReportModalProps> =
     try {
       const { blob, fileName } = await apiService.downloadJobCompletionReport(job.id);
       if (preview) {
-        previewBlobInNewTab(blob);
+        await previewBlobInNewTab(blob, fileName);
       } else {
-        triggerDownloadBlob(blob, fileName);
+        await triggerDownloadBlob(blob, fileName);
         showSuccess("Job completion report downloaded successfully!");
       }
     } catch (err: any) {
       console.error("Error downloading job completion report:", err);
+      if (err?.message) {
+        showError(err.message);
+      }
     } finally {
       setDownloadingQuick(false);
     }
@@ -580,13 +584,16 @@ export const JobCompletionReportModal: React.FC<JobCompletionReportModalProps> =
         await apiService.downloadCustomJobCompletionReport(job.id, payload);
 
       if (preview) {
-        previewBlobInNewTab(blob);
+        await previewBlobInNewTab(blob, fileName);
       } else {
-        triggerDownloadBlob(blob, fileName);
+        await triggerDownloadBlob(blob, fileName);
         showSuccess("Custom job completion report downloaded successfully!");
       }
     } catch (err: any) {
       console.error("Error generating custom completion report:", err);
+      if (err?.message) {
+        showError(err.message);
+      }
     } finally {
       setDownloadingCustom(false);
     }
@@ -712,7 +719,7 @@ export const JobCompletionReportModal: React.FC<JobCompletionReportModalProps> =
                         title="Preview document in browser"
                       >
                         <ExternalLink className="w-4 h-4" />
-                        <span>Preview in New Tab</span>
+                        <span>{Capacitor.isNativePlatform() ? "Open / Preview PDF" : "Preview in New Tab"}</span>
                       </button>
                     </div>
                   </div>
@@ -1484,7 +1491,7 @@ export const JobCompletionReportModal: React.FC<JobCompletionReportModalProps> =
                   className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-xl transition cursor-pointer"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
-                  <span>Preview in New Tab</span>
+                  <span>{Capacitor.isNativePlatform() ? "Open / Preview PDF" : "Preview in New Tab"}</span>
                 </button>
 
                 <button

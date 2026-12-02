@@ -1117,16 +1117,8 @@ export default function UpgradePlan() {
                   No consumption records logged for this subscription yet.
                 </div>
               ) : (
-                <table className="w-full text-xs text-left">
-                  <thead className="bg-gray-50 dark:bg-gray-900/60 text-gray-500 uppercase sticky top-0">
-                    <tr>
-                      <th className="py-2.5 px-3">Date & Time</th>
-                      <th className="py-2.5 px-3">Units</th>
-                      <th className="py-2.5 px-3">Notes</th>
-                      <th className="py-2.5 px-3">Logged By</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
+                <>
+                  <div className="block md:hidden divide-y divide-gray-100 dark:divide-gray-700">
                     {historyList
                       .filter((h) =>
                         historySearch
@@ -1134,23 +1126,59 @@ export default function UpgradePlan() {
                           : true
                       )
                       .map((item) => (
-                        <tr key={item.id} className="hover:bg-gray-50/50 dark:hover:bg-gray-700/50">
-                          <td className="py-2.5 px-3 font-mono text-gray-600 dark:text-gray-300 whitespace-nowrap">
-                            {item.createdAt ? new Date(item.createdAt).toLocaleString() : "-"}
-                          </td>
-                          <td className="py-2.5 px-3 font-bold text-indigo-600 dark:text-indigo-400">
-                            -{item.quantity}
-                          </td>
-                          <td className="py-2.5 px-3 text-gray-700 dark:text-gray-300 max-w-xs truncate">
+                        <div key={item.id} className="p-3 space-y-1 text-xs">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-mono text-gray-500 dark:text-gray-400">
+                              {item.createdAt ? new Date(item.createdAt).toLocaleString() : "-"}
+                            </span>
+                            <span className="font-bold text-indigo-600 dark:text-indigo-400">
+                              -{item.quantity}
+                            </span>
+                          </div>
+                          <div className="text-gray-800 dark:text-gray-200 font-medium">
                             {item.notes || "Standard consumption"}
-                          </td>
-                          <td className="py-2.5 px-3 text-gray-500">
-                            {item.createdBy || "System"}
-                          </td>
-                        </tr>
+                          </div>
+                          <div className="text-gray-500">By: {item.createdBy || "System"}</div>
+                        </div>
                       ))}
-                  </tbody>
-                </table>
+                  </div>
+                  <div className="hidden md:block">
+                  <table className="w-full text-xs text-left">
+                    <thead className="bg-gray-50 dark:bg-gray-900/60 text-gray-500 uppercase sticky top-0">
+                      <tr>
+                        <th className="py-2.5 px-3">Date & Time</th>
+                        <th className="py-2.5 px-3">Units</th>
+                        <th className="py-2.5 px-3">Notes</th>
+                        <th className="py-2.5 px-3">Logged By</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
+                      {historyList
+                        .filter((h) =>
+                          historySearch
+                            ? String(h.notes || "").toLowerCase().includes(historySearch.toLowerCase())
+                            : true
+                        )
+                        .map((item) => (
+                          <tr key={item.id} className="hover:bg-gray-50/50 dark:hover:bg-gray-700/50">
+                            <td className="py-2.5 px-3 font-mono text-gray-600 dark:text-gray-300 whitespace-nowrap">
+                              {item.createdAt ? new Date(item.createdAt).toLocaleString() : "-"}
+                            </td>
+                            <td className="py-2.5 px-3 font-bold text-indigo-600 dark:text-indigo-400">
+                              -{item.quantity}
+                            </td>
+                            <td className="py-2.5 px-3 text-gray-700 dark:text-gray-300 max-w-xs truncate">
+                              {item.notes || "Standard consumption"}
+                            </td>
+                            <td className="py-2.5 px-3 text-gray-500">
+                              {item.createdBy || "System"}
+                            </td>
+                          </tr>
+                        ))}
+                    </tbody>
+                  </table>
+                  </div>
+                </>
               )}
             </div>
 
@@ -1210,7 +1238,7 @@ export default function UpgradePlan() {
               </div>
 
               {/* Specs Grid */}
-              <div className="grid grid-cols-3 gap-3 text-center">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
                 <div className="p-3 bg-gray-50 dark:bg-gray-900/50 rounded-xl border border-gray-100 dark:border-gray-700/60">
                   <span className="text-[11px] text-gray-400 block font-medium">Extra Quota</span>
                   <span className="text-base font-bold text-gray-900 dark:text-white">

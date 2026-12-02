@@ -34,14 +34,20 @@ const isDuplicate = (message: string, toastId?: string): boolean => {
   return false;
 };
 
+const getDefaultPosition = () =>
+  typeof window !== "undefined" && window.innerWidth < 640
+    ? "top-center"
+    : "top-right";
+
 export const showSuccess = (message: string, options?: ToastOptions) => {
   const toastId = (options?.toastId as string) || message;
   if (isDuplicate(message, toastId)) return;
 
   toast.success(message, {
     toastId,
-    position: "top-right",
-    autoClose: 3000,
+    position: getDefaultPosition(),
+    autoClose: 2600,
+    hideProgressBar: true,
     ...options,
   });
 };
@@ -53,8 +59,9 @@ export const showError = (message: string, options?: ToastOptions) => {
 
   toast.error(message, {
     toastId,
-    position: "top-right",
-    autoClose: 3000,
+    position: getDefaultPosition(),
+    autoClose: 2800,
+    hideProgressBar: true,
     ...options,
   });
 };
@@ -66,8 +73,9 @@ export const showWarning = (message: string, options?: ToastOptions) => {
 
   toast.warn(message, {
     toastId,
-    position: "top-right",
-    autoClose: 3000,
+    position: getDefaultPosition(),
+    autoClose: 2600,
+    hideProgressBar: true,
     ...options,
   });
 };
@@ -79,8 +87,9 @@ export const showInfo = (message: string, options?: ToastOptions) => {
 
   toast.info(message, {
     toastId,
-    position: "top-right",
-    autoClose: 3000,
+    position: getDefaultPosition(),
+    autoClose: 2600,
+    hideProgressBar: true,
     ...options,
   });
 };

@@ -23,7 +23,7 @@ const ExportModal = ({ open, onClose, reportTypes, rows, defaultTitle }: Props) 
 
   if (!open) return null;
 
-  const handleExport = (format: "pdf" | "excel" | "csv") => {
+  const handleExport = async (format: "pdf" | "excel" | "csv") => {
     if (!reportType) {
       showError("Please select a Report Type.");
       return;
@@ -35,9 +35,9 @@ const ExportModal = ({ open, onClose, reportTypes, rows, defaultTitle }: Props) 
     setLoading(true);
     const fileName = title || defaultTitle || "Project Report";
     try {
-      if (format === "excel") exportToExcel(rows, fileName);
-      else if (format === "pdf") exportToPdf(rows, fileName, title || defaultTitle);
-      else exportToCsv(rows, fileName);
+      if (format === "excel") await exportToExcel(rows, fileName);
+      else if (format === "pdf") await exportToPdf(rows, fileName, title || defaultTitle);
+      else await exportToCsv(rows, fileName);
       showSuccess(`${format.toUpperCase()} export downloaded.`);
       setReportType("");
       setTitle("");
@@ -146,7 +146,7 @@ const ExportModal = ({ open, onClose, reportTypes, rows, defaultTitle }: Props) 
         Export As
       </label>
 
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
 
         {/* PDF */}
         <button

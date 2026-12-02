@@ -38,6 +38,7 @@ import {
   AlertTriangle,
 } from "lucide-react";
 import { apiService, BASE_URL } from "../../services/api";
+import { openOrDownloadDocument } from "../../services/exportUtils";
 import { showError, showSuccess } from "../../services/toast";
 import { SkillLevel } from "../../services/utils";
 import ViewLocationModal from "../Model/MapViewLocationModel";
@@ -686,10 +687,64 @@ const QuotationsManagement = () => {
             </div>
           </div>
 
-          {/* Users Table */}
+          {/* Quotations Mobile Cards & Desktop Table */}
           <div className="table-container">
             {quotations?.length > 0 ? (
-              <table className="min-w-full divide-y divide-gray-200">
+              <>
+                <div className="block md:hidden divide-y divide-gray-200 dark:divide-gray-700">
+                  {quotations?.map((job) => (
+                    <div key={job.jobId} className="p-4 space-y-2.5 bg-white dark:bg-gray-800">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <div className="w-9 h-9 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 font-semibold shrink-0">
+                            {job.clientName?.charAt(0) || "C"}
+                          </div>
+                          <div className="min-w-0">
+                            <div className="text-sm font-semibold text-gray-900 dark:text-white truncate">
+                              {job.jobName || "Untitled Job"}
+                            </div>
+                            <div className="text-xs text-gray-500 truncate">
+                              {job.clientName} • #{job.jobNumber}
+                            </div>
+                          </div>
+                        </div>
+                        <button
+                          onClick={() => {
+                            handleQuotationView(job);
+                            setSelectedRow(job);
+                          }}
+                          className="p-2 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 shrink-0"
+                          title="View quotations"
+                        >
+                          <Eye className="w-4 h-4" />
+                        </button>
+                      </div>
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <span className="text-gray-600 dark:text-gray-300">
+                          {job.categoryName || "General"} • Quotes: <strong>{job.quotationCount ?? 0}</strong>
+                        </span>
+                        <div className="flex items-center gap-1.5">
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[11px] font-medium ${
+                              job.priorityName === "High"
+                                ? "bg-red-100 text-red-700"
+                                : job.priorityName === "Medium"
+                                  ? "bg-yellow-100 text-yellow-700"
+                                  : job.priorityName === "Low"
+                                    ? "bg-green-100 text-green-700"
+                                    : "bg-gray-100 text-gray-700"
+                            }`}
+                          >
+                            {job.priorityName || "N/A"}
+                          </span>
+                          {getStatusBadge(job.jobStatus)}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="hidden md:block overflow-x-auto">
+                  <table className="min-w-full divide-y divide-gray-200">
                 <thead className="bg-gray-50">
                   <tr>
                     {[
@@ -794,6 +849,8 @@ const QuotationsManagement = () => {
                   ))}
                 </tbody>
               </table>
+                </div>
+              </>
             ) : (
               // 🔹 Empty State
               <div className="flex flex-col items-center justify-center py-10 text-gray-500">
@@ -1064,11 +1121,11 @@ const QuotationsManagement = () => {
                               <button
                                 type="button"
                                 onClick={() =>
-                                  window.open(
+                                  void openOrDownloadDocument(
                                     q.boqAttachment.startsWith("http")
                                       ? q.boqAttachment
                                       : `${BASE_URL}/${q.boqAttachment}`,
-                                    "_blank",
+                                    q.boqAttachment.split("/").pop()
                                   )
                                 }
                                 className="flex items-center justify-center w-7 h-7 bg-gray-100 hover:bg-blue-200 rounded-lg shadow-sm transition"

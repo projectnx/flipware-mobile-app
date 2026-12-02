@@ -526,7 +526,61 @@ const SLAEscalationMaster: React.FC<SLAEscalationMasterProps> = ({
             </button>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+            <div className="block md:hidden divide-y divide-gray-200 dark:divide-gray-700">
+              {levels.map((lvl) => {
+                const targetUser = getUserName(lvl.escalateToUserId);
+                const targetRole = getRoleName(lvl.escalateToRoleId);
+                return (
+                  <div key={lvl.id} className="p-4 space-y-2.5 text-xs">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-indigo-100 text-indigo-800 font-bold shrink-0">
+                          L{lvl.level}
+                        </span>
+                        <div className="min-w-0">
+                          <div className="font-semibold text-gray-900 dark:text-white truncate">
+                            {lvl.triggerAfterBreach
+                              ? "Immediately Upon Breach"
+                              : `${lvl.triggerBeforeMinutes} mins before breach`}
+                          </div>
+                          <div className="text-[11px] text-gray-500 truncate">
+                            {[targetUser, targetRole && `Role: ${targetRole}`].filter(Boolean).join(" • ") || "No target assigned"}
+                          </div>
+                        </div>
+                      </div>
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[11px] font-semibold shrink-0 ${
+                          lvl.isActive ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-700"
+                        }`}
+                      >
+                        {lvl.isActive ? "Active" : "Inactive"}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-end gap-1.5">
+                      <button
+                        onClick={() => handleOpenEdit(lvl)}
+                        className="p-1.5 text-blue-600 bg-blue-50 rounded-lg"
+                        title="Edit Level"
+                      >
+                        <Edit className="w-4 h-4" />
+                      </button>
+                      <button
+                        onClick={() => {
+                          setLevelToDelete(lvl);
+                          setDeleteModalOpen(true);
+                        }}
+                        className="p-1.5 text-red-600 bg-red-50 rounded-lg"
+                        title="Delete Level"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse text-sm">
               <thead>
                 <tr className="bg-gray-50 dark:bg-gray-700/50 text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider border-b border-gray-200 dark:border-gray-700">
@@ -661,6 +715,7 @@ const SLAEscalationMaster: React.FC<SLAEscalationMasterProps> = ({
               </tbody>
             </table>
           </div>
+          </>
         )}
       </div>
 

@@ -105,7 +105,35 @@ const DataTable = ({ columns, rows, pageSize = 8, loading, emptyMessage = "No re
                 </span>
             </div>
 
-            <div className="overflow-x-auto">
+            {/* Mobile Card View */}
+            <div className="block md:hidden divide-y divide-gray-100">
+                {loading ? (
+                    <div className="p-4 space-y-3 animate-pulse">
+                        {Array.from({ length: 4 }).map((_, i) => (
+                            <div key={i} className="h-20 rounded-xl bg-gray-100" />
+                        ))}
+                    </div>
+                ) : paged.length === 0 ? (
+                    <div className="px-4 py-12 text-center text-gray-400 text-sm">
+                        {emptyMessage}
+                    </div>
+                ) : (
+                    paged.map((row, i) => (
+                        <div key={i} className="p-4 space-y-2">
+                            {columns.map((c) => (
+                                <div key={c.key} className="flex items-start justify-between gap-3 text-xs">
+                                    <span className="font-medium text-gray-500 shrink-0">{c.label}</span>
+                                    <span className="text-gray-800 font-medium text-right break-words min-w-0">
+                                        {c.render ? c.render(row) : String(row[c.key] ?? "--")}
+                                    </span>
+                                </div>
+                            ))}
+                        </div>
+                    ))
+                )}
+            </div>
+
+            <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-sm">
                     <thead>
                         <tr className="bg-gray-50 border-b border-gray-200">

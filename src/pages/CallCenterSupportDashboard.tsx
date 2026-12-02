@@ -63,6 +63,7 @@ import ClientManagement from "../components/admin/ClientManagement";
 import QuotationsManagement from "../components/admin/QuotationsManagement";
 import Header from "../components/layout/Header";
 import Sidebar from "../components/layout/Sidebar";
+import BottomNavigation from "../components/layout/BottomNavigation";
 
 const CallCenterSupportDashboard = () => {
     const { user, logout } = useAuth();
@@ -410,7 +411,34 @@ const CallCenterSupportDashboard = () => {
                             </Link>
                         </div>
                     </div>
-                    <div className="overflow-x-auto">
+                    <div className="block md:hidden divide-y divide-gray-100">
+                        {recentJobs.map((job) => (
+                            <div key={job.id} className="p-4 space-y-2">
+                                <div className="flex items-start justify-between gap-2">
+                                    <div className="min-w-0">
+                                        <div className="text-sm font-semibold text-gray-900 leading-snug">
+                                            {job.title}
+                                        </div>
+                                        <div className="text-xs text-gray-500 mt-0.5">
+                                            Job #{job.id}
+                                        </div>
+                                    </div>
+                                    <div className="flex flex-col items-end gap-1 shrink-0">
+                                        {getStatusBadge(job.status)}
+                                        {getPriorityBadge(job.priority)}
+                                    </div>
+                                </div>
+                                <div className="flex items-center justify-between gap-2 text-xs text-gray-600">
+                                    <div className="flex items-center gap-1.5 min-w-0">
+                                        <MapPin className="w-3.5 h-3.5 text-blue-500 shrink-0" />
+                                        <span className="truncate">{job.location || "N/A"}</span>
+                                    </div>
+                                    <span className="shrink-0 text-gray-500">{job.technician || "N/A"}</span>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                    <div className="hidden md:block overflow-x-auto">
                         <table className="min-w-full divide-y divide-gray-200">
                             <thead className="bg-gray-50">
                                 <tr>
@@ -547,23 +575,22 @@ const CallCenterSupportDashboard = () => {
     console.log("existingUser", existingUser)
     return (
         <div className="flex min-h-screen bg-gray-50">
-            {/* Mobile sidebar backdrop */}
-            
+            <BottomNavigation role={user?.userRoleName || "Default"} />
 
             {/* Sidebar */}
-          <Sidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
+            <Sidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
 
             {/* Main content */}
             <div className="flex-1 min-w-0">
                 {/* Top bar */}
-                         <Header sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
-
+                <Header sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
 
                 {/* Page content */}
-                <main className="p-4 lg:p-6 min-w-0 bg-gray-50 dark:bg-gray-900 custom:bg-custom-background min-h-screen">
+                <main className="p-3 sm:p-4 lg:p-6 pb-28 lg:pb-6 min-w-0 overflow-x-hidden bg-gray-50 dark:bg-gray-900 custom:bg-custom-background min-h-screen">
                     <Routes>
                         <Route path="/client" element={<ClientManagement />} />
                         <Route path="/quotation" element={<QuotationsManagement />} />
+                        <Route path="/settings" element={<VendorSettings />} />
 
                         <Route path="*" element={<Navigate to="/call-center-support/client" replace />} />
                     </Routes>

@@ -83,6 +83,7 @@ import CountryCurrencySelector from "../services/currencyButton";
 import VendorSettings from "../components/vendor/VendorSettings";
 import Header from "../components/layout/Header";
 import Sidebar from "../components/layout/Sidebar";
+import BottomNavigation from "../components/layout/BottomNavigation";
 import InvoiceManagement from "../components/admin/JobInvoiceManagment";
 import LocationWiseJobsMap from "../components/dashboard/LocationWiseJobsMap";
 
@@ -386,7 +387,7 @@ const CustomerDashboard = () => {
                         </div>
                     </div>
                     <div className="overflow-x-auto">
-                        <div className="min-w-[760px] md:min-w-0 p-3 sm:p-4 bg-white dark:bg-gray-700 rounded-lg shadow">
+                        <div className="w-full min-w-[540px] md:min-w-0 p-2 sm:p-4 bg-white dark:bg-gray-700 rounded-lg shadow">
                             <Calendar
                                 localizer={localizer}
                                 events={jobs.map((job) => ({
@@ -696,6 +697,7 @@ const CustomerDashboard = () => {
     }, [])
     return (
         <div className="flex min-h-screen bg-gray-50">
+            <BottomNavigation role={user?.userRoleName || "Customer"} />
             {/* Mobile sidebar backdrop */}
             
 
@@ -710,7 +712,7 @@ const CustomerDashboard = () => {
   setSidebarOpen={setSidebarOpen}/>
 
                 {/* Page content */}
-                <main className="p-3 sm:p-4 lg:p-6 min-w-0 max-w-full overflow-x-hidden bg-gray-50 dark:bg-gray-900 custom:bg-custom-background min-h-screen">
+                <main className="p-3 sm:p-4 lg:p-6 pb-28 lg:pb-6 min-w-0 max-w-full overflow-x-hidden bg-gray-50 dark:bg-gray-900 custom:bg-custom-background min-h-screen">
                     <Routes>
                         <Route path="/" element={<DashboardHome />} />
                         <Route path="/jobs" element={<JobManagement />} />

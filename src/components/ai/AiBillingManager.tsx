@@ -711,7 +711,43 @@ export const AiBillingManager: React.FC<AiBillingManagerProps> = ({
                 <span className="text-[11px] text-gray-400">{ledger.length} entries recorded</span>
               </div>
 
-              <div className="overflow-x-auto">
+              <div className="block md:hidden divide-y divide-gray-100 dark:divide-gray-800">
+                {ledger.length === 0 ? (
+                  <div className="px-4 py-8 text-center text-xs text-gray-400">
+                    No wallet ledger transactions found.
+                  </div>
+                ) : (
+                  ledger.map((entry) => (
+                    <div key={entry.id} className="p-4 space-y-1.5 text-xs">
+                      <div className="flex items-center justify-between gap-2">
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                            entry.type === "Credit"
+                              ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300"
+                              : entry.type === "Debit"
+                                ? "bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300"
+                                : "bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300"
+                          }`}
+                        >
+                          {entry.type}
+                        </span>
+                        <span className="font-bold text-sm">
+                          {entry.type === "Debit" ? "-" : "+"} {entry.currency} {entry.amount.toFixed(2)}
+                        </span>
+                      </div>
+                      <div className="text-gray-800 dark:text-gray-200 font-medium">
+                        {entry.description || entry.reference || "AI token operation"}
+                      </div>
+                      <div className="flex items-center justify-between text-[11px] text-gray-500">
+                        <span>{new Date(entry.createdAt).toLocaleString()}</span>
+                        <span>Bal: {entry.currency} {entry.balanceAfter.toFixed(2)}</span>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+
+              <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead className="bg-gray-50 dark:bg-gray-800/60 text-gray-500 dark:text-gray-400 border-b border-gray-200 dark:border-gray-700">
                     <tr>
@@ -783,7 +819,38 @@ export const AiBillingManager: React.FC<AiBillingManagerProps> = ({
                 <span className="text-xs text-gray-400">{usage.length} operations</span>
               </div>
 
-              <div className="overflow-x-auto">
+              <div className="block md:hidden divide-y divide-gray-100 dark:divide-gray-800">
+                {usage.length === 0 ? (
+                  <div className="px-4 py-8 text-center text-xs text-gray-400">
+                    No token usage records found. Start chatting with Flipware AI to generate usage.
+                  </div>
+                ) : (
+                  usage.map((item) => (
+                    <div key={item.id} className="p-4 space-y-1.5 text-xs">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-semibold text-gray-900 dark:text-white">
+                          {item.operation || "chat.completion"}
+                        </span>
+                        <span className="font-bold text-emerald-600 dark:text-emerald-400">
+                          {currencySymbol} {(item.tenantCharge ?? 0).toFixed(4)}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between text-[11px] text-gray-500">
+                        <span className="font-mono">{item.model || "default"}</span>
+                        <span>{(item.totalTokens ?? 0).toLocaleString()} tokens</span>
+                      </div>
+                      <div className="flex items-center justify-between text-[11px] text-gray-400">
+                        <span>{new Date(item.createdAt).toLocaleString()}</span>
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">
+                          {item.status || "Settled"}
+                        </span>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+
+              <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead className="bg-gray-50 dark:bg-gray-800/60 text-gray-500 dark:text-gray-400 border-b border-gray-200 dark:border-gray-700">
                     <tr>
@@ -873,7 +940,7 @@ export const AiBillingManager: React.FC<AiBillingManagerProps> = ({
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
                       <label className="text-gray-500 block mb-1">Base Price</label>
                       <input

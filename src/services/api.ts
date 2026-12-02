@@ -1,6 +1,7 @@
 import { showError } from "./toast";
 import { triggerSessionExpired } from "./sessionExpiry";
 import { deviceService } from "./deviceService";
+import { triggerDownload, previewBlobFile } from "./exportUtils";
 import type { DeviceInfoPayload, TechnicianDevice } from "../types/device";
 import type { JobCompletionReportPayload, JobCompletionReportCustomDataResponse } from "../types/jobCompletionReport";
 import type { AiChatResponse, AiConversation, AiMessage, AiTenantSettings, AiUsage } from "../types/aiChat";
@@ -1378,10 +1379,7 @@ class ApiService {
   // Master Data APIs
 
   async ExportMaterilDoc() {
-    const response = await fetch(`${API_BASE_URL}/MasterData/export-materials`, {
-      headers: this.getAuthHeaders()
-    });
-    return response.blob()
+    return this.fetchBlobChecked(`${API_BASE_URL}/MasterData/export-materials`, "Failed to export materials");
   }
 
   async CheckApprovelStatus(id: any, jobId: any) {
@@ -2145,10 +2143,7 @@ class ApiService {
 
 
   async ExportAssetsDoc() {
-    const response = await fetch(`${API_BASE_URL}/asset/download-template`, {
-      headers: this.getAuthHeaders()
-    });
-    return response.blob()
+    return this.fetchBlobChecked(`${API_BASE_URL}/asset/download-template`, "Failed to export assets template");
   }
 
   async ImportAssetsDoc(asset: FormData) {
@@ -3787,44 +3782,58 @@ class ApiService {
     return this.handleResponse(response);
   }
 
+  private async fetchBlobChecked(url: string, fallbackError: string): Promise<Blob> {
+    const response = await fetch(url, {
+      headers: this.getAuthHeaders(true),
+    });
+    if (response.status === 401) {
+      if (typeof window !== "undefined") {
+        triggerSessionExpired("/login");
+      }
+      throw new Error("Your session has expired. Please login again.");
+    }
+    if (!response.ok) {
+      let errorMessage = `${fallbackError} (Status: ${response.status})`;
+      try {
+        const text = await response.text();
+        if (text) {
+          try {
+            const parsed = JSON.parse(text);
+            errorMessage = parsed?.message || parsed?.error || errorMessage;
+          } catch {
+            errorMessage = text;
+          }
+        }
+      } catch { }
+      showError(errorMessage);
+      throw new Error(errorMessage);
+    }
+    const blob = await response.blob();
+    if (!blob || blob.size === 0) {
+      const msg = "Exported file is empty.";
+      showError(msg);
+      throw new Error(msg);
+    }
+    return blob;
+  }
+
   //export project report
   async exportReportExcel(params: any) {
     const query = params ? new URLSearchParams(params).toString() : "";
-
-
-    const url = `${API_BASE_URL}/report-exports/export/excel${query ? `?${query}` : ""
-      }`;
-
-    const response = await fetch(url, {
-      headers: this.getAuthHeaders(),
-    });
-
-    return response.blob();
+    const url = `${API_BASE_URL}/report-exports/export/excel${query ? `?${query}` : ""}`;
+    return this.fetchBlobChecked(url, "Failed to export Excel report");
   }
 
   async exportReportPdf(params: any) {
     const query = params ? new URLSearchParams(params).toString() : "";
-
-    const url = `${API_BASE_URL}/report-exports/export/pdf${query ? `?${query}` : ""
-      }`;
-
-    const response = await fetch(url, {
-      headers: this.getAuthHeaders(),
-    });
-
-    return response.blob();
+    const url = `${API_BASE_URL}/report-exports/export/pdf${query ? `?${query}` : ""}`;
+    return this.fetchBlobChecked(url, "Failed to export PDF report");
   }
+
   async exportReportCsv(params?: any) {
     const query = params ? new URLSearchParams(params).toString() : "";
-
-    const url = `${API_BASE_URL}/report-exports/export/csv${query ? `?${query}` : ""
-      }`;
-
-    const response = await fetch(url, {
-      headers: this.getAuthHeaders(),
-    });
-
-    return response.blob();
+    const url = `${API_BASE_URL}/report-exports/export/csv${query ? `?${query}` : ""}`;
+    return this.fetchBlobChecked(url, "Failed to export CSV report");
   }
 
   // 📊 CR-002: Job Summary Report & Export
@@ -4651,9 +4660,15 @@ class ApiService {
             finalFileName = finalFileName.replace(/\.[^/.]+$/, "") + ".pdf";
           }
         } else if (trimmed.startsWith("{") && trimmed.endsWith("}")) {
+          let parsedJson: any = null;
           try {
-            const json = JSON.parse(trimmed);
-            const base64Data = json.imageBase64 || json.fileBase64 || json.base64 || json.data || json.content;
+            parsedJson = JSON.parse(trimmed);
+          } catch { }
+
+          if (parsedJson) {
+            const base64Data = parsedJson.imageBase64 || parsedJson.fileBase64 || parsedJson.base64 || parsedJson.data || parsedJson.content;
+            const reportUrl = parsedJson.url || parsedJson.fileUrl || parsedJson.pdfUrl || parsedJson.reportUrl;
+
             if (typeof base64Data === "string" && (base64Data.startsWith("JVBERi0") || base64Data.startsWith("data:application/pdf;base64,"))) {
               const cleanBase64 = base64Data.replace(/^data:application\/pdf;base64,/, "");
               const binary = atob(cleanBase64);
@@ -4665,8 +4680,18 @@ class ApiService {
               if (!finalFileName.toLowerCase().endsWith(".pdf")) {
                 finalFileName = finalFileName.replace(/\.[^/.]+$/, "") + ".pdf";
               }
+            } else if (typeof reportUrl === "string" && reportUrl.startsWith("http")) {
+              const remoteRes = await fetch(reportUrl);
+              if (!remoteRes.ok) {
+                throw new Error(`Failed to fetch completion report PDF (Status: ${remoteRes.status})`);
+              }
+              finalBlob = await remoteRes.blob();
+            } else if (parsedJson.isSuccess === false || parsedJson.error || parsedJson.message) {
+              const errMsg = parsedJson.message || parsedJson.error || "Completion report is not available.";
+              showError(errMsg);
+              throw new Error(errMsg);
             }
-          } catch { }
+          }
         } else if (trimmed.startsWith("%PDF-")) {
           finalBlob = new Blob([text], { type: "application/pdf" });
           if (!finalFileName.toLowerCase().endsWith(".pdf")) {
@@ -4695,7 +4720,7 @@ class ApiService {
   }
 
   async downloadJobCompletionReport(jobId: number | string) {
-    const token = localStorage.getItem("authToken");
+    const token = localStorage.getItem("authToken") || localStorage.getItem("token");
     const response = await fetch(`${API_BASE_URL}/jobs/${jobId}/completion-report`, {
       method: "GET",
       headers: {
@@ -4707,7 +4732,7 @@ class ApiService {
   }
 
   async downloadCustomJobCompletionReport(jobId: number | string, data: JobCompletionReportPayload) {
-    const token = localStorage.getItem("authToken");
+    const token = localStorage.getItem("authToken") || localStorage.getItem("token");
     const response = await fetch(`${API_BASE_URL}/jobs/${jobId}/completion-report`, {
       method: "POST",
       headers: {
@@ -5221,20 +5246,11 @@ class ApiService {
 }
 export const apiService = new ApiService();
 
-export const triggerDownloadBlob = (blob: Blob, fileName: string) => {
-  const url = window.URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = fileName;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  setTimeout(() => window.URL.revokeObjectURL(url), 1000);
+export const triggerDownloadBlob = async (blob: Blob, fileName: string) => {
+  await triggerDownload(blob, fileName);
 };
 
-export const previewBlobInNewTab = (blob: Blob) => {
-  const url = window.URL.createObjectURL(blob);
-  window.open(url, "_blank");
-  setTimeout(() => window.URL.revokeObjectURL(url), 30000);
+export const previewBlobInNewTab = async (blob: Blob, fileName?: string) => {
+  await previewBlobFile(blob, fileName || "Report_Preview.pdf");
 };
 

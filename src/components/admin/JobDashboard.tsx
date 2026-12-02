@@ -515,7 +515,7 @@ export default function DashboardPage() {
               </div>
               <div className="p-5 space-y-4">
                 {Array.from({ length: 5 }).map((_, i) => (
-                  <div key={i} className="grid grid-cols-6 gap-4">
+                  <div key={i} className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4">
                     <div className="h-4 rounded bg-gray-200 dark:bg-gray-700" />
                     <div className="h-4 rounded bg-gray-200 dark:bg-gray-700" />
                     <div className="h-4 rounded bg-gray-200 dark:bg-gray-700" />
@@ -548,12 +548,28 @@ export default function DashboardPage() {
         ) : (
           <>
             <div className="lg:col-span-2 bg-white rounded-2xl border overflow-hidden">
-              <div className="p-5 border-b">
-                <h3 className="font-semibold text-lg">
+              <div className="p-4 sm:p-5 border-b">
+                <h3 className="font-semibold text-base sm:text-lg">
                   Pending Approvals
                 </h3>
               </div>
 
+              <div className="block md:hidden divide-y">
+                {pendingApprovals?.map((row) => (
+                  <div key={row.ref} className="p-4 space-y-1.5 text-sm">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-gray-900">{row.type} • {row.ref}</span>
+                      <span className="font-bold text-blue-600">{row.amount}</span>
+                    </div>
+                    <p className="text-xs text-gray-600">{row.desc}</p>
+                    <div className="flex items-center justify-between text-xs text-gray-500">
+                      <span>Priority: {row.priority}</span>
+                      <span>Due: {row.due}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="bg-slate-50">
@@ -582,6 +598,7 @@ export default function DashboardPage() {
                   ))}
                 </tbody>
               </table>
+              </div>
             </div>
 
             <div className="bg-white rounded-2xl border p-5">

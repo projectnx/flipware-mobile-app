@@ -321,7 +321,48 @@ export const TechnicianDeviceHistory: React.FC = () => {
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+            <div className="block md:hidden divide-y divide-gray-100 dark:divide-gray-800">
+              {history.map((item, idx) => (
+                <div key={item.id || idx} className="p-4 space-y-2 text-xs">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="font-semibold text-gray-900 dark:text-white">
+                        {item.replacementReason}
+                      </div>
+                      <div className="text-[11px] text-gray-500 dark:text-gray-400">
+                        {item.requestDate
+                          ? format(new Date(item.requestDate), "dd MMM yyyy, HH:mm")
+                          : "—"}
+                      </div>
+                    </div>
+                    <div className="shrink-0">{getStatusBadge(item.status)}</div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 text-[11px] text-gray-600 dark:text-gray-300 bg-gray-50 dark:bg-gray-950/60 p-2.5 rounded-xl">
+                    <div>
+                      <span className="text-gray-400 block">Old Device</span>
+                      <span className="font-medium">
+                        {item.oldDevice
+                          ? `${item.oldDevice.deviceBrand} ${item.oldDevice.deviceModel}`
+                          : `Device #${item.oldDeviceId || "Previous"}`}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-gray-400 block">New Device</span>
+                      <span className="font-medium">
+                        {item.newDevice
+                          ? `${item.newDevice.deviceBrand} ${item.newDevice.deviceModel}`
+                          : `Device #${item.newDeviceId || "New"}`}
+                      </span>
+                    </div>
+                  </div>
+                  {item.remarks && (
+                    <div className="text-gray-500 text-[11px]">Remarks: {item.remarks}</div>
+                  )}
+                </div>
+              ))}
+            </div>
+            <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead className="bg-gray-50 dark:bg-gray-950/60 text-gray-500 dark:text-gray-400 font-semibold border-b border-gray-100 dark:border-gray-800">
                 <tr>
@@ -367,6 +408,7 @@ export const TechnicianDeviceHistory: React.FC = () => {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </div>
 

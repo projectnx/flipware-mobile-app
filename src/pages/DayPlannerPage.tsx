@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState, useCallback } from "react";
+import { Capacitor } from "@capacitor/core";
 import { Link } from "react-router-dom";
 import {
   MapContainer,
@@ -57,6 +58,7 @@ import {
 import {
   exportToExcel,
   exportToPdf,
+  exportMapElementToPdf,
   triggerDownload,
 } from "../services/exportUtils";
 import { useAuth } from "../contexts/AuthContext";
@@ -2080,7 +2082,7 @@ export const DayPlannerPage: React.FC<DayPlannerPageProps> = ({
   }, [activeRouteJobs, technicianCoords, runMultiStopRoute]);
 
   // ── Client-Side Export Handlers (NO API Call - Exports Current Map Data) ──
-  const exportMapDataToExcel = (data: DayPlannerJobItem[], fileName: string) => {
+  const exportMapDataToExcel = async (data: DayPlannerJobItem[], fileName: string) => {
     const exportRows = data.map((j) => ({
       "Job #": j.jobNumber || j.id,
       "Title": j.title || "—",
@@ -2107,21 +2109,15 @@ export const DayPlannerPage: React.FC<DayPlannerPageProps> = ({
       "Description": j.description || "—",
     }));
 
-    exportToExcel(exportRows, fileName);
+    await exportToExcel(exportRows, fileName);
     toast.success(`Exported ${data.length} map jobs to Excel successfully.`);
   };
 
-  const exportMapDataToPdf = (
+  const exportMapDataToPdf = async (
     data: DayPlannerJobItem[],
     metaInfo: DayPlannerResponseData | null,
     fileName: string
   ) => {
-    const printWindow = window.open("", "_blank", "width=1200,height=800");
-    if (!printWindow) {
-      toast.error("Please allow popups to open the PDF report.");
-      return;
-    }
-
     const datePeriodStr =
       metaInfo?.startDate && metaInfo?.endDate
         ? `${metaInfo.startDate} to ${metaInfo.endDate}`
@@ -2129,211 +2125,30 @@ export const DayPlannerPage: React.FC<DayPlannerPageProps> = ({
 
     const timeZone = metaInfo?.timeZone || "UTC";
 
-    const rowsHtml = data
-      .map(
-        (job, idx) => `
-        <tr style="background-color: ${idx % 2 === 0 ? "#ffffff" : "#f8fafc"};">
-          <td style="padding: 6px 8px; font-weight: 700; font-family: monospace; color: #1e40af; border: 1px solid #e2e8f0;">#${job.jobNumber || job.id
-          }</td>
-          <td style="padding: 6px 8px; font-weight: 600; color: #0f172a; border: 1px solid #e2e8f0;">${job.title || "—"
-          }</td>
-          <td style="padding: 6px 8px; border: 1px solid #e2e8f0;">
-            <span style="display: inline-block; padding: 2px 6px; border-radius: 9999px; font-size: 9px; font-weight: 700; background: #dbeafe; color: #1e40af;">
-              ${job.statusName || "Assigned"}
-            </span>
-          </td>
-          <td style="padding: 6px 8px; border: 1px solid #e2e8f0;">
-            <span style="display: inline-block; padding: 2px 6px; border-radius: 9999px; font-size: 9px; font-weight: 700; ${job.priorityName === "Critical"
-            ? "background: #fee2e2; color: #991b1b;"
-            : job.priorityName === "High"
-              ? "background: #ffedd5; color: #9a3412;"
-              : job.priorityName === "Medium"
-                ? "background: #fef3c7; color: #92400e;"
-                : "background: #d1fae5; color: #065f46;"
-          }">
-              ${job.priorityName || "Normal"}
-            </span>
-          </td>
-          <td style="padding: 6px 8px; border: 1px solid #e2e8f0; font-weight: 700; white-space: nowrap;">
-            ${job.averageRating != null
-            ? `<span style="color: #b45309;">★ ${Number(job.averageRating).toFixed(1)} / 10.0</span>`
-            : (job.statusName || "").toLowerCase().includes("complete")
-              ? `<span style="color: #94a3b8; font-size: 9px; font-weight: normal;"></span>`
-              : `<span style="color: #cbd5e1;">—</span>`
-          }
-          </td>
-          <td style="padding: 6px 8px; color: #334155; border: 1px solid #e2e8f0;">${job.assignedUserName || "Unassigned"
-          }</td>
-          <td style="padding: 6px 8px; color: #475569; border: 1px solid #e2e8f0;">${job.vendorName || "—"
-          }</td>
-          <td style="padding: 6px 8px; color: #475569; border: 1px solid #e2e8f0;">
-            ${job.startedAt
-            ? new Date(job.startedAt).toLocaleString([], {
-              month: "short",
-              day: "numeric",
-              hour: "2-digit",
-              minute: "2-digit",
-            })
-            : "—"
-          }
-          </td>
-          <td style="padding: 6px 8px; color: #475569; border: 1px solid #e2e8f0; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
-            ${job.location || "N/A"}
-          </td>
-          <td style="padding: 6px 8px; font-family: monospace; font-size: 9px; color: #64748b; border: 1px solid #e2e8f0;">
-            ${job.latitude && job.longitude
-            ? `${job.latitude}, ${job.longitude}`
-            : "Missing"
-          }
-          </td>
-        </tr>
-      `
-      )
-      .join("");
+    const exportRows = data.map((job) => ({
+      "Job #": `#${job.jobNumber || job.id}`,
+      "Title": job.title || "—",
+      "Status": job.statusName || "Assigned",
+      "Priority": job.priorityName || "Normal",
+      "Technician": job.assignedUserName || "Unassigned",
+      "Vendor": job.vendorName || "—",
+      "Scheduled": job.startedAt
+        ? new Date(job.startedAt).toLocaleString([], {
+            month: "short",
+            day: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+          })
+        : "—",
+      "Location": job.location || "N/A",
+    }));
 
-    const html = `
-      <!DOCTYPE html>
-      <html>
-        <head>
-          <meta charset="utf-8" />
-          <title>${fileName}</title>
-          <style>
-            @page {
-              size: A4 landscape;
-              margin: 10mm;
-            }
-            body {
-              font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-              color: #0f172a;
-              margin: 0;
-              padding: 16px;
-              font-size: 10px;
-              line-height: 1.35;
-            }
-            .header {
-              display: flex;
-              justify-content: space-between;
-              align-items: flex-start;
-              border-bottom: 2px solid #2563eb;
-              padding-bottom: 10px;
-              margin-bottom: 12px;
-            }
-            .title {
-              font-size: 18px;
-              font-weight: 800;
-              color: #0f172a;
-              margin: 0;
-            }
-            .sub {
-              font-size: 11px;
-              color: #64748b;
-              margin-top: 2px;
-            }
-            .summary-bar {
-              display: flex;
-              gap: 16px;
-              margin-bottom: 12px;
-              background: #f1f5f9;
-              padding: 6px 10px;
-              border-radius: 6px;
-              font-size: 10px;
-              font-weight: 600;
-            }
-            table {
-              width: 100%;
-              border-collapse: collapse;
-              font-size: 10px;
-            }
-            th {
-              background-color: #1e3a8a;
-              color: #ffffff;
-              text-align: left;
-              padding: 6px 8px;
-              font-size: 9px;
-              font-weight: 700;
-              text-transform: uppercase;
-              letter-spacing: 0.5px;
-              border: 1px solid #1e3a8a;
-            }
-            .footer {
-              margin-top: 12px;
-              text-align: right;
-              font-size: 9px;
-              color: #94a3b8;
-              border-top: 1px solid #e2e8f0;
-              padding-top: 6px;
-            }
-          </style>
-        </head>
-        <body>
-          <div class="header">
-            <div>
-              <h1 class="title">Day Planner - Scheduled Jobs Map Report</h1>
-              <div class="sub">Ops Management System • Current Map Data Export</div>
-            </div>
-            <div style="text-align: right;">
-              <div style="font-weight: bold; font-size: 11px; color: #1e40af;">Period: ${datePeriodStr}</div>
-              <div style="font-size: 9px; color: #64748b;">Timezone: ${timeZone} • Generated: ${new Date().toLocaleString()}</div>
-            </div>
-          </div>
-
-          <div class="summary-bar">
-            <div>Total Jobs on Map: <span style="color: #2563eb;">${data.length
-      }</span></div>
-            <div>Critical/High: <span style="color: #dc2626;">${data.filter(
-        (j) =>
-          (j.priorityName || "").toLowerCase() === "critical" ||
-          (j.priorityName || "").toLowerCase() === "high"
-      ).length
-      }</span></div>
-            <div>In Progress: <span style="color: #2563eb;">${data.filter((j) =>
-        (j.statusName || "").toLowerCase().includes("progress")
-      ).length
-      }</span></div>
-            <div>Assigned: <span style="color: #059669;">${data.filter((j) =>
-        (j.statusName || "").toLowerCase().includes("assign")
-      ).length
-      }</span></div>
-          </div>
-
-          <table>
-            <thead>
-              <tr>
-                <th>Job #</th>
-                <th>Title</th>
-                <th>Status</th>
-                <th>Priority</th>
-                <th>Rating</th>
-                <th>Technician</th>
-                <th>Vendor</th>
-                <th>Scheduled</th>
-                <th>Location</th>
-                <th>Coordinates</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${rowsHtml}
-            </tbody>
-          </table>
-
-          <div class="footer">
-            Exported ${data.length} active map records • Day Planner
-          </div>
-
-          <script>
-            window.onload = function() {
-              setTimeout(function() {
-                window.print();
-              }, 300);
-            };
-          </script>
-        </body>
-      </html>
-    `;
-
-    printWindow.document.open();
-    printWindow.document.write(html);
-    printWindow.document.close();
+    await exportToPdf(
+      exportRows,
+      fileName,
+      "Day Planner - Scheduled Jobs Map Report",
+      `Period: ${datePeriodStr} • TimeZone: ${timeZone}`
+    );
     toast.success("PDF report generated successfully.");
   };
 
@@ -2381,7 +2196,7 @@ export const DayPlannerPage: React.FC<DayPlannerPageProps> = ({
           : "application/pdf";
         const finalBlob = new Blob([rawBlob], { type: mimeType });
 
-        triggerDownload(finalBlob, `${fileName}.${fileExt}`);
+        await triggerDownload(finalBlob, `${fileName}.${fileExt}`);
         toast.success(`Day Planner ${fileExt.toUpperCase()} downloaded successfully!`);
         return;
       }
@@ -2390,12 +2205,12 @@ export const DayPlannerPage: React.FC<DayPlannerPageProps> = ({
       console.warn("API export failed, falling back to client-side export:", apiErr);
       try {
         if (isExcel) {
-          exportMapDataToExcel(currentMapData, fileName);
+          await exportMapDataToExcel(currentMapData, fileName);
         } else {
-          exportMapDataToPdf(currentMapData, meta, fileName);
+          await exportMapDataToPdf(currentMapData, meta, fileName);
         }
       } catch (fallbackErr: any) {
-        toast.error(apiErr?.message || `Failed to export ${fileExt.toUpperCase()}.`);
+        toast.error(fallbackErr?.message || apiErr?.message || `Failed to export ${fileExt.toUpperCase()}.`);
       }
     } finally {
       setExportLoading(null);
@@ -2504,6 +2319,47 @@ export const DayPlannerPage: React.FC<DayPlannerPageProps> = ({
 
     setIsPreparingPrint(true);
 
+    const runNativeMapPdf = async () => {
+      try {
+        const mapEl = document.querySelector(".day-planner-map-container") as HTMLElement | null;
+        const mapRows = visibleJobsOnMap.map((job) => ({
+          "Job #": `#${job.jobNumber || job.id}`,
+          "Title": job.title || "—",
+          "Status": job.statusName || "Assigned",
+          "Priority": job.priorityName || "Normal",
+          "Technician": job.assignedUserName || "Unassigned",
+          "Scheduled": job.startedAt
+            ? new Date(job.startedAt).toLocaleString([], {
+                month: "short",
+                day: "numeric",
+                hour: "2-digit",
+                minute: "2-digit",
+              })
+            : "—",
+          "Location": job.location || "N/A",
+        }));
+
+        await exportMapElementToPdf({
+          element: mapEl,
+          rows: mapRows,
+          fileName: `DayPlanner_Map_${getTodayStr()}`,
+          title: "Day Planner - Map View",
+          subtitle: `${periodSummaryLabel || "Schedule"} • TimeZone: ${meta?.timeZone || "UTC"}`,
+        });
+      } catch (err: any) {
+        console.error("Mobile map print PDF failed:", err);
+        toast.error(err?.message || "Failed to generate Map PDF.");
+      } finally {
+        setIsPreparingPrint(false);
+        if (mapInstanceRef.current) {
+          mapInstanceRef.current.invalidateSize({ animate: false });
+          if (routeBounds && routeBounds.isValid()) {
+            mapInstanceRef.current.fitBounds(routeBounds, { padding: [60, 60], maxZoom: 15, animate: false });
+          }
+        }
+      }
+    };
+
     const map = mapInstanceRef.current;
     if (map) {
       // 1. Gather all points (all visible jobs with spiderfy offset + technician)
@@ -2515,46 +2371,49 @@ export const DayPlannerPage: React.FC<DayPlannerPageProps> = ({
         points.push(technicianCoords);
       }
 
-      // 2. React state update immediately snaps container to print landscape dimensions (1020px x 480px).
-      // Give React 60ms to commit the DOM resize, then fit map to all points.
+      // 2. Give React 60ms to resize map container & fit all points cleanly
       setTimeout(() => {
         map.invalidateSize({ animate: false });
 
         if (points.length > 0) {
           const b = L.latLngBounds(points);
           if (b.isValid()) {
-            // [verticalPadding, horizontalPadding]: 160px horizontal padding ensures all jobs
-            // fit inside the central 700px, so they remain fully visible & centered in BOTH Landscape and Portrait!
-            map.fitBounds(b, { padding: [40, 160], maxZoom: 15, animate: false });
+            map.fitBounds(b, { padding: [40, 80], maxZoom: 15, animate: false });
           }
         }
 
-        // 3. Wait for tile layers to finish downloading their satellite tiles before opening print dialog
+        // 3. Wait for tile layers to finish downloading before printing/capturing
         let printed = false;
         const triggerPrint = () => {
           if (printed) return;
           printed = true;
-          window.print();
+          if (Capacitor.isNativePlatform()) {
+            void runNativeMapPdf();
+          } else {
+            window.print();
+          }
         };
 
-        // Check if any tile layer is still loading
         let hasLoadingLayer = false;
         map.eachLayer((layer: any) => {
           if (layer._tiles && typeof layer.isLoading === "function" && layer.isLoading()) {
             hasLoadingLayer = true;
             layer.once("load", () => {
-              setTimeout(triggerPrint, 150);
+              setTimeout(triggerPrint, 200);
             });
           }
         });
 
-        // Safety fallback: trigger print after 700ms (or 950ms if waiting for tile load)
-        setTimeout(triggerPrint, hasLoadingLayer ? 950 : 700);
+        setTimeout(triggerPrint, hasLoadingLayer ? 950 : 650);
       }, 60);
     } else {
       setTimeout(() => {
-        window.print();
-        setIsPreparingPrint(false);
+        if (Capacitor.isNativePlatform()) {
+          void runNativeMapPdf();
+        } else {
+          window.print();
+          setIsPreparingPrint(false);
+        }
       }, 300);
     }
   };
@@ -2931,10 +2790,10 @@ export const DayPlannerPage: React.FC<DayPlannerPageProps> = ({
                 className="h-full w-full dark:bg-slate-900"
               >
                 <FixMapResize loading={loading} />
-                <TileLayer url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}" />
+                <TileLayer crossOrigin="anonymous" url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}" />
 
                 {/* 🏷️ Labels */}
-                <TileLayer url="https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}" />
+                <TileLayer crossOrigin="anonymous" url="https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}" />
 
                 <FitRouteBounds bounds={routeBounds} />
                 <MapPrintController

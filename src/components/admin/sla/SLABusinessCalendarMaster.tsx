@@ -496,7 +496,66 @@ const SLABusinessCalendarMaster: React.FC<SLABusinessCalendarMasterProps> = ({ o
             </button>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+            <div className="block md:hidden divide-y divide-gray-200 dark:divide-gray-700">
+              {calendars.map((cal) => (
+                <div key={cal.id} className="p-4 space-y-2.5 text-xs">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="font-semibold text-gray-900 dark:text-white flex items-center gap-1.5">
+                        <Calendar className="w-4 h-4 text-blue-600 shrink-0" />
+                        <span className="truncate">{cal.name}</span>
+                      </div>
+                      <div className="text-[11px] text-gray-500 mt-0.5">
+                        {formatWorkHours(cal.workStartTime, cal.workEndTime)} • {cal.timeZoneId || "UTC"}
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => handleToggleStatus(cal)}
+                      className={`px-2 py-0.5 rounded-full text-[11px] font-semibold shrink-0 ${
+                        cal.isActive ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-700"
+                      }`}
+                    >
+                      {cal.isActive ? "Active" : "Inactive"}
+                    </button>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1">
+                      {DAYS_OF_WEEK.map((d) => {
+                        const isActive = Boolean(cal[d.key]);
+                        return (
+                          <span
+                            key={d.key}
+                            className={`w-6 h-6 rounded-full text-[10px] font-bold flex items-center justify-center ${
+                              isActive ? "bg-blue-100 text-blue-800" : "bg-gray-100 text-gray-400"
+                            }`}
+                          >
+                            {d.label[0]}
+                          </span>
+                        );
+                      })}
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <button
+                        onClick={() => handleOpenHolidays(cal)}
+                        className="p-1.5 text-purple-600 bg-purple-50 rounded-lg"
+                        title="Manage Holidays"
+                      >
+                        <CalendarDays className="w-4 h-4" />
+                      </button>
+                      <button
+                        onClick={() => handleOpenEdit(cal)}
+                        className="p-1.5 text-blue-600 bg-blue-50 rounded-lg"
+                        title="Edit Calendar"
+                      >
+                        <Edit className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse text-sm">
               <thead>
                 <tr className="bg-gray-50 dark:bg-gray-700/50 text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider border-b border-gray-200 dark:border-gray-700">
@@ -638,6 +697,7 @@ const SLABusinessCalendarMaster: React.FC<SLABusinessCalendarMasterProps> = ({ o
               </tbody>
             </table>
           </div>
+          </>
         )}
 
         {/* Pagination */}
@@ -734,7 +794,7 @@ const SLABusinessCalendarMaster: React.FC<SLABusinessCalendarMasterProps> = ({ o
                 <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-2">
                   Operating Days of Week <span className="text-red-500">*</span>
                 </label>
-                <div className="grid grid-cols-4 gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {DAYS_OF_WEEK.map((d) => (
                     <label
                       key={d.key}

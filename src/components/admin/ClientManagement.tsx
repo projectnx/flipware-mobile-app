@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import boqicon from "../../../public/boqicon.png";
 import { apiService, BASE_URL } from "../../services/api";
+import { triggerDownload, openOrDownloadDocument } from "../../services/exportUtils";
 import { showError, showSuccess } from "../../services/toast";
 import ViewLocationModal from "../Model/MapViewLocationModel";
 import ModuleStatsTabs from "../../pages/ModulePage";
@@ -413,14 +414,7 @@ const ClientManagement = () => {
       const res = await fetch(url);
       if (!res.ok) throw new Error("Download failed");
       const blob = await res.blob();
-      const blobUrl = window.URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = blobUrl;
-      a.download = fileName;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      window.URL.revokeObjectURL(blobUrl);
+      await triggerDownload(blob, fileName);
     } catch {
       const a = document.createElement("a");
       a.href = url;
@@ -854,10 +848,99 @@ const ClientManagement = () => {
             </div>
           </div>
 
-          {/* Users Table */}
+          {/* Clients Mobile Cards & Desktop Table */}
           <div className="table-container">
             {users?.items?.length > 0 ? (
-              <table className="min-w-full divide-y divide-gray-200">
+              <>
+                <div className="block md:hidden divide-y divide-gray-200 dark:divide-gray-700">
+                  {users?.items?.map((userData: any) => (
+                    <div key={userData.id} className="p-4 space-y-3 bg-white dark:bg-gray-800">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 font-semibold shrink-0">
+                            {userData?.firstName?.charAt(0) || ""}
+                            {userData?.lastName?.charAt(0) || ""}
+                          </div>
+                          <div className="min-w-0">
+                            <div className="text-sm font-semibold text-gray-900 dark:text-white truncate">
+                              {userData.firstName} {userData.lastName}
+                            </div>
+                            <div className="text-xs text-gray-500 truncate flex items-center gap-1">
+                              <Mail className="w-3 h-3 shrink-0" />
+                              <span className="truncate">{userData.email}</span>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <button
+                            onClick={() => handleViewUser(userData)}
+                            className="p-1.5 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100"
+                            title="View Client"
+                          >
+                            <Eye className="w-4 h-4" />
+                          </button>
+                          {!user?.SuperAdminMode && (
+                            <>
+                              <button
+                                onClick={() => handleViewJob(userData)}
+                                className="p-1.5 rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100"
+                                title="Job Details"
+                              >
+                                <ClipboardList className="w-4 h-4" />
+                              </button>
+                              {userData.jobs?.[0]?.statusName === "Rejected" && (
+                                <button
+                                  onClick={() => {
+                                    setSelectedRow(userData?.jobs[0]?.id);
+                                    setActionType("delete");
+                                    setOpenModal(true);
+                                  }}
+                                  className="p-1.5 rounded-lg bg-red-50 text-red-600 hover:bg-red-100"
+                                  title="Delete"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </button>
+                              )}
+                              {userData.jobs?.[0]?.statusName === "Accepted" && (
+                                <button
+                                  onClick={() => {
+                                    setSelectedRow(userData?.jobs[0]?.id);
+                                    setActionType("approve");
+                                    setOpenModal(true);
+                                  }}
+                                  className="p-1.5 rounded-lg bg-yellow-50 text-yellow-600 hover:bg-yellow-100"
+                                  title="Assign"
+                                >
+                                  <Handshake className="w-4 h-4" />
+                                </button>
+                              )}
+                            </>
+                          )}
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-gray-600 dark:text-gray-300">
+                        <span className="truncate max-w-[60%]">{userData.location || "N/A"}</span>
+                        <span className="text-gray-500">{userData.phone || ""}</span>
+                      </div>
+                      <div className="grid grid-cols-3 gap-2 text-center text-xs pt-1">
+                        <div className="rounded-lg bg-blue-50 dark:bg-blue-900/30 py-1.5 px-2">
+                          <span className="text-gray-500 block text-[10px]">Total</span>
+                          <span className="font-semibold text-blue-700 dark:text-blue-300">{userData.totalJobs ?? 0}</span>
+                        </div>
+                        <div className="rounded-lg bg-yellow-50 dark:bg-yellow-900/30 py-1.5 px-2">
+                          <span className="text-gray-500 block text-[10px]">Ongoing</span>
+                          <span className="font-semibold text-yellow-700 dark:text-yellow-300">{userData.ongoingJobs ?? 0}</span>
+                        </div>
+                        <div className="rounded-lg bg-green-50 dark:bg-green-900/30 py-1.5 px-2">
+                          <span className="text-gray-500 block text-[10px]">Done</span>
+                          <span className="font-semibold text-green-700 dark:text-green-300">{userData.completedJobs ?? 0}</span>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="hidden md:block overflow-x-auto">
+                  <table className="min-w-full divide-y divide-gray-200">
                 <thead className="bg-gray-50">
                   <tr>
                     {[
@@ -1011,6 +1094,8 @@ const ClientManagement = () => {
                     ))}
                 </tbody>
               </table>
+                </div>
+              </>
             ) : (
               // 🔹 Empty State
               <div className="flex flex-col items-center justify-center py-10 text-gray-500">
@@ -2189,7 +2274,7 @@ const ClientManagement = () => {
                   <p className="text-sm">⚠️ Direct preview is not supported for this file format.</p>
                   <button
                     type="button"
-                    onClick={() => window.open(currentDoc?.uri, "_blank")}
+                    onClick={() => void openOrDownloadDocument(currentDoc?.uri, currentDoc?.fileName)}
                     className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700 transition"
                   >
                     Download / Open in New Tab
@@ -2201,7 +2286,7 @@ const ClientManagement = () => {
             {/* Footer */}
             <div className="px-6 py-3 border-t border-gray-200 flex justify-end gap-3 bg-gray-50 rounded-b-2xl">
               <button
-                onClick={() => window.open(currentDoc?.uri, "_blank")}
+                onClick={() => void openOrDownloadDocument(currentDoc?.uri, currentDoc?.fileName)}
                 className="px-4 py-2 rounded-xl bg-blue-600 text-white hover:bg-blue-700 transition-colors text-sm"
               >
                 Open in New Tab

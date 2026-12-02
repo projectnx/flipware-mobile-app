@@ -21,6 +21,7 @@ import {
   Printer,
 } from "lucide-react";
 import { apiService, BASE_URL } from "../../services/api";
+import { triggerDownload } from "../../services/exportUtils";
 import { showError, showSuccess } from "../../services/toast";
 import { useAuth } from "../../contexts/AuthContext";
 import LocationPickerModal from "../Model/MaplocationModel";
@@ -142,24 +143,12 @@ const AssetTracking = () => {
   const handleDownloadSample = async () => {
     try {
       const blob = await apiService.ExportAssetsDoc();
-
-      // Create a download link
-      const url = window.URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-
-      // Set file name (you can make it dynamic from headers if needed)
-      link.download = "Asset_export.xlsx";
-      document.body.appendChild(link);
-      link.click();
-
-      // Cleanup
-      link.remove();
-      window.URL.revokeObjectURL(url);
+      await triggerDownload(blob, "Asset_export.xlsx");
+      showSuccess("Asset export downloaded.");
     } catch (error) {
       console.error("Download failed:", error);
+      showError("Failed to download asset export.");
     }
-
   };
 
   React.useEffect(() => {

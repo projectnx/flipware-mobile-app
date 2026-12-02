@@ -15,6 +15,8 @@ import {
   User2,
   ShoppingCart,
   X,
+  ChevronRight,
+  Smartphone,
 } from "lucide-react";
 import ThemeToggle from "../ThemeToggle";
 import CountryCurrencySelector from "../../services/currencyButton";
@@ -285,7 +287,26 @@ const Header = ({
     GetAddToCartItem();
   }, [hasCartItems]);
 
-  // ================= UI HELPERS =================
+  // ================= SETTINGS ROUTE & UI HELPERS =================
+  const getSettingsRoute = (roleName?: string) => {
+    const baseMap: Record<string, string> = {
+      SuperAdmin: "/admin/settings",
+      TenantAdmin: "/admin/settings",
+      FieldTechnician: "/technician/settings",
+      TeamLead: "/team-lead/settings",
+      VendorAdmin: "/vendor/settings",
+      Client: "/client/settings",
+      Supervisor: "/supervisor/settings",
+      Auditor: "/auditor/settings",
+      CallCenterSupport: "/call-center-support/settings",
+      Customer: "/customer/settings",
+      BranchAdmin: "/branch-Admin/settings",
+      BranchManager: "/branch-Manager/settings",
+      ProjectManager: "/project-manager/settings",
+    };
+    return baseMap[roleName || ""] || "/vendor/settings";
+  };
+
   const unreadCount = notifications?.filter((n) => !n.isRead)?.length || 0;
 
   return (
@@ -443,8 +464,9 @@ const Header = ({
           {/* User Menu */}
           <div ref={menuRef} className="relative">
             <button
+              type="button"
               onClick={() => setUserMenuOpen(!userMenuOpen)}
-              className="w-10 h-10 rounded-2xl bg-gray-100 dark:bg-gray-800 overflow-hidden flex items-center justify-center border border-gray-200 dark:border-gray-700"
+              className="w-10 h-10 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white overflow-hidden flex items-center justify-center ring-2 ring-blue-500/20 shadow-sm active:scale-95 transition"
             >
               {user?.profileImage ? (
                 <img
@@ -453,57 +475,157 @@ const Header = ({
                   className="w-full h-full object-cover"
                 />
               ) : (
-                <span className="text-sm font-bold text-gray-700 dark:text-gray-200">
-                  {user?.firstName?.charAt(0)}
+                <span className="text-sm font-bold">
+                  {(existingUser?.firstName || user?.firstName || "U")?.charAt(0).toUpperCase()}
                 </span>
               )}
             </button>
 
             {userMenuOpen && (
-              <div className="absolute right-0 mt-2 w-64 bg-white dark:bg-gray-950 border border-gray-200 dark:border-gray-800 rounded-3xl shadow-xl overflow-hidden z-50">
-                <div className="px-4 py-4 border-b border-gray-100 dark:border-gray-800">
-                  <p className="text-sm font-semibold text-gray-900 dark:text-white truncate">
-                    {existingUser?.firstName} {existingUser?.lastName}
-                  </p>
-                  <p className="text-xs text-gray-500 dark:text-gray-300 mt-0.5">
-                    ({user?.displayName})
-                  </p>
+              <>
+                <div
+                  className="fixed inset-0 z-40 bg-black/25 backdrop-blur-[1px] sm:hidden"
+                  onClick={() => setUserMenuOpen(false)}
+                />
+                <div className="fixed inset-x-3 top-[4.25rem] sm:inset-auto sm:right-0 sm:top-full sm:mt-2.5 sm:w-72 z-50 bg-white dark:bg-gray-950 border border-gray-200/90 dark:border-gray-800 rounded-3xl shadow-2xl overflow-hidden">
+                  {/* Clickable User Profile Card */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigate(getSettingsRoute(user?.userRoleName), {
+                        state: { isEditable: "profile" },
+                      });
+                      setUserMenuOpen(false);
+                    }}
+                    className="w-full px-4 py-3.5 text-left bg-gradient-to-br from-blue-50 via-white to-indigo-50/60 dark:from-gray-900 dark:via-gray-950 dark:to-gray-900 border-b border-gray-100 dark:border-gray-800 flex items-center gap-3 active:scale-[0.99] transition"
+                  >
+                    <div className="w-11 h-11 rounded-2xl overflow-hidden bg-gradient-to-br from-blue-600 to-indigo-600 text-white font-bold flex items-center justify-center shrink-0 shadow-sm">
+                      {user?.profileImage ? (
+                        <img
+                          src={`${BASE_URL}/${user.profileImage}`}
+                          alt={user?.firstName}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <span className="text-base">
+                          {(existingUser?.firstName || user?.firstName || "U")?.charAt(0).toUpperCase()}
+                        </span>
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-bold text-gray-900 dark:text-white truncate">
+                        {existingUser?.firstName || user?.firstName} {existingUser?.lastName || user?.lastName}
+                      </p>
+                      {(user?.email || existingUser?.email) && (
+                        <p className="text-[11px] text-gray-500 dark:text-gray-400 truncate">
+                          {user?.email || existingUser?.email}
+                        </p>
+                      )}
+                      {(user?.displayName || user?.userRoleName) && (
+                        <span className="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300 truncate max-w-[160px]">
+                          {user?.displayName || user?.userRoleName}
+                        </span>
+                      )}
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-gray-400 shrink-0" />
+                  </button>
+
+                  {/* Menu Actions */}
+                  <div className="p-2 space-y-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigate(getSettingsRoute(user?.userRoleName), {
+                          state: { isEditable: "profile" },
+                        });
+                        setUserMenuOpen(false);
+                      }}
+                      className="w-full px-3 py-2.5 rounded-2xl text-left hover:bg-gray-50 dark:hover:bg-gray-900 active:bg-gray-100 flex items-center gap-3 transition"
+                    >
+                      <span className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+                        <User2 className="w-4 h-4" />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+                          Profile Settings
+                        </p>
+                        <p className="text-[11px] text-gray-500 dark:text-gray-400">
+                          Update name, phone & photo
+                        </p>
+                      </div>
+                      <ChevronRight className="w-4 h-4 text-gray-400 shrink-0" />
+                    </button>
+
+                    {(user?.userRoleName === "FieldTechnician" || user?.userRoleName === "TeamLead") && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigate(
+                            user?.userRoleName === "FieldTechnician"
+                              ? "/technician/device"
+                              : "/team-lead/device"
+                          );
+                          setUserMenuOpen(false);
+                        }}
+                        className="w-full px-3 py-2.5 rounded-2xl text-left hover:bg-gray-50 dark:hover:bg-gray-900 active:bg-gray-100 flex items-center gap-3 transition"
+                      >
+                        <span className="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                          <Smartphone className="w-4 h-4" />
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+                            Registered Device
+                          </p>
+                          <p className="text-[11px] text-gray-500 dark:text-gray-400">
+                            View verified phone & logs
+                          </p>
+                        </div>
+                        <ChevronRight className="w-4 h-4 text-gray-400 shrink-0" />
+                      </button>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigate(getSettingsRoute(user?.userRoleName), {
+                          state: { isEditable: "security" },
+                        });
+                        setUserMenuOpen(false);
+                      }}
+                      className="w-full px-3 py-2.5 rounded-2xl text-left hover:bg-gray-50 dark:hover:bg-gray-900 active:bg-gray-100 flex items-center gap-3 transition"
+                    >
+                      <span className="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                        <Lock className="w-4 h-4" />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+                          Change Password
+                        </p>
+                        <p className="text-[11px] text-gray-500 dark:text-gray-400">
+                          Security & account credentials
+                        </p>
+                      </div>
+                      <ChevronRight className="w-4 h-4 text-gray-400 shrink-0" />
+                    </button>
+                  </div>
+
+                  <div className="p-2 pt-1 border-t border-gray-100 dark:border-gray-800">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setUserMenuOpen(false);
+                        logout();
+                      }}
+                      className="w-full px-3 py-2.5 rounded-2xl text-left text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 active:bg-red-100 flex items-center gap-3 font-semibold text-sm transition"
+                    >
+                      <span className="w-9 h-9 rounded-xl bg-red-50 dark:bg-red-900/30 text-red-600 flex items-center justify-center shrink-0">
+                        <LogOut className="w-4 h-4" />
+                      </span>
+                      <span>Sign out</span>
+                    </button>
+                  </div>
                 </div>
-
-                <button
-                  onClick={() => {
-                    navigate(`${roleRoutes[user?.userRoleName]}/settings`, {
-                      state: { isEditable: "profile" },
-                    });
-                    setUserMenuOpen(false);
-                  }}
-                  className="w-full px-4 py-3 text-left text-sm hover:bg-gray-50 dark:hover:bg-gray-900 flex items-center gap-2"
-                >
-                  <User2 className="w-4 h-4 text-gray-600 dark:text-gray-300" />
-                  Profile Settings
-                </button>
-
-                <button
-                  onClick={() => {
-                    navigate(`${roleRoutes[user?.userRoleName]}/settings`, {
-                      state: { isEditable: "security" },
-                    });
-                    setUserMenuOpen(false);
-                  }}
-                  className="w-full px-4 py-3 text-left text-sm hover:bg-gray-50 dark:hover:bg-gray-900 flex items-center gap-2"
-                >
-                  <Lock className="w-4 h-4 text-gray-600 dark:text-gray-300" />
-                  Change Password
-                </button>
-
-                <button
-                  onClick={logout}
-                  className="w-full px-4 py-3 text-left text-sm hover:bg-red-50 dark:hover:bg-red-950 flex items-center gap-2 text-red-600"
-                >
-                  <LogOut className="w-4 h-4" />
-                  Sign out
-                </button>
-              </div>
+              </>
             )}
           </div>
         </div>

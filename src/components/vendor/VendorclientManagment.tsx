@@ -37,6 +37,7 @@ import {
 } from "lucide-react";
 import boqicon from "../../../public/boqicon.png";
 import { apiService, BASE_URL } from "../../services/api";
+import { triggerDownload, openOrDownloadDocument } from "../../services/exportUtils";
 import { showError, showSuccess } from "../../services/toast";
 import { SkillLevel } from "../../services/utils";
 import { useAuth } from "../../contexts/AuthContext";
@@ -421,14 +422,7 @@ const ClientManagement = () => {
       const res = await fetch(url);
       if (!res.ok) throw new Error("Download failed");
       const blob = await res.blob();
-      const blobUrl = window.URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = blobUrl;
-      a.download = fileName;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      window.URL.revokeObjectURL(blobUrl);
+      await triggerDownload(blob, fileName);
     } catch {
       const a = document.createElement("a");
       a.href = url;
@@ -568,21 +562,11 @@ const ClientManagement = () => {
       setLoading(true);
       const blob = await apiService.ExportMaterilDoc();
 
-      // Create a download link
-      const url = window.URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-
-      // Set file name (you can make it dynamic from headers if needed)
-      link.download = "materials_export.xlsx";
-      document.body.appendChild(link);
-      link.click();
-
-      // Cleanup
-      link.remove();
-      window.URL.revokeObjectURL(url);
+      await triggerDownload(blob, "materials_export.xlsx");
+      showSuccess("Materials export downloaded.");
     } catch (error) {
       console.error("Download failed:", error);
+      showError("Failed to download materials export.");
     } finally {
       setLoading(false);
     }
@@ -1457,10 +1441,114 @@ const ClientManagement = () => {
             </div>
           </div>
 
-          {/* Users Table */}
+          {/* Vendor Clients Mobile Cards & Desktop Table */}
           <div className="table-container">
             {users?.items?.length > 0 ? (
-              <table className="min-w-full divide-y divide-gray-200">
+              <>
+                <div className="block md:hidden divide-y divide-gray-200 dark:divide-gray-700">
+                  {users?.items?.map((user: any) => (
+                    <div key={user.id} className="p-4 space-y-3 bg-white dark:bg-gray-800">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 font-semibold shrink-0">
+                            {user?.firstName?.charAt(0) || ""}
+                            {user?.lastName?.charAt(0) || ""}
+                          </div>
+                          <div className="min-w-0">
+                            <div className="text-sm font-semibold text-gray-900 dark:text-white truncate">
+                              {user.firstName} {user.lastName}
+                            </div>
+                            <div className="text-xs text-gray-500 truncate flex items-center gap-1">
+                              <Mail className="w-3 h-3 shrink-0" />
+                              <span className="truncate">{user.email}</span>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <button
+                            onClick={() => handleViewUser(user)}
+                            className="p-1.5 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100"
+                            title="View"
+                          >
+                            <Eye className="w-4 h-4" />
+                          </button>
+                          {user.jobs?.[0]?.statusName === "Pending" && (
+                            <>
+                              <button
+                                onClick={() => {
+                                  setSelectedRow(user?.jobs[0]?.id);
+                                  setActionType("approve");
+                                  setOpenModal(true);
+                                }}
+                                className="p-1.5 rounded-lg bg-green-50 text-green-600 hover:bg-green-100"
+                                title="Approve"
+                              >
+                                <CheckCircle className="w-4 h-4" />
+                              </button>
+                              <button
+                                onClick={() => {
+                                  setSelectedRow(user?.jobs[0]?.id);
+                                  setActionType("reject");
+                                  setOpenModal(true);
+                                }}
+                                className="p-1.5 rounded-lg bg-red-50 text-red-600 hover:bg-red-100"
+                                title="Reject"
+                              >
+                                <XCircle className="w-4 h-4" />
+                              </button>
+                            </>
+                          )}
+                          {user.jobs?.[0]?.statusName === "Rejected" && (
+                            <button
+                              onClick={() => {
+                                setSelectedRow(user?.jobs[0]?.id);
+                                setActionType("delete");
+                                setOpenModal(true);
+                              }}
+                              className="p-1.5 rounded-lg bg-red-50 text-red-600 hover:bg-red-100"
+                              title="Delete"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          )}
+                          {user.jobs?.[0]?.statusName === "Accepted" && (
+                            <button
+                              onClick={() => {
+                                setAssign(true);
+                                setSelectedRow(user?.jobs[0]?.id);
+                                setOpenModalAssign(true);
+                              }}
+                              className="p-1.5 rounded-lg bg-yellow-50 text-yellow-600 hover:bg-yellow-100"
+                              title="Assign"
+                            >
+                              <Handshake className="w-4 h-4" />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-gray-600 dark:text-gray-300">
+                        <span className="truncate max-w-[60%]">{user.location || "N/A"}</span>
+                        <span className="text-gray-500">{user.phone || ""}</span>
+                      </div>
+                      <div className="grid grid-cols-3 gap-2 text-center text-xs pt-1">
+                        <div className="rounded-lg bg-blue-50 dark:bg-blue-900/30 py-1.5 px-2">
+                          <span className="text-gray-500 block text-[10px]">Total</span>
+                          <span className="font-semibold text-blue-700 dark:text-blue-300">{user.totalJobs ?? 0}</span>
+                        </div>
+                        <div className="rounded-lg bg-yellow-50 dark:bg-yellow-900/30 py-1.5 px-2">
+                          <span className="text-gray-500 block text-[10px]">Ongoing</span>
+                          <span className="font-semibold text-yellow-700 dark:text-yellow-300">{user.ongoingJobs ?? 0}</span>
+                        </div>
+                        <div className="rounded-lg bg-green-50 dark:bg-green-900/30 py-1.5 px-2">
+                          <span className="text-gray-500 block text-[10px]">Done</span>
+                          <span className="font-semibold text-green-700 dark:text-green-300">{user.completedJobs ?? 0}</span>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="hidden md:block overflow-x-auto">
+                  <table className="min-w-full divide-y divide-gray-200">
                 <thead className="bg-gray-50">
                   <tr>
                     {[
@@ -1629,6 +1717,8 @@ const ClientManagement = () => {
                     ))}
                 </tbody>
               </table>
+                </div>
+              </>
             ) : (
               // 🔹 Empty State
               <div className="flex flex-col items-center justify-center py-10 text-gray-500">
@@ -2522,9 +2612,40 @@ const ClientManagement = () => {
                                       )}
                                     </div>
 
-                                    {/* Items Table */}
+                                    {/* Items Mobile Cards & Desktop Table */}
                                     <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-2xl shadow-sm overflow-hidden">
-                                      <div className="overflow-x-auto max-h-[46vh]">
+                                      <div className="block md:hidden max-h-[46vh] overflow-y-auto divide-y divide-gray-100 dark:divide-gray-800">
+                                        {filteredItems.length > 0 ? (
+                                          filteredItems.map((item: any, index: number) => {
+                                            const detailItem = boqDetails.items?.[index];
+                                            const itemNo = item.itemNumber || detailItem?.itemNumber || "";
+                                            const sec = item.section || detailItem?.section || "";
+                                            const unit = item.unit || detailItem?.unit;
+                                            const qty = item.quantity != null && Number(item.quantity) > 0 ? item.quantity : (detailItem?.rawQuantity || item.rawQuantity || "—");
+                                            const rate = item.rate != null && Number(item.rate) > 0 ? `R ${Number(item.rate).toFixed(2)}` : (detailItem?.rawRate || "—");
+                                            const amt = item.amount != null && Number(item.amount) > 0 ? `R ${Number(item.amount).toFixed(2)}` : (detailItem?.rawAmount || "—");
+                                            return (
+                                              <div key={item.id || index} className="p-3.5 space-y-1.5 text-xs">
+                                                <div className="flex items-start justify-between gap-2">
+                                                  <span className="font-semibold text-gray-900 dark:text-white leading-snug">
+                                                    {itemNo ? `#${itemNo} • ` : `${index + 1}. `}{item.description}
+                                                  </span>
+                                                  <span className="font-bold text-blue-600 shrink-0">{amt}</span>
+                                                </div>
+                                                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-gray-500">
+                                                  <span>{sec || "General"}{unit ? ` • ${unit}` : ""}</span>
+                                                  <span>Qty: {qty} • Rate: {rate}</span>
+                                                </div>
+                                              </div>
+                                            );
+                                          })
+                                        ) : (
+                                          <div className="px-4 py-8 text-center text-xs text-gray-400">
+                                            No matching BOQ items found
+                                          </div>
+                                        )}
+                                      </div>
+                                      <div className="hidden md:block overflow-x-auto max-h-[46vh]">
                                         <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700 text-xs">
                                           <thead className="bg-gray-50 dark:bg-gray-800 sticky top-0 z-10">
                                             <tr>
@@ -3599,7 +3720,7 @@ const ClientManagement = () => {
                   <p className="text-sm">⚠️ Direct preview is not supported for this file format.</p>
                   <button
                     type="button"
-                    onClick={() => window.open(currentDoc?.uri, "_blank")}
+                    onClick={() => void openOrDownloadDocument(currentDoc?.uri, currentDoc?.fileName)}
                     className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700 transition"
                   >
                     Download / Open in New Tab
@@ -3611,7 +3732,7 @@ const ClientManagement = () => {
             {/* Footer */}
             <div className="px-6 py-3 border-t border-gray-200 flex justify-end gap-3 bg-gray-50 rounded-b-2xl">
               <button
-                onClick={() => window.open(currentDoc?.uri, "_blank")}
+                onClick={() => void openOrDownloadDocument(currentDoc?.uri, currentDoc?.fileName)}
                 className="px-4 py-2 rounded-xl bg-blue-600 text-white hover:bg-blue-700 transition-colors text-sm"
               >
                 Open in New Tab

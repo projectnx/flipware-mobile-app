@@ -125,7 +125,16 @@ function Layout() {
   return (
     <div className="app-shell min-h-screen pt-safe pb-safe bg-gray-50 dark:bg-gray-900">
       <main>
-        <ToastContainer />
+        <ToastContainer
+          position="top-center"
+          autoClose={2600}
+          limit={2}
+          newestOnTop
+          closeOnClick
+          pauseOnFocusLoss={false}
+          draggable
+          hideProgressBar
+        />
         <SessionExpiredModal />
         <Routes>
           {/* Public routes */}

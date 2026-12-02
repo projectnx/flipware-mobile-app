@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Routes, Route, Link, useLocation, useNavigate } from "react-router-dom";
+import { Routes, Route, Link, useLocation, useNavigate, Navigate } from "react-router-dom";
 import {
     LayoutDashboard,
     Users,
@@ -57,6 +57,9 @@ import VendorJobManagement from "../components/vendor/VendorJobManagement";
 import VendorLogs from "../components/vendor/VendorLogs";
 import VendorSettings from "../components/vendor/VendorSettings";
 import { roleSidebarConfig } from "../services/roleSidebarConfig";
+import Header from "../components/layout/Header";
+import Sidebar from "../components/layout/Sidebar";
+import BottomNavigation from "../components/layout/BottomNavigation";
 
 const DefaultUserDashboard = () => {
     const { user, logout } = useAuth();
@@ -388,7 +391,34 @@ const DefaultUserDashboard = () => {
                             </Link>
                         </div>
                     </div>
-                    <div className="overflow-x-auto">
+                    <div className="block md:hidden divide-y divide-gray-100">
+                        {recentJobs.map((job) => (
+                            <div key={job.id} className="p-4 space-y-2">
+                                <div className="flex items-start justify-between gap-2">
+                                    <div className="min-w-0">
+                                        <div className="text-sm font-semibold text-gray-900 leading-snug">
+                                            {job.title}
+                                        </div>
+                                        <div className="text-xs text-gray-500 mt-0.5">
+                                            Job #{job.id}
+                                        </div>
+                                    </div>
+                                    <div className="flex flex-col items-end gap-1 shrink-0">
+                                        {getStatusBadge(job.status)}
+                                        {getPriorityBadge(job.priority)}
+                                    </div>
+                                </div>
+                                <div className="flex items-center justify-between gap-2 text-xs text-gray-600">
+                                    <div className="flex items-center gap-1.5 min-w-0">
+                                        <MapPin className="w-3.5 h-3.5 text-blue-500 shrink-0" />
+                                        <span className="truncate">{job.location || "N/A"}</span>
+                                    </div>
+                                    <span className="shrink-0 text-gray-500">{job.technician || "N/A"}</span>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                    <div className="hidden md:block overflow-x-auto">
                         <table className="min-w-full divide-y divide-gray-200">
                             <thead className="bg-gray-50">
                                 <tr>
@@ -525,177 +555,21 @@ const DefaultUserDashboard = () => {
 
     return (
         <div className="flex min-h-screen bg-gray-50">
-            {/* Mobile sidebar backdrop */}
-            {sidebarOpen && (
-                <div className="fixed inset-0 flex z-40 lg:hidden">
-                    <div
-                        className="fixed inset-0 bg-gray-600 bg-opacity-75"
-                        onClick={() => setSidebarOpen(false)}
-                    />
-                </div>
-            )}
-
-            {/* Sidebar */}
-            <div
-                className={`fixed inset-y-0 left-0 flex flex-col w-64 bg-white dark:bg-gray-800 custom:bg-custom-surface shadow-professional-lg transform ${sidebarOpen ? "translate-x-0" : "-translate-x-full"
-                    } transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-0 z-50`}
-            >
-                {/* Logo */}
-                <div className="flex items-center justify-between h-16 px-2 border-b border-gray-200 dark:border-gray-700 custom:border-gray-300">
-                    <div className="flex items-center">
-                        <Logo />
-                    </div>
-                    <button
-                        onClick={() => setSidebarOpen(false)}
-                        className="lg:hidden p-2 rounded-md text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 custom:hover:bg-gray-100"
-                    >
-                        <X className="w-5 h-5" />
-                    </button>
-                </div>
-
-                {/* Navigation */}
-                <nav className="flex-1 px-4 py-6 space-y-2 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300">
-                    {menus?.map((item) => {
-                        const isActive =
-                            location.pathname === item.href ||
-                            (item.href !== "/vendor" &&
-                                location.pathname.startsWith(item.href));
-                        return (
-                            <Link
-                                key={item.name}
-                                to={item.href}
-                                className={`flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors duration-200 ${isActive
-                                    ? "bg-blue-50 text-blue-700 border-r-2 border-blue-700 dark:bg-blue-900 dark:text-blue-300 custom:bg-custom-primary custom:text-white"
-                                    : "text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700 custom:text-custom-text custom:hover:bg-gray-100"
-                                    }`}
-                                onClick={() => {
-                                    if (window.innerWidth < 1024) {
-                                        setSidebarOpen(false);
-                                    }
-                                }}
-                            >
-                                <item.icon className="w-5 h-5 mr-3 flex-shrink-0" />
-
-                                {/* This will make every text label exactly same width and prevent resize/jump */}
-                                <span className="w-36 truncate whitespace-nowrap">
-                                    {item.name}
-                                </span>
-                            </Link>
-                        );
-                    })}
-                </nav>
-
-                {/* User Menu */}
-            </div>
+            <BottomNavigation role={user?.userRoleName || "Default"} />
+            <Sidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
 
             {/* Main content */}
             <div className="flex-1 min-w-0">
                 {/* Top bar */}
-                <div className="bg-white dark:bg-gray-800 custom:bg-custom-surface shadow-professional border-b border-gray-200 dark:border-gray-700 custom:border-gray-300">
-                    <div className="flex items-center justify-between h-16 px-4 lg:px-6">
-                        {/* Left section: Sidebar toggle + Search */}
-                        <div className="flex items-center space-x-2">
-                            {/* Sidebar toggle (Mobile Only) */}
-                            <button
-                                onClick={() => setSidebarOpen(true)}
-                                className="lg:hidden p-2 rounded-md text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 custom:hover:bg-gray-100"
-                            >
-                                <Menu className="w-5 h-5" />
-                            </button>
-
-                            {/* Search input (Hidden on small screens) */}
-
-                            <div className="relative hidden md:flex min-w-[300px] md:w-[600px] max-w-full overflow-hidden">
-                                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
-                                <input
-                                    type="text"
-                                    placeholder="Search..."
-                                    className=" pl-10 py-2 border bg-white rounded-md dark:bg-gray-700 dark:border-gray-600 dark:text-white custom:bg-custom-surface custom:border-gray-400 custom:text-custom-text"
-                                />
-                            </div>
-                        </div>
-
-                        {/* Right section: Notification + User Dropdown */}
-                        <div className="flex items-center space-x-3">
-                            {/* Theme Toggle */}
-                            <ThemeToggle />
-
-                            {/* Notifications */}
-                            <button className="p-2 text-gray-400 hover:text-gray-600 relative">
-                                <Bell className="w-5 h-5" />
-                                <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
-                            </button>
-
-                            {/* User Profile Dropdown */}
-                            <div className="relative" ref={menuRef}>
-                                <button
-                                    onClick={() => setUserMenuOpen(!userMenuOpen)}
-                                    className="flex items-center px-2 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 custom:text-custom-text rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 custom:hover:bg-gray-100 group"
-                                >
-                                    <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-white text-sm font-bold">
-                                        {user?.firstName?.charAt(0)}
-                                    </div>
-
-                                    {/* <ChevronDown className="w-4 h-4 ml-1 text-gray-400 hidden sm:block" /> */}
-                                </button>
-
-                                {/* Dropdown Menu */}
-                                {userMenuOpen && (
-                                    <div className="absolute right-0 z-10 mt-2 w-56 bg-white dark:bg-gray-800 custom:bg-custom-surface border border-gray-200 dark:border-gray-700 custom:border-gray-300 rounded-lg shadow-lg">
-
-                                        {/* User Info */}
-                                        <div className="px-4 py-2 border-b border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700 custom:hover:bg-gray-100">
-                                            <button onClick={() => {
-                                                navigate(`/vendor/settings`, { state: { isEditable: "profile" } });
-                                                setUserMenuOpen(false); // ✅ close dropdown
-                                            }} className="flex items-center gap-2 ">
-                                                <User2 className="w-4 h-4 " />
-                                                <p className="text-sm font-semibold text-gray-900 dark:text-gray-100 custom:text-custom-text">
-                                                    {user?.firstName} {user?.lastName}
-                                                    <span className="ml-1 text-[10px] text-gray-500 dark:text-gray-400 custom:text-custom-muted">
-                                                      
-                                                    </span>
-                                                </p>
-                                            </button>
-
-
-                                        </div>
-                                        <div className="px-4 py-2 border-b border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700 custom:hover:bg-gray-100">
-                                            <button onClick={() => {
-                                                navigate(`/vendor/settings`, { state: { isEditable: "security" } });
-                                                setUserMenuOpen(false); // ✅ close dropdown
-                                            }} className="flex items-center gap-2 ">
-                                                <Lock className="w-4 h-4" />
-                                                <p className="text-sm font-semibold text-gray-900 dark:text-gray-100 custom:text-custom-text">
-                                                    Change Password
-
-                                                </p>
-                                            </button>
-
-
-                                        </div>
-
-                                        {/* Sign out button */}
-                                        <button
-                                            onClick={logout}
-                                            className="flex items-center w-full px-4 py-2 text-sm text-gray-700 dark:text-gray-300 custom:text-custom-text hover:bg-gray-100 dark:hover:bg-gray-700 custom:hover:bg-gray-100"
-                                        >
-                                            <LogOut className="w-4 h-4 mr-2" />
-                                            Sign out
-                                        </button>
-                                    </div>
-                                )}
-
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                <Header sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
 
                 {/* Page content */}
-                <main className="p-4 lg:p-6 min-w-0 bg-gray-50 dark:bg-gray-900 custom:bg-custom-background min-h-screen">
+                <main className="p-3 sm:p-4 lg:p-6 pb-28 lg:pb-6 min-w-0 overflow-x-hidden bg-gray-50 dark:bg-gray-900 custom:bg-custom-background min-h-screen">
                     <Routes>
                         <Route path="/" element={<DashboardHome />} />
                         <Route path="/technician" element={<DashboardHome />} />
+                        <Route path="/settings" element={<VendorSettings />} />
+                        <Route path="*" element={<Navigate to="/" replace />} />
                         {/* <Route path="/users" element={<VendorUserManagement />} />
             <Route path="/teams" element={<VendorTeamManagement />} />
             <Route path="/jobs" element={<VendorJobManagement />} />

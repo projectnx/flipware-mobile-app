@@ -445,7 +445,84 @@ const SLAPolicyMaster: React.FC<SLAPolicyMasterProps> = ({ onManageEscalation, o
             </button>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+            <div className="block md:hidden divide-y divide-gray-200 dark:divide-gray-700">
+              {policies.map((policy) => (
+                <div key={policy.id} className="p-4 space-y-2.5 text-xs">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <span className="font-mono font-semibold text-blue-600 dark:text-blue-400">
+                        {policy.code}
+                      </span>
+                      <div className="text-sm font-semibold text-gray-900 dark:text-white truncate">
+                        {policy.name}
+                      </div>
+                      {policy.description && (
+                        <div className="text-gray-500 dark:text-gray-400 line-clamp-2 mt-0.5">
+                          {policy.description}
+                        </div>
+                      )}
+                    </div>
+                    <button
+                      onClick={() => handleToggleStatus(policy)}
+                      disabled={togglingId === policy.id}
+                      className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold shrink-0 ${
+                        policy.isActive
+                          ? "bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300"
+                          : "bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300"
+                      }`}
+                    >
+                      {policy.isActive ? "Active" : "Inactive"}
+                    </button>
+                  </div>
+                  <div className="flex flex-wrap gap-2 text-[11px]">
+                    <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
+                      Resp: {formatMinutesToReadable(policy.responseTimeMinutes)}
+                    </span>
+                    <span className="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+                      Res: {formatMinutesToReadable(policy.resolutionTimeMinutes)}
+                    </span>
+                    <span className="px-2 py-0.5 rounded-full bg-gray-100 text-gray-700">
+                      {policy.isBusinessHoursOnly ? "Business Hours" : "24x7"}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-end gap-1.5 pt-1">
+                    <button
+                      onClick={() => onManageEscalation && onManageEscalation(policy)}
+                      className="p-1.5 text-indigo-600 bg-indigo-50 rounded-lg"
+                      title="Manage Escalation Rules"
+                    >
+                      <GitBranch className="w-4 h-4" />
+                    </button>
+                    <button
+                      onClick={() => handleOpenView(policy)}
+                      className="p-1.5 text-gray-600 bg-gray-100 rounded-lg"
+                      title="View Details"
+                    >
+                      <Eye className="w-4 h-4" />
+                    </button>
+                    <button
+                      onClick={() => handleOpenEdit(policy)}
+                      className="p-1.5 text-blue-600 bg-blue-50 rounded-lg"
+                      title="Edit Policy"
+                    >
+                      <Edit className="w-4 h-4" />
+                    </button>
+                    <button
+                      onClick={() => {
+                        setPolicyToDelete(policy);
+                        setDeleteModalOpen(true);
+                      }}
+                      className="p-1.5 text-red-600 bg-red-50 rounded-lg"
+                      title="Delete Policy"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="bg-gray-50 dark:bg-gray-700/50 text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider border-b border-gray-200 dark:border-gray-700">
@@ -647,6 +724,7 @@ const SLAPolicyMaster: React.FC<SLAPolicyMasterProps> = ({ onManageEscalation, o
               </tbody>
             </table>
           </div>
+          </>
         )}
 
         {/* Pagination Footer */}

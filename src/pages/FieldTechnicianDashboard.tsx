@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from "react";
-import { Routes, Route, Link, useLocation, useNavigate } from "react-router-dom";
+import React, { useEffect, useRef, useState } from "react";
+import { Routes, Route, Link, useLocation, useNavigate, Navigate } from "react-router-dom";
 import {
     Briefcase,
     Settings,
@@ -17,6 +17,7 @@ import {
     Smartphone,
     Calendar as CalendarIcon,
     RefreshCw,
+    ChevronRight,
 } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
 import {
@@ -50,6 +51,7 @@ import BottomNavigation from "../components/layout/BottomNavigation";
 import { getLocalDateTime } from "../services/utils";
 import CountryCurrencySelector from "../services/currencyButton";
 import TechnicianDeviceHistory from "../components/device/TechnicianDeviceHistory";
+import VendorSettings from "../components/vendor/VendorSettings";
 
 const locales = { "en-US": enUS };
 
@@ -111,7 +113,19 @@ const FieldTechnicianDashboard = () => {
     const location = useLocation();
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const [userMenuOpen, setUserMenuOpen] = useState(false);
+    const userMenuRef = useRef<HTMLDivElement>(null);
     const navigate = useNavigate();
+
+    useEffect(() => {
+        if (!userMenuOpen) return;
+        const handleOutside = (e: MouseEvent) => {
+            if (userMenuRef.current && !userMenuRef.current.contains(e.target as Node)) {
+                setUserMenuOpen(false);
+            }
+        };
+        document.addEventListener("mousedown", handleOutside);
+        return () => document.removeEventListener("mousedown", handleOutside);
+    }, [userMenuOpen]);
 
     const [dashboardData, setDashboardData] = useState<FieldTechnicianDashboardData | null>(null);
     const [dashboardLoading, setDashboardLoading] = useState<boolean>(true);
@@ -823,87 +837,157 @@ const FieldTechnicianDashboard = () => {
                                 <CountryCurrencySelector />
                             </div>
 
-                            <div className="relative">
+                            <div ref={userMenuRef} className="relative">
                                 <button
+                                    type="button"
                                     onClick={() => {
                                         setUserMenuOpen(!userMenuOpen);
                                         setOpen(false);
                                     }}
-                                    className="flex items-center px-2 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 custom:text-custom-text rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 custom:hover:bg-gray-100 group"
+                                    className="w-10 h-10 rounded-2xl overflow-hidden flex items-center justify-center bg-gradient-to-br from-blue-600 to-indigo-600 text-white text-sm font-bold ring-2 ring-blue-500/20 shadow-sm active:scale-95 transition"
                                 >
-                                    <div className="w-8 h-8 rounded-full overflow-hidden flex items-center justify-center bg-blue-600 text-white text-sm font-bold">
-                                        {user?.profileImage ? (
-                                            <img
-                                                src={`${BASE_URL}/${user.profileImage}`}
-                                                alt={user?.firstName}
-                                                className="w-full h-full object-cover"
-                                            />
-                                        ) : (
-                                            <span>{user?.firstName?.charAt(0)}</span>
-                                        )}
-                                    </div>
+                                    {user?.profileImage ? (
+                                        <img
+                                            src={`${BASE_URL}/${user.profileImage}`}
+                                            alt={user?.firstName}
+                                            className="w-full h-full object-cover"
+                                        />
+                                    ) : (
+                                        <span>{(existingUser?.firstName || user?.firstName || "U")?.charAt(0).toUpperCase()}</span>
+                                    )}
                                 </button>
 
                                 {userMenuOpen && (
-                                    <div className="absolute right-0 z-10 mt-2 w-56 bg-white dark:bg-gray-800 custom:bg-custom-surface border border-gray-200 dark:border-gray-700 custom:border-gray-300 rounded-lg shadow-lg">
-                                        <div className="px-4 py-2 border-b border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700 custom:hover:bg-gray-100">
+                                    <>
+                                        <div
+                                            className="fixed inset-0 z-40 bg-black/25 backdrop-blur-[1px] sm:hidden"
+                                            onClick={() => setUserMenuOpen(false)}
+                                        />
+                                        <div className="fixed inset-x-3 top-[4.25rem] sm:absolute sm:inset-auto sm:right-0 sm:top-full sm:mt-2.5 sm:w-72 z-50 bg-white dark:bg-gray-950 border border-gray-200/90 dark:border-gray-800 rounded-3xl shadow-2xl overflow-hidden">
+                                            {/* Profile Summary Header */}
                                             <button
+                                                type="button"
                                                 onClick={() => {
-                                                    navigate(`/admin/settings`, { state: { isEditable: "profile" } });
+                                                    navigate(`/technician/settings`, { state: { isEditable: "profile" } });
                                                     setUserMenuOpen(false);
                                                 }}
-                                                className="flex items-center gap-2"
+                                                className="w-full px-4 py-3.5 text-left bg-gradient-to-br from-blue-50 via-white to-indigo-50/60 dark:from-gray-900 dark:via-gray-950 dark:to-gray-900 border-b border-gray-100 dark:border-gray-800 flex items-center gap-3 active:scale-[0.99] transition"
                                             >
-                                                <User2 className="w-4 h-4" />
-                                                <div className="flex flex-col items-start">
-                                                    <p className="text-sm font-semibold text-gray-900 dark:text-gray-100 custom:text-custom-text truncate max-w-[150px]">
-                                                        {existingUser?.firstName} {existingUser?.lastName}
+                                                <div className="w-11 h-11 rounded-2xl overflow-hidden bg-gradient-to-br from-blue-600 to-indigo-600 text-white font-bold flex items-center justify-center shrink-0 shadow-sm">
+                                                    {user?.profileImage ? (
+                                                        <img
+                                                            src={`${BASE_URL}/${user.profileImage}`}
+                                                            alt={user?.firstName}
+                                                            className="w-full h-full object-cover"
+                                                        />
+                                                    ) : (
+                                                        <span className="text-base">
+                                                            {(existingUser?.firstName || user?.firstName || "U")?.charAt(0).toUpperCase()}
+                                                        </span>
+                                                    )}
+                                                </div>
+                                                <div className="min-w-0 flex-1">
+                                                    <p className="text-sm font-bold text-gray-900 dark:text-white truncate">
+                                                        {existingUser?.firstName || user?.firstName} {existingUser?.lastName || user?.lastName}
                                                     </p>
-                                                    <span className="text-[10px] text-gray-500 dark:text-gray-400 custom:text-custom-muted">
-                                                        (Field Technician)
+                                                    {(user?.email || existingUser?.email) && (
+                                                        <p className="text-[11px] text-gray-500 dark:text-gray-400 truncate">
+                                                            {user?.email || existingUser?.email}
+                                                        </p>
+                                                    )}
+                                                    <span className="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300">
+                                                        Field Technician
                                                     </span>
                                                 </div>
+                                                <ChevronRight className="w-4 h-4 text-gray-400 shrink-0" />
                                             </button>
-                                        </div>
 
-                                        <div className="px-4 py-2 border-b border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700 custom:hover:bg-gray-100">
-                                            <button
-                                                onClick={() => {
-                                                    navigate(`/technician/device`);
-                                                    setUserMenuOpen(false);
-                                                }}
-                                                className="flex items-center gap-2"
-                                            >
-                                                <Smartphone className="w-4 h-4 text-blue-600" />
-                                                <p className="text-sm font-semibold text-gray-900 dark:text-gray-100 custom:text-custom-text">
-                                                    Registered Device
-                                                </p>
-                                            </button>
-                                        </div>
+                                            {/* Quick Menu Items */}
+                                            <div className="p-2 space-y-1">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        navigate(`/technician/settings`, { state: { isEditable: "profile" } });
+                                                        setUserMenuOpen(false);
+                                                    }}
+                                                    className="w-full px-3 py-2.5 rounded-2xl text-left hover:bg-gray-50 dark:hover:bg-gray-900 active:bg-gray-100 flex items-center gap-3 transition"
+                                                >
+                                                    <span className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+                                                        <User2 className="w-4 h-4" />
+                                                    </span>
+                                                    <div className="min-w-0 flex-1">
+                                                        <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+                                                            Profile Settings
+                                                        </p>
+                                                        <p className="text-[11px] text-gray-500 dark:text-gray-400">
+                                                            Update name, phone & photo
+                                                        </p>
+                                                    </div>
+                                                    <ChevronRight className="w-4 h-4 text-gray-400 shrink-0" />
+                                                </button>
 
-                                        <div className="px-4 py-2 border-b border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700 custom:hover:bg-gray-100">
-                                            <button
-                                                onClick={() => {
-                                                    navigate(`/admin/settings`, { state: { isEditable: "security" } });
-                                                    setUserMenuOpen(false);
-                                                }}
-                                                className="flex items-center gap-2"
-                                            >
-                                                <Lock className="w-4 h-4" />
-                                                <p className="text-sm font-semibold text-gray-900 dark:text-gray-100 custom:text-custom-text">
-                                                    Change Password
-                                                </p>
-                                            </button>
-                                        </div>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        navigate(`/technician/device`);
+                                                        setUserMenuOpen(false);
+                                                    }}
+                                                    className="w-full px-3 py-2.5 rounded-2xl text-left hover:bg-gray-50 dark:hover:bg-gray-900 active:bg-gray-100 flex items-center gap-3 transition"
+                                                >
+                                                    <span className="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                                                        <Smartphone className="w-4 h-4" />
+                                                    </span>
+                                                    <div className="min-w-0 flex-1">
+                                                        <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+                                                            Registered Device
+                                                        </p>
+                                                        <p className="text-[11px] text-gray-500 dark:text-gray-400">
+                                                            View verified phone & logs
+                                                        </p>
+                                                    </div>
+                                                    <ChevronRight className="w-4 h-4 text-gray-400 shrink-0" />
+                                                </button>
 
-                                        <button
-                                            onClick={logout}
-                                            className="flex items-center w-full px-4 py-2 text-sm text-gray-700 dark:text-gray-300 custom:text-custom-text hover:bg-gray-100 dark:hover:bg-gray-700 custom:hover:bg-gray-100"
-                                        >
-                                            <LogOut className="w-4 h-4 mr-2" />
-                                            Sign out
-                                        </button>
-                                    </div>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        navigate(`/technician/settings`, { state: { isEditable: "security" } });
+                                                        setUserMenuOpen(false);
+                                                    }}
+                                                    className="w-full px-3 py-2.5 rounded-2xl text-left hover:bg-gray-50 dark:hover:bg-gray-900 active:bg-gray-100 flex items-center gap-3 transition"
+                                                >
+                                                    <span className="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                                                        <Lock className="w-4 h-4" />
+                                                    </span>
+                                                    <div className="min-w-0 flex-1">
+                                                        <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+                                                            Change Password
+                                                        </p>
+                                                        <p className="text-[11px] text-gray-500 dark:text-gray-400">
+                                                            Security & account credentials
+                                                        </p>
+                                                    </div>
+                                                    <ChevronRight className="w-4 h-4 text-gray-400 shrink-0" />
+                                                </button>
+                                            </div>
+
+                                            <div className="p-2 pt-1 border-t border-gray-100 dark:border-gray-800">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        setUserMenuOpen(false);
+                                                        logout();
+                                                    }}
+                                                    className="w-full px-3 py-2.5 rounded-2xl text-left text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 active:bg-red-100 flex items-center gap-3 font-semibold text-sm transition"
+                                                >
+                                                    <span className="w-9 h-9 rounded-xl bg-red-50 dark:bg-red-900/30 text-red-600 flex items-center justify-center shrink-0">
+                                                        <LogOut className="w-4 h-4" />
+                                                    </span>
+                                                    <span>Sign out</span>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </>
                                 )}
                             </div>
                         </div>
@@ -1062,6 +1146,8 @@ const FieldTechnicianDashboard = () => {
                         />
                         <Route path="/products" element={<ProductManagement />} />
                         <Route path="/device" element={<TechnicianDeviceHistory />} />
+                        <Route path="/settings" element={<VendorSettings />} />
+                        <Route path="*" element={<Navigate to="/technician" replace />} />
                     </Routes>
                 </main>
                 <BottomNavigation role={"FieldTechnician"} />

@@ -448,7 +448,88 @@ const SLAInstanceMonitor: React.FC<SLAInstanceMonitorProps> = ({ onRefreshStats 
             </div>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+            <div className="block md:hidden divide-y divide-gray-200 dark:divide-gray-700">
+              {instances.map((inst) => {
+                const statusConfig = getStatusConfig(inst.status, inst.statusName);
+                const StatusIcon = statusConfig.icon;
+                return (
+                  <div key={inst.id} className="p-4 space-y-2.5 text-xs">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="font-semibold text-gray-900 dark:text-white">
+                          {inst.entityType || "Job"} #{inst.entityId}
+                        </div>
+                        {inst.entityTitle && (
+                          <div className="text-gray-500 truncate">{inst.entityTitle}</div>
+                        )}
+                        <div className="font-mono text-[11px] text-blue-600 mt-0.5">
+                          {inst.slaPolicyCode || inst.slaPolicyName || `Policy #${inst.slaPolicyId}`}
+                        </div>
+                      </div>
+                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold shrink-0 ${statusConfig.color}`}>
+                        <StatusIcon className="w-3 h-3" />
+                        {statusConfig.text}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 text-[11px]">
+                      <div className="p-2 rounded-lg bg-gray-50 dark:bg-gray-800">
+                        <span className="text-gray-400 block">Response</span>
+                        <span className="font-semibold">
+                          {inst.responseBreached ? "Breached" : inst.responseCompletedAt ? "Met" : inst.responseDueAt ? new Date(inst.responseDueAt).toLocaleTimeString() : "-"}
+                        </span>
+                      </div>
+                      <div className="p-2 rounded-lg bg-gray-50 dark:bg-gray-800">
+                        <span className="text-gray-400 block">Resolution</span>
+                        <span className="font-semibold">
+                          {inst.resolutionBreached ? "Breached" : inst.resolutionCompletedAt ? "Resolved" : inst.resolutionDueAt ? new Date(inst.resolutionDueAt).toLocaleDateString() : "-"}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-end gap-1.5">
+                      {inst.status === 1 && (
+                        <button
+                          onClick={() => {
+                            setSelectedInstanceForPause(inst);
+                            setPauseModalOpen(true);
+                          }}
+                          className="p-1.5 text-amber-600 bg-amber-50 rounded-lg"
+                          title="Pause SLA"
+                        >
+                          <PauseCircle className="w-4 h-4" />
+                        </button>
+                      )}
+                      {inst.status === 2 && (
+                        <button
+                          onClick={() => handleResume(inst)}
+                          className="p-1.5 text-green-600 bg-green-50 rounded-lg"
+                          title="Resume SLA"
+                        >
+                          <PlayCircle className="w-4 h-4" />
+                        </button>
+                      )}
+                      {(inst.status === 1 || inst.status === 2 || inst.status === 3 || inst.status === 4) && (
+                        <button
+                          onClick={() => handleResolve(inst)}
+                          className="p-1.5 text-emerald-600 bg-emerald-50 rounded-lg"
+                          title="Mark Resolved"
+                        >
+                          <CheckCircle className="w-4 h-4" />
+                        </button>
+                      )}
+                      <button
+                        onClick={() => handleOpenHistory(inst)}
+                        className="p-1.5 text-gray-600 bg-gray-100 rounded-lg"
+                        title="View Pause History"
+                      >
+                        <History className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse text-sm">
               <thead>
                 <tr className="bg-gray-50 dark:bg-gray-700/50 text-xs font-semibold text-gray-600 dark:text-gray-300 uppercase tracking-wider border-b border-gray-200 dark:border-gray-700">
@@ -612,6 +693,7 @@ const SLAInstanceMonitor: React.FC<SLAInstanceMonitorProps> = ({ onRefreshStats 
               </tbody>
             </table>
           </div>
+          </>
         )}
 
         {/* Pagination */}
