@@ -24,6 +24,7 @@ export interface LoginPayload {
   email: string;
   password: string;
   rememberMe: boolean;
+  clientType: 'Mobile' | 'Web';
   deviceIdentifier: string;
   deviceInfo: DeviceInfoPayload;
 }
@@ -31,6 +32,7 @@ export interface LoginPayload {
 export interface LoginOtpPayload {
   emailOrMobile: string;
   otp: string;
+  clientType: 'Mobile' | 'Web';
   deviceIdentifier: string;
   deviceInfo: DeviceInfoPayload;
 }

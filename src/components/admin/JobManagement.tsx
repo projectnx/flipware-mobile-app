@@ -1858,28 +1858,32 @@ const JobManagement = () => {
   return (
     <div className="">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Job Management</h1>
-          <p className="text-gray-600">
+          <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">Job Management</h1>
+          <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400">
             Track job details, progress status, and client updates
           </p>
         </div>
-        <div className="flex items-center gap-2.5">
-          <Link
-            to="/admin/bulk-import"
-            className="border border-blue-600 text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 px-3.5 py-2 rounded-lg flex items-center font-medium text-sm transition-colors shadow-sm"
-          >
-            <FileSpreadsheet className="w-4 h-4 mr-2" />
-            Bulk Import
-          </Link>
-          {!user?.SuperAdminMode ? <button
-            onClick={handleAddJob}
-            className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center"
-          >
-            <Plus className="w-4 h-4 mr-2" />
-            Create Job
-          </button> : ""}
+        <div className="flex flex-wrap items-center gap-2">
+          {!isFieldTechnician && (
+            <Link
+              to="/admin/bulk-import"
+              className="border border-blue-600 text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 px-3 py-2 rounded-lg flex items-center font-medium text-xs sm:text-sm transition-colors shadow-sm"
+            >
+              <FileSpreadsheet className="w-4 h-4 mr-1.5" />
+              Bulk Import
+            </Link>
+          )}
+          {!user?.SuperAdminMode && !isFieldTechnician ? (
+            <button
+              onClick={handleAddJob}
+              className="bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-lg flex items-center text-xs sm:text-sm font-medium"
+            >
+              <Plus className="w-4 h-4 mr-1.5" />
+              Create Job
+            </button>
+          ) : null}
         </div>
       </div>
 
@@ -1891,10 +1895,10 @@ const JobManagement = () => {
         // 🔹 Loader State
         <TableSkeleton rows={7} columns={7} />
       ) : (
-        <div className="card mt-4">
-          <div className="p-6 border-b border-gray-200">
+        <div className="card mt-4 !p-0 overflow-hidden dark:bg-gray-800 dark:border-gray-700">
+          <div className="p-4 sm:p-6 border-b border-gray-200 dark:border-gray-700">
             <div className="flex flex-col sm:flex-row gap-3">
-              <div className="flex-1 max-w-sm">
+              <div className="w-full sm:flex-1 sm:max-w-sm">
                 <div className="relative">
                   <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
                   <input
@@ -1902,15 +1906,15 @@ const JobManagement = () => {
                     placeholder="Search jobs..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2 dark:text-white dark:bg-gray-700 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+                    className="w-full pl-10 pr-4 py-2.5 sm:py-2 dark:text-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-xl sm:rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
                   />
                 </div>
               </div>
-              <div className="flex flex-wrap gap-2 items-center">
+              <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 items-center">
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  className="px-3 py-2 border dark:text-white dark:bg-gray-700 border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm min-w-[120px]"
+                  className="w-full sm:w-auto px-3 py-2 border dark:text-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 rounded-xl sm:rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-xs sm:text-sm sm:min-w-[120px]"
                 >
                   <option value="all">All Status</option>
                   {jobstatus?.map((role) => {
@@ -1924,7 +1928,7 @@ const JobManagement = () => {
                 <select
                   value={priorityFilter}
                   onChange={(e) => setPriorityFilter(e.target.value)}
-                  className="px-3 py-2 border dark:text-white dark:bg-gray-700 border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm min-w-[120px]"
+                  className="w-full sm:w-auto px-3 py-2 border dark:text-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 rounded-xl sm:rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-xs sm:text-sm sm:min-w-[120px]"
                 >
                   <option value="all">All Priority</option>
                   {jobPrioriti?.map((role) => {
@@ -1943,7 +1947,7 @@ const JobManagement = () => {
                     setPeriodFilter(val as any);
                     setPageNumber(1);
                   }}
-                  className="px-3 py-2 border dark:text-white dark:bg-gray-700 border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm min-w-[130px]"
+                  className="w-full sm:w-auto px-3 py-2 border dark:text-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 rounded-xl sm:rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-xs sm:text-sm sm:min-w-[130px]"
                 >
                   <option value="all">All Dates</option>
                   {reportPeriods.map((period) => (
@@ -1962,13 +1966,13 @@ const JobManagement = () => {
                       setDateFilter(e.target.value);
                       setPageNumber(1);
                     }}
-                    className="px-3 py-2 border dark:text-white dark:bg-gray-700 border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+                    className="col-span-2 sm:col-span-1 w-full sm:w-auto px-3 py-2 border dark:text-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 rounded-xl sm:rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-xs sm:text-sm"
                   />
                 )}
 
                 {/* Period = 4: Start Date & End Date */}
                 {Number(periodFilter) === 4 && (
-                  <div className="flex items-center gap-1.5">
+                  <div className="col-span-2 flex items-center gap-1.5 w-full sm:w-auto">
                     <input
                       type="date"
                       value={startDateFilter}
@@ -1976,7 +1980,7 @@ const JobManagement = () => {
                         setStartDateFilter(e.target.value);
                         setPageNumber(1);
                       }}
-                      className="px-3 py-2 border dark:text-white dark:bg-gray-700 border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+                      className="flex-1 min-w-0 px-2.5 py-2 border dark:text-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 rounded-xl sm:rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-xs sm:text-sm"
                     />
                     <span className="text-gray-400 text-xs">to</span>
                     <input
@@ -1986,7 +1990,7 @@ const JobManagement = () => {
                         setEndDateFilter(e.target.value);
                         setPageNumber(1);
                       }}
-                      className="px-3 py-2 border dark:text-white dark:bg-gray-700 border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+                      className="flex-1 min-w-0 px-2.5 py-2 border dark:text-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 rounded-xl sm:rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-xs sm:text-sm"
                     />
                   </div>
                 )}
@@ -1995,15 +1999,15 @@ const JobManagement = () => {
                   <select
                     value={slaFilter}
                     onChange={(e) => setSlaFilter(e.target.value)}
-                    className="px-3 py-2 border dark:text-white dark:bg-gray-700 border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent text-sm min-w-[135px]"
+                    className="w-full sm:w-auto px-3 py-2 border dark:text-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 rounded-xl sm:rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent text-xs sm:text-sm sm:min-w-[135px]"
                   >
                     <option value="all">All SLA (All Jobs)</option>
                     <option value="with_sla">⏱️ Active SLA Only</option>
                     <option value="no_sla">Without SLA</option>
                   </select>
                 )}
-                <button className="px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-medium transition-colors text-sm flex items-center">
-                  <Download className="w-4 h-4 mr-2" />
+                <button className="w-full sm:w-auto justify-center px-3 py-2 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 dark:text-gray-200 text-gray-700 rounded-xl sm:rounded-lg font-medium transition-colors text-xs sm:text-sm flex items-center">
+                  <Download className="w-4 h-4 mr-1.5" />
                   Export
                 </button>
               </div>
@@ -2022,7 +2026,170 @@ const JobManagement = () => {
             });
 
             return (
-              <div className="table-container">
+              <>
+                {/* Native Mobile Card List */}
+                <div className="md:hidden divide-y divide-gray-100 dark:divide-gray-700">
+                  {displayedJobs?.length > 0 ? (
+                    displayedJobs.map((job) => {
+                      const activeSLA = (job?.id && slaInstancesMap[Number(job.id)]) || null;
+                      const isJobClosed = ["completed", "cancelled", "rejected"].includes(job?.statusName?.toLowerCase() || "");
+                      return (
+                        <div
+                          key={job.id}
+                          className="p-4 space-y-3 bg-white dark:bg-gray-800"
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <h3 className="text-sm font-semibold text-gray-900 dark:text-white leading-snug">
+                                {job.title}
+                              </h3>
+                              <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                                #{job.id} {job.category ? `• ${job.category}` : ""}
+                              </p>
+                            </div>
+                            <div className="flex flex-col items-end gap-1 flex-shrink-0">
+                              {getStatusBadge(job.statusName)}
+                              {getPriorityBadge(job.priorityName)}
+                            </div>
+                          </div>
+
+                          <div className="space-y-1.5 text-xs text-gray-600 dark:text-gray-300">
+                            <div className="flex items-center gap-1.5">
+                              <MapPin className="w-3.5 h-3.5 text-blue-500 flex-shrink-0" />
+                              <span className="truncate">{job.location || "N/A"}</span>
+                            </div>
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-gray-500 dark:text-gray-400">
+                                {job.assignedUserName || job?.teamName || "Unassigned"}
+                              </span>
+                              {job.dueDate && (
+                                <span className="flex items-center gap-1 text-gray-500 dark:text-gray-400">
+                                  <Calendar className="w-3.5 h-3.5" />
+                                  {new Date(job.dueDate).toLocaleDateString()}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+
+                          {job.progress ? (
+                            <div className="flex items-center gap-2">
+                              <div className="flex-1 bg-gray-200 dark:bg-gray-700 rounded-full h-1.5">
+                                <div
+                                  className="bg-green-600 h-1.5 rounded-full"
+                                  style={{ width: `${job.progress || 0}%` }}
+                                />
+                              </div>
+                              <span className="text-[11px] font-medium text-gray-600 dark:text-gray-300">
+                                {job.progress}%
+                              </span>
+                            </div>
+                          ) : null}
+
+                          {hasSLAModule && activeSLA && !isJobClosed && (
+                            <div className="flex items-center justify-between text-xs bg-gray-50 dark:bg-gray-900/50 px-3 py-2 rounded-xl">
+                              <span className="font-medium text-gray-700 dark:text-gray-300 truncate max-w-[160px]">
+                                {activeSLA.slaPolicyName || getSLAPolicyDisplayName(activeSLA.slaPolicyId) || `Policy #${activeSLA.slaPolicyId}`}
+                              </span>
+                              {activeSLA.status === 2 ? (
+                                <button
+                                  onClick={() => handleResumeSLAForJob(job)}
+                                  disabled={resumingJobId === job.id}
+                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800"
+                                >
+                                  <Play className="w-3 h-3" />
+                                  {resumingJobId === job.id ? "Resuming..." : "Resume SLA"}
+                                </button>
+                              ) : (
+                                <span className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${activeSLA.status === 4 || activeSLA.resolutionBreached ? "bg-red-100 text-red-700" : "bg-indigo-100 text-indigo-700"}`}>
+                                  {activeSLA.status === 4 || activeSLA.resolutionBreached ? "SLA Breached" : "SLA Active"}
+                                </span>
+                              )}
+                            </div>
+                          )}
+
+                          {/* Touch-friendly Mobile Actions */}
+                          <div className="flex flex-wrap items-center gap-2 pt-1">
+                            <button
+                              onClick={() => handleViewJob(job)}
+                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 text-xs font-semibold active:scale-95 transition"
+                            >
+                              <Eye className="w-3.5 h-3.5" />
+                              View
+                            </button>
+                            {isJobPendingAndUnassigned(job) && (
+                              <button
+                                onClick={() => handleOpenJobWorkflow(job)}
+                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-xs font-semibold active:scale-95 transition"
+                              >
+                                <ClipboardList className="w-3.5 h-3.5" />
+                                Details
+                              </button>
+                            )}
+                            {isJobCompleted(job) && (
+                              <button
+                                onClick={() => handleOpenCompletionReport(job)}
+                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-xs font-semibold active:scale-95 transition"
+                              >
+                                <FileDown className="w-3.5 h-3.5" />
+                                Report
+                              </button>
+                            )}
+                            {!user?.SuperAdminMode && (
+                              <>
+                                <button
+                                  onClick={() => handleAddJobDocument(job, "document")}
+                                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 text-xs font-semibold active:scale-95 transition"
+                                >
+                                  <Paperclip className="w-3.5 h-3.5" />
+                                  Docs
+                                </button>
+                                <button
+                                  onClick={() => {
+                                    setShowModalNotes(true);
+                                    setSelectedJob(job);
+                                  }}
+                                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 text-xs font-semibold active:scale-95 transition"
+                                >
+                                  <FileText className="w-3.5 h-3.5" />
+                                  Notes
+                                </button>
+                                <button
+                                  onClick={() => {
+                                    setIsOpen(true);
+                                    setSelectedJob(job);
+                                    setStatus(job?.status);
+                                    setProgress(job?.progress === null ? 0 : job?.progress);
+                                  }}
+                                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 text-xs font-semibold active:scale-95 transition"
+                                >
+                                  <AlertCircle className="w-3.5 h-3.5" />
+                                  Status
+                                </button>
+                              </>
+                            )}
+                            {hasSLAModule && !activeSLA && (job?.statusName?.toLowerCase() === "pending" || job?.status == 1 || job?.status == "1") && (
+                              <button
+                                onClick={() => handleOpenSLAModal(job)}
+                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-semibold active:scale-95 transition"
+                              >
+                                <Hourglass className="w-3.5 h-3.5" />
+                                Start SLA
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })
+                  ) : (
+                    <div className="flex flex-col items-center justify-center py-10 text-gray-500">
+                      <Users className="w-6 h-6 mb-2" />
+                      <p className="text-sm">No jobs found</p>
+                    </div>
+                  )}
+                </div>
+
+                {/* Desktop Table View */}
+                <div className="hidden md:block table-container">
                 {displayedJobs?.length > 0 ? (
                   <table className="min-w-full divide-y divide-gray-200">
                     <thead className="bg-gray-50">
@@ -2266,10 +2433,11 @@ const JobManagement = () => {
                     <p className="text-sm">No jobs found</p>
                   </div>
                 )}
-              </div>
+                </div>
+              </>
             );
           })()}
-          <div className="flex items-center justify-between border-t border-gray-200 bg-white px-4 py-3 sm:px-6">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-2 border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-4 py-3 sm:px-6">
             {/* Left side: Showing entries */}
             <div className="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between">
               <p className="text-sm text-gray-700">

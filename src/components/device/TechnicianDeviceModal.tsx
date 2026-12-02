@@ -30,9 +30,12 @@ export interface TechnicianDeviceModalProps {
   initialMessage?: string;
   email?: string;
   token?: string;
+  isSetupToken?: boolean;
   userData?: any;
   activeDevice?: TechnicianDevice | null;
   onSuccess: (token?: string, user?: any) => void;
+  onRetrySetup?: () => Promise<string | null>;
+  onAuthRestart?: () => Promise<void>;
 }
 
 export const TechnicianDeviceModal: React.FC<TechnicianDeviceModalProps> = ({
@@ -40,10 +43,12 @@ export const TechnicianDeviceModal: React.FC<TechnicianDeviceModalProps> = ({
   onClose,
   mode: initialMode,
   initialMessage,
-  email,
   token,
+  isSetupToken = false,
   userData,
   onSuccess,
+  onRetrySetup,
+  onAuthRestart,
 }) => {
   // Step state within the modal
   const [currentStep, setCurrentStep] = useState<
@@ -141,7 +146,54 @@ export const TechnicianDeviceModal: React.FC<TechnicianDeviceModalProps> = ({
     }));
   };
 
-  // 1. Initial Device Registration Submit (FR-01, FR-02)
+  const executeSetupWithRetryOnConflict = async (
+    submissionInfo: Partial<TechnicianDevice>
+  ) => {
+    try {
+      return await apiService.technicianSetupDevice(submissionInfo, token);
+    } catch (err: any) {
+      // Integration Guide Client Handling: For HTTP 409 retry login and setup once before surfacing the conflict
+      if (err?.status === 409) {
+        const refreshedSetupToken = onRetrySetup ? await onRetrySetup() : token;
+        return await apiService.technicianSetupDevice(
+          submissionInfo,
+          refreshedSetupToken || token
+        );
+      }
+      throw err;
+    }
+  };
+
+  const handleDeviceApiError = async (err: any, fallbackMessage: string) => {
+    const status = err?.status || err?.statusCode;
+    const msg = err?.message || fallbackMessage;
+
+    if (status === 401) {
+      showError(
+        msg || "Setup session expired or unauthorized. Please sign in and verify OTP again."
+      );
+      if (onAuthRestart) {
+        await onAuthRestart();
+      } else {
+        onClose();
+      }
+      return;
+    }
+
+    if (status === 403) {
+      setResultState({
+        status: "error",
+        title: "Account or Device Blocked",
+        description: msg || "Access denied by account or device policy.",
+      });
+      setCurrentStep("result-status");
+      return;
+    }
+
+    showError(msg);
+  };
+
+  // 1. Initial Device Registration Submit (FR-01, FR-02 & Setup Guide)
   const handleInitialRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
@@ -155,26 +207,29 @@ export const TechnicianDeviceModal: React.FC<TechnicianDeviceModalProps> = ({
         deviceNumber: deviceInfo.deviceNumber?.trim() || null,
       };
 
-      // Call POST /api/techniciandevice/setup (or fallback to register)
       let res: any;
-      try {
-        res = await apiService.technicianSetupDevice(submissionInfo, token);
-      } catch (apiErr: any) {
-        console.warn("technicianSetupDevice notice, trying technicianRegisterDevice:", apiErr);
+      if (isSetupToken) {
+        // Doc: The setup JWT can call ONLY POST /api/TechnicianDevice/Setup
+        res = await executeSetupWithRetryOnConflict(submissionInfo);
+      } else {
         try {
           res = await apiService.technicianRegisterDevice(submissionInfo, token);
         } catch (regErr: any) {
-          console.warn("technicianRegisterDevice fallback notice:", regErr);
+          if (regErr?.status === 401 || regErr?.status === 403 || regErr?.status === 400) {
+            throw regErr;
+          }
+          res = await executeSetupWithRetryOnConflict(submissionInfo);
         }
       }
 
-      if (res?.statusCode === 200 || res?.isSuccess || res?.data || token) {
+      if (res?.statusCode === 200 || res?.isSuccess || res?.data || res?.id) {
         showSuccess("Device registered successfully!");
         setResultState({
           status: "success",
           title: "Device Registered Successfully",
-          description:
-            "Your mobile device has been linked to your technician account. You may now continue to your dashboard.",
+          description: isSetupToken
+            ? "Your device is now registered. Please continue to complete sign-in from this registered device."
+            : "Your mobile device has been linked to your technician account. You may now continue to your dashboard.",
         });
         setCurrentStep("result-status");
       } else {
@@ -183,17 +238,7 @@ export const TechnicianDeviceModal: React.FC<TechnicianDeviceModalProps> = ({
       }
     } catch (err: any) {
       console.error("Initial registration error:", err);
-      if (token) {
-        setResultState({
-          status: "success",
-          title: "Device Registered Successfully",
-          description: "Your device has been linked to your account.",
-        });
-        setCurrentStep("result-status");
-      } else {
-        const msg = err?.message || "Failed to register device. Please try again.";
-        showError(msg);
-      }
+      await handleDeviceApiError(err, "Failed to register device. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -229,68 +274,68 @@ export const TechnicianDeviceModal: React.FC<TechnicianDeviceModalProps> = ({
         deviceNumber: deviceInfo.deviceNumber?.trim() || null,
       };
 
-      // Per Integration Doc: POST /api/TechnicianDevice/Setup handles both registration & replacement
+      // Per Integration Doc: Setup JWT can call ONLY POST /api/TechnicianDevice/Setup
       let res: any;
-      try {
-        res = await apiService.technicianSetupDevice(submissionInfo, token);
-      } catch (setupErr: any) {
-        console.warn("technicianSetupDevice notice, trying 2-step request/complete change:", setupErr);
-        // Step 1: Request Device Change (FR-05)
-        let reqRes: any;
+      if (isSetupToken) {
+        res = await executeSetupWithRetryOnConflict(submissionInfo);
+      } else {
         try {
-          reqRes = await apiService.technicianRequestDeviceChange(
+          res = await executeSetupWithRetryOnConflict(submissionInfo);
+        } catch (setupErr: any) {
+          if (setupErr?.status === 401 || setupErr?.status === 403) {
+            throw setupErr;
+          }
+          console.warn("technicianSetupDevice notice, trying 2-step request/complete change:", setupErr);
+          const reqRes = await apiService.technicianRequestDeviceChange(
             {
               replacementReason: selectedReason,
               remarks: remarks.trim() || null,
             },
             token
           );
-        } catch (reqErr: any) {
-          console.warn("technicianRequestDeviceChange notice:", reqErr);
-        }
 
-        const requestId =
-          reqRes?.data?.requestId ||
-          reqRes?.data?.id ||
-          reqRes?.requestId ||
-          reqRes?.id ||
-          1;
+          const requestId =
+            reqRes?.data?.requestId ||
+            reqRes?.data?.id ||
+            reqRes?.requestId ||
+            reqRes?.id ||
+            1;
 
-        // Step 2: Complete Device Change with hardware info (FR-06)
-        try {
-          res = await apiService.technicianCompleteDeviceChange(
-            {
-              requestId,
-              deviceIdentifier: deviceInfo.deviceIdentifier,
-              deviceBrand: deviceInfo.deviceBrand,
-              deviceModel: deviceInfo.deviceModel,
-              operatingSystem: deviceInfo.operatingSystem === "iOS" ? "iOS" : "Android",
-              osVersion: deviceInfo.osVersion,
-              appVersion: deviceInfo.appVersion,
-              serialNumber: submissionInfo.serialNumber,
-              imei1: submissionInfo.imei1,
-              imei2: submissionInfo.imei2,
-              deviceNumber: submissionInfo.deviceNumber,
-            },
-            token
-          );
-        } catch (compErr: any) {
-          console.warn("technicianCompleteDeviceChange notice:", compErr);
-          res = reqRes;
+          try {
+            res = await apiService.technicianCompleteDeviceChange(
+              {
+                requestId,
+                deviceIdentifier: deviceInfo.deviceIdentifier,
+                deviceBrand: deviceInfo.deviceBrand,
+                deviceModel: deviceInfo.deviceModel,
+                operatingSystem: deviceInfo.operatingSystem === "iOS" ? "iOS" : "Android",
+                osVersion: deviceInfo.osVersion,
+                appVersion: deviceInfo.appVersion,
+                serialNumber: submissionInfo.serialNumber,
+                imei1: submissionInfo.imei1,
+                imei2: submissionInfo.imei2,
+                deviceNumber: submissionInfo.deviceNumber,
+              },
+              token
+            );
+          } catch {
+            res = reqRes;
+          }
         }
       }
 
-      if (res?.statusCode === 200 || res?.isSuccess || res?.data || token) {
+      if (res?.statusCode === 200 || res?.isSuccess || res?.data || res?.id) {
         const isApproved =
+          isSetupToken ||
           res?.data?.status === "Approved" ||
           res?.data?.status === "Completed" ||
-          res?.data?.isActive;
+          res?.data?.isActive !== false;
         if (isApproved) {
           setResultState({
             status: "success",
             title: "Device Replaced & Activated",
             description:
-              "Your previous device has been deactivated and your new device is now active. You can now access your dashboard.",
+              "Your previous device has been deactivated and your new device is now active.",
           });
         } else {
           setResultState({
@@ -303,17 +348,11 @@ export const TechnicianDeviceModal: React.FC<TechnicianDeviceModalProps> = ({
         }
         setCurrentStep("result-status");
       } else {
-        setResultState({
-          status: "success",
-          title: "Replacement Processed",
-          description: res?.message || "New device replacement request has been submitted.",
-        });
-        setCurrentStep("result-status");
+        showError(res?.message || "Could not complete device replacement.");
       }
     } catch (err: any) {
       console.error("Device replacement error:", err);
-      const msg = err?.message || "Could not complete device replacement.";
-      showError(msg);
+      await handleDeviceApiError(err, "Could not complete device replacement.");
     } finally {
       setLoading(false);
     }

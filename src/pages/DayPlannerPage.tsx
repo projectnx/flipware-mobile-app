@@ -2563,25 +2563,25 @@ export const DayPlannerPage: React.FC<DayPlannerPageProps> = ({
     <div className="space-y-4 pb-24 lg:pb-8">
 
       {/* ── 1. HEADER WITH BREADCRUMB & EXPORT BUTTONS ────────────────────── */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">
+          <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
             Day Planner
           </h1>
 
-          <p className="text-slate-500 mt-1">
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
             Plan, manage and track your daily jobs and schedules.
           </p>
         </div>
 
         {/* Action Controls */}
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
           {/* View Mode Toggle */}
-          <div className="flex items-center bg-gray-100 dark:bg-gray-700 p-1 rounded-xl border border-gray-200 dark:border-gray-600 text-xs">
+          <div className="w-full sm:w-auto grid grid-cols-2 sm:flex items-center bg-gray-100 dark:bg-gray-700 p-1 rounded-xl border border-gray-200 dark:border-gray-600 text-xs">
             <button
               type="button"
               onClick={() => setViewMode("MAP")}
-              className={`px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 transition-all ${viewMode === "MAP"
+              className={`px-3 py-2 sm:py-1.5 rounded-lg font-semibold flex items-center justify-center gap-1.5 transition-all ${viewMode === "MAP"
                 ? "bg-white dark:bg-gray-800 text-blue-600 dark:text-blue-400 shadow-sm"
                 : "text-gray-600 dark:text-gray-300 hover:text-gray-900"
                 }`}
@@ -2593,13 +2593,13 @@ export const DayPlannerPage: React.FC<DayPlannerPageProps> = ({
             <button
               type="button"
               onClick={() => setViewMode("TABLE")}
-              className={`px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 transition-all ${viewMode === "TABLE"
+              className={`px-3 py-2 sm:py-1.5 rounded-lg font-semibold flex items-center justify-center gap-1.5 transition-all ${viewMode === "TABLE"
                 ? "bg-white dark:bg-gray-800 text-blue-600 dark:text-blue-400 shadow-sm"
                 : "text-gray-600 dark:text-gray-300 hover:text-gray-900"
                 }`}
             >
               <TableIcon className="w-3.5 h-3.5" />
-              <span>Table View ({filteredJobs.length})</span>
+              <span>List / Table ({filteredJobs.length})</span>
             </button>
           </div>
 
@@ -2757,10 +2757,10 @@ export const DayPlannerPage: React.FC<DayPlannerPageProps> = ({
 
               </div>
 
-              {/* Filter Controls Row: Compact & sized according to data */}
-              <div className="flex flex-wrap items-end gap-2.5 pt-1 no-print">
+              {/* Filter Controls Row: Responsive on Mobile & Compact on Desktop */}
+              <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-end gap-2.5 pt-1 no-print">
                 {/* Period Dropdown */}
-                <div className="w-full sm:w-auto min-w-[130px] max-w-[160px] flex-shrink-0">
+                <div className="w-full sm:w-auto sm:min-w-[130px] sm:max-w-[160px] flex-shrink-0">
                   <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1">
                     Period
                   </label>
@@ -2782,7 +2782,7 @@ export const DayPlannerPage: React.FC<DayPlannerPageProps> = ({
 
                 {/* Single Date */}
                 {Number(period) === DayPlannerPeriod.Date && (
-                  <div className="w-full sm:w-auto min-w-[130px] max-w-[150px] flex-shrink-0">
+                  <div className="w-full sm:w-auto sm:min-w-[130px] sm:max-w-[150px] flex-shrink-0">
                     <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1">
                       Date
                     </label>
@@ -4059,7 +4059,69 @@ export const DayPlannerPage: React.FC<DayPlannerPageProps> = ({
             </div>
           )}
 
-          <div className="overflow-x-auto">
+          {/* Mobile Card List for Day Planner Table View */}
+          <div className="md:hidden divide-y divide-gray-100 dark:divide-gray-700/70">
+            {filteredJobs.length === 0 ? (
+              <div className="p-8 text-center text-xs text-gray-400">
+                No jobs found matching the selected filters.
+              </div>
+            ) : (
+              filteredJobs.map((job) => (
+                <div key={job.id} className="p-4 space-y-2.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <span className="text-[11px] font-mono font-bold text-blue-600 dark:text-blue-400">
+                        #{job.jobNumber || job.id}
+                      </span>
+                      <h4 className="text-sm font-semibold text-gray-900 dark:text-white truncate">
+                        {job.title}
+                      </h4>
+                    </div>
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 dark:bg-blue-900/60 dark:text-blue-300 flex-shrink-0">
+                      {job.statusName || "Assigned"}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-1.5 text-xs text-gray-600 dark:text-gray-300">
+                    <MapPin className="w-3.5 h-3.5 text-blue-500 flex-shrink-0" />
+                    <span className="truncate">{job.location || "N/A"}</span>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    {jobDistances[job.id] ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setViewMode("MAP");
+                          setTimeout(() => handleOpenJobOnMap(job), 250);
+                        }}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 font-semibold text-xs"
+                      >
+                        <span>{jobDistances[job.id].distanceText}</span>
+                        <span className="text-[10px] opacity-80">
+                          (~{jobDistances[job.id].durationText})
+                        </span>
+                      </button>
+                    ) : (
+                      <span className="text-[11px] text-gray-400">
+                        {job.priorityName || "Normal"}
+                      </span>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => setSelectedDetailJob(job)}
+                      className="px-3 py-1.5 text-xs font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/50 rounded-xl border border-indigo-200 dark:border-indigo-800"
+                    >
+                      Details
+                    </button>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-xs text-gray-700 dark:text-gray-300">
               <thead className="bg-gray-50 dark:bg-gray-700/50 text-[11px] uppercase font-bold text-gray-500 border-b border-gray-200 dark:border-gray-700">
                 <tr>

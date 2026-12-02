@@ -39,17 +39,18 @@ const BottomNavigation = ({ role }: { role: string }) => {
   };
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-50 lg:hidden">
+    <div className="fixed bottom-0 left-0 right-0 z-50 lg:hidden px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] pointer-events-none">
       {/* Safe area spacing */}
 
       <div
         className="
+        pointer-events-auto
         mx-auto max-w-md
-        rounded-[28px]
-        border border-gray-200/70 dark:border-gray-800/60
-        bg-white/80 dark:bg-gray-950/70
+        rounded-[26px]
+        border border-gray-200/80 dark:border-gray-800/70
+        bg-white/90 dark:bg-gray-950/85
         backdrop-blur-2xl
-        shadow-[0_20px_60px_rgba(0,0,0,0.22)]
+        shadow-[0_14px_40px_rgba(0,0,0,0.18)]
         overflow-hidden
       "
       >

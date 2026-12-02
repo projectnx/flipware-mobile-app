@@ -729,10 +729,33 @@ const LoginPage = () => {
           initialMessage={deviceChallenge.message}
           email={deviceChallenge.email}
           token={deviceChallenge.token}
+          isSetupToken={Boolean(deviceChallenge.isSetupToken)}
           userData={deviceChallenge.user}
           activeDevice={deviceChallenge.activeDevice}
+          onAuthRestart={async () => {
+            await cancelDeviceChallenge();
+            setShowOtp(false);
+            setFormData((prev) => ({ ...prev, otp: "" }));
+          }}
+          onRetrySetup={async () => {
+            const creds = deviceChallenge?.loginCredentials;
+            if (!creds) return null;
+            if (creds.type === "password" && creds.email && creds.password) {
+              const res = await apiService.login(creds.email, creds.password);
+              return res?.data?.setupToken || null;
+            }
+            if (creds.type === "mobile-otp" && creds.mobile && creds.otp) {
+              const res = await apiService.loginWithOtpByMobile(creds.mobile, creds.otp);
+              return res?.data?.setupToken || null;
+            }
+            if (creds.type === "email-otp" && creds.email && creds.otp) {
+              const res = await apiService.loginWithEmailOtp(creds.email, creds.otp);
+              return res?.data?.setupToken || null;
+            }
+            return null;
+          }}
           onSuccess={async (t, u) => {
-            // Integration Doc: After setup, sign in again from the registered device to receive the normal application JWT
+            // Integration Doc: After setup, retry the same login flow from the registered device to receive the normal application JWT
             if (deviceChallenge?.loginCredentials) {
               const creds = deviceChallenge.loginCredentials;
               if (creds.type === "password" && creds.email && creds.password) {
@@ -742,11 +765,35 @@ const LoginPage = () => {
                 return;
               } else if (creds.type === "mobile-otp" && creds.mobile) {
                 await cancelDeviceChallenge();
-                showSuccess("Device setup complete! Please verify OTP to sign in.");
+                setFormData((prev) => ({ ...prev, otp: "" }));
+                try {
+                  const otpRes = await apiService.SendOTPonMobile({ phoneNumber: creds.mobile });
+                  if (otpRes?.isSuccess) {
+                    setShowOtp(true);
+                    showSuccess("Device setup complete! A fresh OTP has been sent to your mobile.");
+                    return;
+                  }
+                } catch {
+                  // Fallback to manual OTP request below
+                }
+                setShowOtp(false);
+                showSuccess("Device setup complete! Please request a fresh OTP to sign in.");
                 return;
               } else if (creds.type === "email-otp" && creds.email) {
                 await cancelDeviceChallenge();
-                showSuccess("Device setup complete! Please verify OTP to sign in.");
+                setFormData((prev) => ({ ...prev, otp: "" }));
+                try {
+                  const otpRes = await apiService.SendOTPonEmail(creds.email);
+                  if (otpRes?.isSuccess) {
+                    setShowOtp(true);
+                    showSuccess("Device setup complete! A fresh OTP has been sent to your email.");
+                    return;
+                  }
+                } catch {
+                  // Fallback to manual OTP request below
+                }
+                setShowOtp(false);
+                showSuccess("Device setup complete! Please request a fresh OTP to sign in.");
                 return;
               }
             }

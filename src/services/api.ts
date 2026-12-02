@@ -105,6 +105,13 @@ class ApiService {
           }
           break;
 
+        case 403:
+          errorMessage =
+            data?.message ||
+            data?.error ||
+            "Access denied by account or device policy.";
+          break;
+
         case 404:
           errorMessage = data?.message || data?.error || "Requested resource not found.";
           break;
@@ -198,6 +205,28 @@ class ApiService {
   }
 
 
+  private async buildMobileAuthDeviceFields(
+    deviceIdentifier?: string,
+    deviceInfo?: DeviceInfoPayload
+  ): Promise<{
+    clientType: "Mobile";
+    deviceIdentifier: string;
+    deviceInfo: DeviceInfoPayload;
+  }> {
+    const rawInfo = deviceInfo || (await deviceService.getDeviceInfo());
+    const finalIdentifier = deviceIdentifier || rawInfo.deviceIdentifier;
+    const normalizedInfo: DeviceInfoPayload = {
+      ...rawInfo,
+      deviceIdentifier: finalIdentifier,
+    };
+
+    return {
+      clientType: "Mobile",
+      deviceIdentifier: finalIdentifier,
+      deviceInfo: normalizedInfo,
+    };
+  }
+
   // Auth APIs
   async login(
     email: string,
@@ -206,8 +235,7 @@ class ApiService {
     deviceIdentifier?: string,
     deviceInfo?: DeviceInfoPayload
   ) {
-    const finalIdentifier = deviceIdentifier || (await deviceService.getDeviceIdentifier());
-    const finalDeviceInfo = deviceInfo || (await deviceService.getDeviceInfo());
+    const deviceFields = await this.buildMobileAuthDeviceFields(deviceIdentifier, deviceInfo);
 
     const response = await fetch(`${API_BASE_URL}/auth/login`, {
       method: 'POST',
@@ -216,8 +244,7 @@ class ApiService {
         email,
         password,
         rememberMe,
-        deviceIdentifier: finalIdentifier,
-        deviceInfo: finalDeviceInfo,
+        ...deviceFields,
       }),
     });
 
@@ -231,8 +258,7 @@ class ApiService {
     deviceIdentifier?: string,
     deviceInfo?: DeviceInfoPayload
   ) {
-    const finalIdentifier = deviceIdentifier || (await deviceService.getDeviceIdentifier());
-    const finalDeviceInfo = deviceInfo || (await deviceService.getDeviceInfo());
+    const deviceFields = await this.buildMobileAuthDeviceFields(deviceIdentifier, deviceInfo);
 
     const response = await fetch(`${API_BASE_URL}/auth/login-mobile-otp`, {
       method: 'POST',
@@ -240,8 +266,7 @@ class ApiService {
       body: JSON.stringify({
         emailOrMobile: String(mobile),
         otp: otp,
-        deviceIdentifier: finalIdentifier,
-        deviceInfo: finalDeviceInfo,
+        ...deviceFields,
       }),
     });
     return this.handleResponse(response, true);
@@ -253,8 +278,7 @@ class ApiService {
     deviceIdentifier?: string,
     deviceInfo?: DeviceInfoPayload
   ) {
-    const finalIdentifier = deviceIdentifier || (await deviceService.getDeviceIdentifier());
-    const finalDeviceInfo = deviceInfo || (await deviceService.getDeviceInfo());
+    const deviceFields = await this.buildMobileAuthDeviceFields(deviceIdentifier, deviceInfo);
 
     const response = await fetch(`${API_BASE_URL}/auth/login-email-otp`, {
       method: 'POST',
@@ -262,8 +286,7 @@ class ApiService {
       body: JSON.stringify({
         emailOrMobile: email,
         otp: otp,
-        deviceIdentifier: finalIdentifier,
-        deviceInfo: finalDeviceInfo,
+        ...deviceFields,
       }),
     });
     return this.handleResponse(response, true);
@@ -2563,6 +2586,17 @@ class ApiService {
 
   async getDashboardVendor() {
     const response = await fetch(`${API_BASE_URL}/dashboards/vendor`, {
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  async getDashboardFieldTechnician(startDate?: string, endDate?: string) {
+    const params = new URLSearchParams();
+    if (startDate) params.set("startDate", startDate);
+    if (endDate) params.set("endDate", endDate);
+    const query = params.toString() ? `?${params.toString()}` : "";
+    const response = await fetch(`${API_BASE_URL}/dashboards/field-technician${query}`, {
       headers: this.getAuthHeaders(),
     });
     return this.handleResponse(response);

@@ -117,27 +117,27 @@ export const TechnicianDeviceHistory: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto pb-12">
+    <div className="space-y-4 sm:space-y-6 max-w-5xl mx-auto pb-6">
       {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-6 rounded-3xl bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 text-white shadow-lg shadow-blue-500/10">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-4 sm:p-6 rounded-3xl bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 text-white shadow-lg shadow-blue-500/10">
         <div>
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 text-xs font-semibold mb-2 backdrop-blur-sm">
             <Shield className="w-3.5 h-3.5" />
             <span>Field Technician Device Security</span>
           </div>
-          <h1 className="text-2xl font-bold tracking-tight">Device Registration & History</h1>
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight">Device Registration & History</h1>
           <p className="mt-1 text-xs text-blue-100 max-w-xl">
             Each technician account is uniquely bound to one active registered device. Login attempts
             from other devices require a replacement request with an audit reason.
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5 w-full sm:w-auto">
           <button
             type="button"
             onClick={loadDeviceData}
             disabled={loading}
-            className="p-2.5 rounded-2xl bg-white/10 hover:bg-white/20 active:scale-95 transition text-white border border-white/20"
+            className="p-2.5 rounded-2xl bg-white/10 hover:bg-white/20 active:scale-95 transition text-white border border-white/20 flex-shrink-0"
             title="Refresh"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
@@ -146,7 +146,7 @@ export const TechnicianDeviceHistory: React.FC = () => {
           <button
             type="button"
             onClick={handleRequestChange}
-            className="h-11 px-4 rounded-2xl bg-white text-blue-700 font-semibold text-xs shadow-md shadow-black/10 hover:bg-blue-50 active:scale-95 transition flex items-center gap-2"
+            className="flex-1 sm:flex-none h-11 px-4 rounded-2xl bg-white text-blue-700 font-semibold text-xs shadow-md shadow-black/10 hover:bg-blue-50 active:scale-95 transition flex items-center justify-center gap-2"
           >
             <RotateCcw className="w-4 h-4" />
             <span>Request Device Change</span>

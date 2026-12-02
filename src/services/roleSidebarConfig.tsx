@@ -210,6 +210,7 @@ export const roleSidebarConfig: Record<string, any[]> = {
     { name: "Team", href: "#", icon: Users },
     { name: "Jobs", href: "#", icon: ClipboardList },
     { name: "Reports", href: "#", icon: BarChart2 },
+    { name: "Registered Device", href: "/team-lead/device", icon: Smartphone },
   ],
   Client: [
 

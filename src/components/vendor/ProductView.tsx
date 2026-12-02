@@ -290,19 +290,19 @@ const ProductManagement = () => {
     alert(`Proceed to purchase ${product.name}`);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Products</h1>
-          <p className="text-gray-600 dark:text-gray-400 text-sm mt-1">
+          <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">Products</h1>
+          <p className="text-gray-600 dark:text-gray-400 text-xs sm:text-sm mt-1">
             Browse through our product catalog and make your purchase with ease.
           </p>
         </div>
       </div>
 
       {/* Persistent Filters & Search Bar */}
-      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-4 transition-all">
+      <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-3.5 sm:p-4 transition-all">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
           {/* Search Input */}
           <div className="relative flex-1 max-w-sm">
@@ -448,7 +448,7 @@ const ProductManagement = () => {
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-7">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
               {products.map((product) => {
                 const cartProduct = cartItems.find(
                   (item) => item.productId === product.id,
@@ -458,11 +458,11 @@ const ProductManagement = () => {
                 return (
                   <div
                     key={product.id}
-                    className="group bg-white dark:bg-gray-800 rounded-2xl shadow-md hover:shadow-xl transition-all duration-300 cursor-pointer overflow-hidden border border-gray-100 dark:border-gray-700 hover:border-blue-400"
+                    className="group bg-white dark:bg-gray-800 rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 cursor-pointer overflow-hidden border border-gray-100 dark:border-gray-700 hover:border-blue-400 active:scale-[0.99]"
                   >
                     <div
                       onClick={() => handleCardClick(product)}
-                      className="relative w-full h-60 flex items-center justify-center bg-gray-50 dark:bg-gray-900 overflow-hidden"
+                      className="relative w-full h-44 sm:h-56 flex items-center justify-center bg-gray-50 dark:bg-gray-900 overflow-hidden"
                     >
                       <img
                         src={`${BASE_URL}/${product.images?.[0]?.imageUrl || product.imageUrl}`}
@@ -615,30 +615,30 @@ const ProductManagement = () => {
 
         {/* Detail Modal */}
         {showDetailModal && selectedProduct && (
-          <div className="fixed inset-0 z-50 flex justify-center items-center bg-black/50">
-            <div className="bg-white dark:bg-gray-800 dark:border dark:border-gray-700 rounded-2xl shadow-xl w-full max-w-5xl mx-4 max-h-[90vh] overflow-y-auto animate-fadeIn">
+          <div className="fixed inset-0 z-50 flex justify-center items-center bg-black/50 p-3 sm:p-4">
+            <div className="bg-white dark:bg-gray-800 dark:border dark:border-gray-700 rounded-2xl shadow-xl w-full max-w-5xl max-h-[90vh] overflow-y-auto animate-fadeIn">
                 {/* Header */}
-                <div className="flex justify-between items-center border-b px-6 py-4">
-                  <h2 className="text-xl font-semibold text-gray-800 dark:text-white">
+                <div className="flex justify-between items-center border-b dark:border-gray-700 px-4 sm:px-6 py-3.5 sm:py-4">
+                  <h2 className="text-lg sm:text-xl font-semibold text-gray-800 dark:text-white pr-4 truncate">
                     {selectedProduct.name}
                   </h2>
                   <button
                     onClick={() => setShowDetailModal(false)}
-                    className="text-gray-500 hover:text-gray-700"
+                    className="p-1.5 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-white rounded-lg"
                   >
                     ✕
                   </button>
                 </div>
 
                 {/* Body */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 p-4 sm:p-6">
                   {/* Left Side - Image Preview */}
                   <div className="flex flex-col items-center">
-                    <div className="border rounded-xl bg-gray-100 w-full flex justify-center items-center">
+                    <div className="border dark:border-gray-700 rounded-xl bg-gray-100 dark:bg-gray-900 w-full flex justify-center items-center">
                       <img
                         src={`${BASE_URL}/${mainImage}`}
                         alt={selectedProduct.name}
-                        className="w-full h-80 object-contain rounded-xl p-3 transition-transform duration-300 hover:scale-105"
+                        className="w-full h-56 sm:h-80 object-contain rounded-xl p-3 transition-transform duration-300 hover:scale-105"
                       />
                     </div>
 

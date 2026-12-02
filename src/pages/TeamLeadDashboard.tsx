@@ -59,6 +59,7 @@ import VendorSettings from "../components/vendor/VendorSettings";
 import { roleSidebarConfig } from "../services/roleSidebarConfig";
 import CountryCurrencySelector from "../services/currencyButton";
 import LocationWiseJobsMap from "../components/dashboard/LocationWiseJobsMap";
+import TechnicianDeviceHistory from "../components/device/TechnicianDeviceHistory";
 
 const TeamLeadDashboard = () => {
   const { user, logout } = useAuth();
@@ -705,6 +706,7 @@ const TeamLeadDashboard = () => {
         <main className="p-4 lg:p-6 min-w-0 bg-gray-50 dark:bg-gray-900 custom:bg-custom-background min-h-screen">
           <Routes>
             <Route path="/" element={<DashboardHome />} />
+            <Route path="/device" element={<TechnicianDeviceHistory />} />
             {/* <Route path="/users" element={<VendorUserManagement />} />
             <Route path="/teams" element={<VendorTeamManagement />} />
             <Route path="/jobs" element={<VendorJobManagement />} />
