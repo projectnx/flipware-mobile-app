@@ -6,7 +6,7 @@ import type { JobCompletionReportPayload, JobCompletionReportCustomDataResponse 
 import type { AiChatResponse, AiConversation, AiMessage, AiTenantSettings, AiUsage } from "../types/aiChat";
 import type { AiPlan, AiSubscription, AiBillingCheckoutResponse, AiWallet, AiLedgerEntry, AiBillingUsageEntry, AiRateCard } from "../types/aiBilling";
 
-export const BASE_URL = 'http://pms-api.flipware.org'
+export const BASE_URL = 'https://flipware-api-app-fwdwadcugedfffby.southafricanorth-01.azurewebsites.net'
 export const PayStack = 'pk_test_803e85209844cd703842a9f6fef3b7d8ef5153df'
 
 
