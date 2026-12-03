@@ -21,8 +21,13 @@ const SplashScreen = () => {
         <div className="mb-4 animate-slideUpSoft [animation-delay:0.1s]">
           <img
             src="/logo.png"
-            alt="Ops Management Logo"
-            className="w-52 h-44 object-contain drop-shadow-lg"
+            alt="Flipware Ops Management Logo"
+            className="w-60 sm:w-64 h-auto object-contain drop-shadow-lg dark:hidden"
+          />
+          <img
+            src="/logo_dark.png"
+            alt="Flipware Ops Management Logo"
+            className="w-60 sm:w-64 h-auto object-contain drop-shadow-lg hidden dark:block"
           />
         </div>
 

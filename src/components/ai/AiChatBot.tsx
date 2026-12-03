@@ -270,22 +270,22 @@ export const AiChatBot: React.FC = () => {
     <>
       {/* Floating Launcher Button */}
       {!isOpen && (
-        <div className="fixed bottom-24 right-4 md:bottom-6 md:right-6 z-40 group">
+        <div className="fixed bottom-[calc(5.75rem+env(safe-area-inset-bottom))] right-3 lg:bottom-6 lg:right-6 z-40 group">
           <div className="absolute -inset-1 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 opacity-60 blur-md group-hover:opacity-100 transition duration-300 animate-pulse" />
           <button
             type="button"
             onClick={() => setIsOpen(true)}
             aria-label="Open Flipware AI Assistant"
-            className="relative flex items-center gap-2.5 px-4 py-3 rounded-full bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 hover:from-blue-700 hover:to-indigo-800 text-white shadow-xl hover:shadow-2xl hover:scale-105 active:scale-95 transition-all duration-200 border border-white/20"
+            className="relative flex items-center gap-2 px-3 py-2 sm:px-4 sm:py-3 rounded-full bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 hover:from-blue-700 hover:to-indigo-800 text-white shadow-xl hover:shadow-2xl hover:scale-105 active:scale-95 transition-all duration-200 border border-white/20"
           >
             <div className="relative">
-              <Sparkles className="w-5 h-5 text-amber-300" />
-              <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-indigo-700 animate-ping" />
-              <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-indigo-700" />
+              <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-amber-300" />
+              <span className="absolute -top-1 -right-1 w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-emerald-400 border-2 border-indigo-700 animate-ping" />
+              <span className="absolute -top-1 -right-1 w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-emerald-400 border-2 border-indigo-700" />
             </div>
-            <div className="flex flex-col text-left">
-              <span className="text-xs font-bold tracking-wide">Flipware AI</span>
-              <span className="text-[10px] text-emerald-200 font-medium">Assistant</span>
+            <div className="flex flex-col text-left leading-tight">
+              <span className="text-[11px] sm:text-xs font-bold tracking-wide">Flipware AI</span>
+              <span className="text-[9px] sm:text-[10px] text-emerald-200 font-medium">Assistant</span>
             </div>
           </button>
         </div>
@@ -296,8 +296,8 @@ export const AiChatBot: React.FC = () => {
         <div
           className={`fixed z-50 transition-all duration-300 flex flex-col shadow-2xl rounded-2xl overflow-hidden border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 ${
             isExpanded
-              ? "inset-2 md:inset-10 md:bottom-6 md:right-6 md:top-12 md:left-auto md:w-[760px] md:h-[82vh]"
-              : "bottom-20 right-2 md:bottom-6 md:right-6 w-[calc(100vw-1rem)] md:w-[460px] h-[calc(100vh-6.5rem)] md:h-[640px] max-h-[88vh]"
+              ? "top-[max(0.5rem,env(safe-area-inset-top))] bottom-[max(0.5rem,env(safe-area-inset-bottom))] left-2 right-2 md:inset-10 md:bottom-6 md:right-6 md:top-12 md:left-auto md:w-[760px] md:h-[82vh]"
+              : "top-[max(0.75rem,env(safe-area-inset-top))] bottom-[calc(5.25rem+env(safe-area-inset-bottom))] left-2 right-2 md:top-auto md:left-auto md:bottom-6 md:right-6 md:w-[460px] md:h-[640px] md:max-h-[88vh]"
           }`}
         >
           {/* Header */}

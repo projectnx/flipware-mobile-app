@@ -2344,7 +2344,7 @@ export const DayPlannerPage: React.FC<DayPlannerPageProps> = ({
           rows: mapRows,
           fileName: `DayPlanner_Map_${getTodayStr()}`,
           title: "Day Planner - Map View",
-          subtitle: `${periodSummaryLabel || "Schedule"} • TimeZone: ${meta?.timeZone || "UTC"}`,
+          subtitle: `${resolvedPeriodLabel || "Schedule"} • TimeZone: ${meta?.timeZone || "UTC"}`,
         });
       } catch (err: any) {
         console.error("Mobile map print PDF failed:", err);

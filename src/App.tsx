@@ -105,16 +105,22 @@ function Layout() {
       return;
     }
 
+    const platform = Capacitor.getPlatform();
     const isDark = theme === "dark";
     const statusBarColor = isDark ? "#111827" : "#ffffff";
 
-    StatusBar.setOverlaysWebView({ overlay: false });
-    StatusBar.setBackgroundColor({ color: statusBarColor });
-    StatusBar.setStyle({ style: isDark ? Style.Dark : Style.Light });
+    void StatusBar.setOverlaysWebView({ overlay: false }).catch(() => {});
+    if (platform === "android") {
+      void StatusBar.setBackgroundColor({ color: statusBarColor }).catch(() => {});
+    }
+    void StatusBar.setStyle({ style: isDark ? Style.Dark : Style.Light }).catch(() => {});
 
     document
       .querySelector('meta[name="theme-color"]')
       ?.setAttribute("content", statusBarColor);
+    document
+      .querySelector('meta[name="apple-mobile-web-app-status-bar-style"]')
+      ?.setAttribute("content", isDark ? "black-translucent" : "default");
   }, [theme]);
 
 // useEffect(() => {

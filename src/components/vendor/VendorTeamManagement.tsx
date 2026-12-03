@@ -688,7 +688,7 @@ const TeamManagement = () => {
     {/* ===== Floating Create Button (APK Style) ===== */}
     <button
       onClick={handleAddTeam}
-      className="fixed bottom-6 right-6 w-14 h-14 rounded-2xl bg-blue-600 text-white shadow-xl flex items-center justify-center active:scale-95 transition z-50"
+      className="fixed bottom-[calc(5.75rem+env(safe-area-inset-bottom))] right-4 lg:bottom-6 lg:right-6 w-13 h-13 p-3.5 rounded-2xl bg-blue-600 text-white shadow-xl flex items-center justify-center active:scale-95 transition z-40"
     >
       <Plus className="w-6 h-6" />
     </button>

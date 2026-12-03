@@ -819,7 +819,7 @@ const FieldTechnicianDashboard = () => {
                             </div>
                         </div>
 
-                        <div className="flex items-center space-x-3">
+                        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
                             <ThemeToggle />
 
                             <button
@@ -1064,8 +1064,8 @@ const FieldTechnicianDashboard = () => {
                     )}
 
                     {showModal && (
-                        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
-                            <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl w-full max-w-2xl p-6 overflow-y-auto max-h-[90vh]">
+                        <div className="fixed inset-0 flex items-center justify-center bg-black/50 p-3 sm:p-4 z-50">
+                            <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl w-full max-w-2xl p-4 sm:p-6 overflow-y-auto max-h-[85dvh]">
                                 <div className="flex justify-between items-center mb-4 border-b dark:border-gray-700 pb-3">
                                     <h2 className="text-xl font-semibold text-gray-800 dark:text-white">
                                         Schedule Job Detail

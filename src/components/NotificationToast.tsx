@@ -44,7 +44,7 @@ const NotificationToast = ({ notifications, onClose }) => {
   if (!notifications.length) return null;
 
   return (
-    <div className="fixed top-4 right-6 z-50 space-y-3">
+    <div className="fixed top-[max(0.75rem,env(safe-area-inset-top))] left-3 right-3 sm:left-auto sm:right-6 z-50 space-y-2.5">
       {notifications.map((n) => {
         const { icon, dot } = getTypeStyle(n.for);
 
@@ -52,10 +52,10 @@ const NotificationToast = ({ notifications, onClose }) => {
           <div
             key={n.id}
             className="
-              w-[360px]
-              rounded-md
+              w-full sm:w-[360px] max-w-sm ml-auto
+              rounded-xl
               border
-              shadow-sm
+              shadow-lg
               animate-slack
               bg-[#F8F8F8]
               border-[#E1E1E1]
