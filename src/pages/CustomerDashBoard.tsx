@@ -83,7 +83,9 @@ import CountryCurrencySelector from "../services/currencyButton";
 import VendorSettings from "../components/vendor/VendorSettings";
 import Header from "../components/layout/Header";
 import Sidebar from "../components/layout/Sidebar";
+import BottomNavigation from "../components/layout/BottomNavigation";
 import InvoiceManagement from "../components/admin/JobInvoiceManagment";
+import LocationWiseJobsMap from "../components/dashboard/LocationWiseJobsMap";
 
 const locales = { "en-US": enUS };
 
@@ -269,23 +271,23 @@ const CustomerDashboard = () => {
         };
 
         return (
-            <div className="">
+            <div className="w-full max-w-full overflow-hidden">
                 {/* Welcome Section */}
-                <div className="bg-gradient-to-r from-blue-600 to-indigo-700 rounded-xl p-6 text-white">
-                    <h1 className="text-2xl font-bold mb-2">
+                <div className="bg-gradient-to-r from-blue-600 to-indigo-700 rounded-xl p-4 sm:p-6 text-white">
+                    <h1 className="text-xl sm:text-2xl font-bold mb-2 break-words">
                         Welcome back, {user?.firstName}!
                     </h1>
-                    <p className="text-blue-100">
+                    <p className="text-sm sm:text-base text-blue-100">
                         Here's what's happening with your roster system today.
                     </p>
                 </div>
 
                 {/* Stats Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mt-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 mt-4">
                     {stats.map((stat) => (
                         <div
                             key={stat.name}
-                            className="bg-white rounded-xl shadow-sm p-6 border border-gray-200"
+                            className="bg-white rounded-xl shadow-sm p-4 sm:p-6 border border-gray-200"
                         >
                             <div className="flex items-center">
                                 <div className="flex-shrink-0">
@@ -316,11 +318,13 @@ const CustomerDashboard = () => {
                     ))}
                 </div>
 
+                <LocationWiseJobsMap />
+
                 {/* Charts Section */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-4">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 mt-4">
                     {/* Job Status Chart */}
-                    <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
-                        <h3 className="text-lg font-semibold text-gray-900 mb-4">
+                    <div className="bg-white rounded-xl shadow-sm p-4 sm:p-6 border border-gray-200 min-w-0">
+                        <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-4">
                             Weekly Job Status
                         </h3>
                         <ResponsiveContainer width="100%" height={300}>
@@ -337,8 +341,8 @@ const CustomerDashboard = () => {
                     </div>
 
                     {/* Category Distribution */}
-                    <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
-                        <h3 className="text-lg font-semibold text-gray-900 mb-4">
+                    <div className="bg-white rounded-xl shadow-sm p-4 sm:p-6 border border-gray-200 min-w-0">
+                        <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-4">
                             Job Categories
                         </h3>
                         <ResponsiveContainer width="100%" height={300}>
@@ -368,10 +372,10 @@ const CustomerDashboard = () => {
                 {/* Recent Applications */}
 
 
-                <div className="bg-white rounded-xl shadow-sm border border-gray-200 mt-4">
-                    <div className="p-6 border-b border-gray-200">
+                <div className="bg-white rounded-xl shadow-sm border border-gray-200 mt-4 overflow-hidden">
+                    <div className="p-4 sm:p-6 border-b border-gray-200">
                         <div className="flex items-center justify-between">
-                            <h3 className="text-lg font-semibold text-gray-900">
+                            <h3 className="text-base sm:text-lg font-semibold text-gray-900">
                                 Recent Schedule Jobs
                             </h3>
                             {/* <Link
@@ -383,7 +387,7 @@ const CustomerDashboard = () => {
                         </div>
                     </div>
                     <div className="overflow-x-auto">
-                        <div className="p-4   bg-white dark:bg-gray-700 rounded-lg shadow">
+                        <div className="w-full min-w-[540px] md:min-w-0 p-2 sm:p-4 bg-white dark:bg-gray-700 rounded-lg shadow">
                             <Calendar
                                 localizer={localizer}
                                 events={jobs.map((job) => ({
@@ -439,8 +443,8 @@ const CustomerDashboard = () => {
 
                                 components={{
                                     toolbar: (toolbarProps) => (
-                                        <div className="rbc-toolbar flex flex-wrap justify-between items-center mb-2 gap-2">
-                                            <div className="space-x-2">
+                                        <div className="rbc-toolbar flex flex-col sm:flex-row flex-wrap justify-between items-stretch sm:items-center mb-2 gap-2">
+                                            <div className="flex flex-wrap gap-2">
                                                 <button
                                                     className="px-3 py-1 rounded-md text-sm font-medium 
                          bg-gray-200 text-gray-800 hover:bg-gray-300 
@@ -467,14 +471,14 @@ const CustomerDashboard = () => {
                                                 </button>
                                             </div>
 
-                                            <h2 className="font-semibold text-lg">{toolbarProps.label}</h2>
+                                            <h2 className="font-semibold text-sm sm:text-lg text-center sm:text-left">{toolbarProps.label}</h2>
 
-                                            <div className="space-x-2">
+                                            <div className="flex flex-wrap gap-2">
                                                 {['month', 'week', 'day', 'agenda'].map((view) => (
                                                     <button
                                                         key={view}
                                                         onClick={() => toolbarProps.onView(view)}
-                                                        className={` rounded-md text-sm font-medium
+                                                        className={`px-3 py-1 rounded-md text-sm font-medium
                   bg-gray-200 text-gray-800 hover:bg-gray-300
                   dark:bg-gray-800 dark:text-white dark:hover:bg-gray-600
                   ${toolbarProps.view === view ? 'ring-2 ring-blue-400 dark:ring-blue-300' : ''}`}
@@ -502,10 +506,10 @@ const CustomerDashboard = () => {
 
                 </div>
                 {/* Recent Jobs */}
-                <div className="bg-white rounded-xl shadow-sm border border-gray-200 mt-4">
-                    <div className="p-6 border-b border-gray-200">
+                <div className="bg-white rounded-xl shadow-sm border border-gray-200 mt-4 overflow-hidden">
+                    <div className="p-4 sm:p-6 border-b border-gray-200">
                         <div className="flex items-center justify-between">
-                            <h3 className="text-lg font-semibold text-gray-900">
+                            <h3 className="text-base sm:text-lg font-semibold text-gray-900">
                                 Recent Jobs
                             </h3>
                             <Link
@@ -516,7 +520,7 @@ const CustomerDashboard = () => {
                             </Link>
                         </div>
                     </div>
-                    <div className="overflow-x-auto">
+                    <div className="hidden md:block overflow-x-auto">
                         <table className="min-w-full divide-y divide-gray-200">
                             <thead className="bg-gray-50">
                                 <tr>
@@ -582,6 +586,50 @@ const CustomerDashboard = () => {
                                 ))}
                             </tbody>
                         </table>
+                    </div>
+                    <div className="block md:hidden p-3 space-y-3">
+                        {jobOptions?.slice(0, 5).map((job) => (
+                            <div
+                                key={job.id}
+                                className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
+                            >
+                                <div className="flex items-start justify-between gap-3">
+                                    <div className="min-w-0">
+                                        <p className="text-sm font-semibold text-gray-900 truncate">
+                                            {job.title}
+                                        </p>
+                                        <p className="text-xs text-gray-500">Job #{job.id}</p>
+                                    </div>
+                                    <div className="shrink-0">{getStatusBadge(job.statusName)}</div>
+                                </div>
+
+                                <div className="mt-3 flex items-start gap-2 text-sm text-gray-700">
+                                    <MapPin
+                                        onClick={() => {
+                                            setIsViewOpen(true);
+                                            setSelectedJob(job);
+                                        }}
+                                        className="w-4 h-4 mt-0.5 text-blue-500 shrink-0"
+                                    />
+                                    <span className="line-clamp-2 break-words">
+                                        {job.location || "N/A"}
+                                    </span>
+                                </div>
+
+                                <div className="mt-3 grid grid-cols-2 gap-3">
+                                    <div className="rounded-lg bg-gray-50 p-3">
+                                        <p className="text-[11px] text-gray-500">Technician</p>
+                                        <p className="mt-1 text-sm font-medium text-gray-900 truncate">
+                                            {job.technician || "N/A"}
+                                        </p>
+                                    </div>
+                                    <div className="rounded-lg bg-gray-50 p-3">
+                                        <p className="text-[11px] text-gray-500">Priority</p>
+                                        <div className="mt-1">{getPriorityBadge(job.priorityName)}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
                     </div>
                 </div>
 
@@ -649,6 +697,7 @@ const CustomerDashboard = () => {
     }, [])
     return (
         <div className="flex min-h-screen bg-gray-50">
+            <BottomNavigation role={user?.userRoleName || "Customer"} />
             {/* Mobile sidebar backdrop */}
             
 
@@ -663,7 +712,7 @@ const CustomerDashboard = () => {
   setSidebarOpen={setSidebarOpen}/>
 
                 {/* Page content */}
-                <main className="p-4 lg:p-6 min-w-0 bg-gray-50 dark:bg-gray-900 custom:bg-custom-background min-h-screen">
+                <main className="p-3 sm:p-4 lg:p-6 pb-28 lg:pb-6 min-w-0 max-w-full overflow-x-hidden bg-gray-50 dark:bg-gray-900 custom:bg-custom-background min-h-screen">
                     <Routes>
                         <Route path="/" element={<DashboardHome />} />
                         <Route path="/jobs" element={<JobManagement />} />
@@ -674,7 +723,7 @@ const CustomerDashboard = () => {
 
                     </Routes>
                 </main>
-                <PrivateFooter />
+                {/* <PrivateFooter /> */}
             </div>
         </div>
     );

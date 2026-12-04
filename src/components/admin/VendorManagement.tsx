@@ -23,13 +23,23 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { apiService, BASE_URL } from "../../services/api";
+import { openOrDownloadDocument } from "../../services/exportUtils";
 import { showError, showSuccess } from "../../services/toast";
 import ViewLocationModal from "../Model/MapViewLocationModel";
 import { useLocation } from "react-router-dom";
 import ModuleStatsTabs from "../../pages/ModulePage";
 import TableSkeleton from "../../services/TableSkeleton";
+import { useAuth } from "../../contexts/AuthContext";
+import {
+  MobileButton,
+  MobileCard,
+  MobileField,
+  MobileHeader,
+  MobileSelect,
+} from "../ui/mobile";
 const VendorManagement = () => {
   const { state } = useLocation();
+  const { user } = useAuth();
 
   const [searchTerm, setSearchTerm] = useState(state?.query || "");
   const [statusFilter, setStatusFilter] = useState(state?.status || "all");
@@ -313,7 +323,7 @@ const VendorManagement = () => {
       }
     } catch (error: any) {
       showError(
-        error?.response?.data?.message || "Error fetching supplier documents"
+        error?.response?.data?.message || "Error fetching supplier documents",
       );
       console.error("Error fetching supplier documents:", error);
       setSelectedVendor(null);
@@ -345,7 +355,7 @@ const VendorManagement = () => {
         formDataData.append("BusinessAddress", formData.businessAddress);
       formDataData.append(
         "WebSite",
-        formData?.webSite ? formData?.webSite : ""
+        formData?.webSite ? formData?.webSite : "",
       );
       formDataData.append("BusinessDescription", formData.businessDescription);
       formDataData.append("CompanyLogo", formData?.companyLogo);
@@ -371,7 +381,7 @@ const VendorManagement = () => {
           PageSize: pageSize,
           SortColumn: sortColumn,
           SortOrder: sortOrder,
-          Type: typeFilter
+          Type: typeFilter,
         });
         setShowModal(false);
       }
@@ -384,7 +394,7 @@ const VendorManagement = () => {
 
   const handleAction = async (
     id: number,
-    type: "approve" | "reject" | "delete"
+    type: "approve" | "reject" | "delete",
   ) => {
     try {
       setLoadingStatus(true);
@@ -404,7 +414,7 @@ const VendorManagement = () => {
             ? "Supplier approved successfully ✅"
             : type === "reject"
               ? "Supplier rejected ❌"
-              : "Supplier deleted 🗑️"
+              : "Supplier deleted 🗑️",
         );
         setOpenModal(false); // ✅ close modal
         GetVendorList();
@@ -460,7 +470,7 @@ const VendorManagement = () => {
       PageSize: pageSize,
       SortColumn: sortColumn,
       SortOrder: sortOrder,
-      Type: typeFilter
+      Type: typeFilter,
     });
   }, [
     categoryFilter,
@@ -470,19 +480,18 @@ const VendorManagement = () => {
     pageSize,
     sortColumn,
     sortOrder,
-    typeFilter
+    typeFilter,
   ]);
-
   console.log("selectedVendor", selectedVendor);
   return (
-   <div className="w-full">
+      <div className="w-full">
   {/* Header */}
   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-    <div>
-      <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
+        <div>
+          <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
         Supplier Management
       </h1>
-      <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400">
+          <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400">
         Manage supplier applications and partnerships
       </p>
     </div>
@@ -496,8 +505,7 @@ const VendorManagement = () => {
   {/* Loader */}
   {loading ? (
     <TableSkeleton />
-  ) : (
-    <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm mt-4 overflow-hidden">
+  ) : ( <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm mt-4 overflow-hidden">
       {/* Filters */}
       <div className="p-4 sm:p-6 border-b border-gray-200 dark:border-gray-700">
         <div className="flex flex-col lg:flex-row gap-3 lg:items-center">
@@ -572,7 +580,7 @@ const VendorManagement = () => {
 
       {/* ================== TABLE (Desktop) ================== */}
       <div className="hidden md:block overflow-x-auto">
-        {vendorsData?.items?.length > 0 ? (
+        {vendorsData?.length > 0 ? (
           <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
             <thead className="bg-gray-50 dark:bg-gray-800">
               <tr>
@@ -604,7 +612,7 @@ const VendorManagement = () => {
             </thead>
 
             <tbody className="bg-white dark:bg-gray-900 divide-y divide-gray-200 dark:divide-gray-700">
-              {vendorsData?.items?.map((vendor) => (
+              {vendorsData?.map((vendor) => (
                 <tr
                   key={vendor.id}
                   className="hover:bg-gray-50 dark:hover:bg-gray-800 transition"
@@ -737,9 +745,9 @@ const VendorManagement = () => {
 
       {/* ================== MOBILE CARD LIST ================== */}
       <div className="block md:hidden">
-  {vendorsData?.items?.length > 0 ? (
+  {vendorsData?.length > 0 ? (
     <div className="p-3 space-y-4">
-      {vendorsData?.items?.map((vendor) => (
+      {vendorsData?.map((vendor) => (
         <div
           key={vendor.id}
           className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-2xl shadow-sm overflow-hidden"
@@ -888,92 +896,121 @@ const VendorManagement = () => {
 
 
       {/* ================== PAGINATION ================== */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-4">
-        {/* Showing */}
-        <div className="hidden sm:block text-sm text-gray-700 dark:text-gray-300">
-          Showing{" "}
-          <span className="font-medium">
-            {(pageNumber - 1) * pageSize + 1}
-          </span>{" "}
-          to{" "}
-          <span className="font-medium">
-            {Math.min(pageNumber * pageSize, totalCount)}
-          </span>{" "}
-          of <span className="font-medium">{totalCount}</span> results
-        </div>
+     <div className="border-t border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-950 px-4 py-4 sm:px-6">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <p className="text-sm text-gray-600 dark:text-gray-300 hidden sm:block">
+                  Showing{" "}
+                  <span className="font-semibold text-gray-900 dark:text-white">
+                    {(pageNumber - 1) * pageSize + 1}
+                  </span>{" "}
+                  to{" "}
+                  <span className="font-semibold text-gray-900 dark:text-white">
+                    {Math.min(pageNumber * pageSize, totalCount)}
+                  </span>{" "}
+                  of{" "}
+                  <span className="font-semibold text-gray-900 dark:text-white">
+                    {totalCount}
+                  </span>{" "}
+                  results
+                </p>
 
-        {/* Controls */}
-        <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2 w-full sm:w-auto">
-          <button
-            onClick={() => setPageNumber((prev) => Math.max(prev - 1, 1))}
-            disabled={pageNumber === 1}
-            className="px-3 py-2 rounded-xl border text-sm font-medium
-              border-gray-300 dark:border-gray-700
-              bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-200
-              hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-50"
-          >
-            Prev
-          </button>
+                <div className="flex items-center justify-between sm:justify-end gap-2">
+                  <button
+                    onClick={() => setPageNumber((prev) => Math.max(prev - 1, 1))}
+                    disabled={pageNumber === 1}
+                    className="
+                    px-4 py-2
+                    rounded-2xl
+                    border border-gray-200 dark:border-gray-800
+                    bg-white dark:bg-gray-900
+                    text-gray-700 dark:text-gray-200
+                    hover:bg-gray-50 dark:hover:bg-gray-800
+                    disabled:opacity-50
+                    text-sm font-medium
+                    transition
+                  "
+                  >
+                    Prev
+                  </button>
 
-          <div className="flex items-center gap-1">
-            {Array.from(
-              { length: Math.ceil(totalCount / pageSize) },
-              (_, i) => i + 1
-            )
-              .slice(Math.max(0, pageNumber - 3), pageNumber + 2)
-              .map((num) => (
-                <button
-                  key={num}
-                  onClick={() => setPageNumber(num)}
-                  className={`px-3 py-2 rounded-xl text-sm font-medium ${
-                    pageNumber === num
-                      ? "bg-blue-600 text-white"
-                      : "bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700"
-                  }`}
-                >
-                  {num}
-                </button>
-              ))}
-          </div>
+                  <div className="flex items-center gap-1">
+                    {Array.from(
+                      { length: Math.ceil(totalCount / pageSize) },
+                      (_, i) => i + 1
+                    )
+                      .slice(Math.max(0, pageNumber - 3), pageNumber + 2)
+                      .map((num) => (
+                        <button
+                          key={num}
+                          onClick={() => setPageNumber(num)}
+                          className={`
+                          px-3 py-2
+                          rounded-2xl
+                          text-sm font-medium
+                          transition
+                          ${pageNumber === num
+                              ? "bg-blue-600 text-white"
+                              : "bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800"
+                            }
+                        `}
+                        >
+                          {num}
+                        </button>
+                      ))}
+                  </div>
 
-          <button
-            onClick={() =>
-              setPageNumber((prev) =>
-                prev < Math.ceil(totalCount / pageSize) ? prev + 1 : prev
-              )
-            }
-            disabled={pageNumber >= Math.ceil(totalCount / pageSize)}
-            className="px-3 py-2 rounded-xl border text-sm font-medium
-              border-gray-300 dark:border-gray-700
-              bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-200
-              hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-50"
-          >
-            Next
-          </button>
+                  <button
+                    onClick={() =>
+                      setPageNumber((prev) =>
+                        prev < Math.ceil(totalCount / pageSize) ? prev + 1 : prev
+                      )
+                    }
+                    disabled={pageNumber >= Math.ceil(totalCount / pageSize)}
+                    className="
+                    px-4 py-2
+                    rounded-2xl
+                    border border-gray-200 dark:border-gray-800
+                    bg-white dark:bg-gray-900
+                    text-gray-700 dark:text-gray-200
+                    hover:bg-gray-50 dark:hover:bg-gray-800
+                    disabled:opacity-50
+                    text-sm font-medium
+                    transition
+                  "
+                  >
+                    Next
+                  </button>
 
-          {/* Page Size */}
-          <select
-            value={pageSize}
-            onChange={(e) => {
-              setPageNumber(1);
-              setPageSize(Number(e.target.value));
-            }}
-            className="px-3 py-2 rounded-xl border text-sm
-              border-gray-300 dark:border-gray-700
-              bg-white dark:bg-gray-800 text-gray-700 dark:text-white"
-          >
-            <option value={5}>5 / page</option>
-            <option value={10}>10 / page</option>
-            <option value={20}>20 / page</option>
-          </select>
-        </div>
-      </div>
+                  <select
+                    value={pageSize}
+                    onChange={(e) => {
+                      setPageNumber(1);
+                      setPageSize(Number(e.target.value));
+                    }}
+                    className="
+                    ml-1
+                    px-3 py-2
+                    rounded-2xl
+                    border border-gray-200 dark:border-gray-800
+                    bg-white dark:bg-gray-900
+                    text-gray-700 dark:text-gray-200
+                    text-sm
+                    focus:ring-2 focus:ring-blue-500
+                  "
+                  >
+                    <option value={5}>5 / page</option>
+                    <option value={10}>10 / page</option>
+                    <option value={20}>20 / page</option>
+                  </select>
+                </div>
+              </div>
+            </div>
     </div>
   )}
 
   {/* ================== MAIN VENDOR MODAL ================== */}
   {showModal && (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 px-3">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-sm sm:items-center sm:px-3">
       <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-full md:w-3/4 lg:w-2/3 max-h-[92vh] flex flex-col relative overflow-hidden">
         {/* ===== Loading Overlay ===== */}
         {loadingModel && (
@@ -1476,7 +1513,7 @@ const VendorManagement = () => {
 
           {/* ================= DOC PREVIEW MODAL ================= */}
           {openDoc && currentDoc && (
-            <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 px-3">
+            <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 backdrop-blur-sm sm:items-center sm:px-3">
               <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-full max-w-5xl h-[85vh] flex flex-col border border-gray-200 dark:border-gray-700 overflow-hidden">
                 {/* Header */}
                 <div className="flex justify-between items-center px-5 sm:px-6 py-4 border-b border-gray-200 dark:border-gray-700 bg-gray-900">
@@ -1536,7 +1573,7 @@ const VendorManagement = () => {
                   </button>
 
                   <button
-                    onClick={() => window.open(currentDoc?.uri, "_blank")}
+                    onClick={() => void openOrDownloadDocument(currentDoc?.uri, currentDoc?.fileName)}
                     className="px-4 py-2 rounded-xl bg-blue-600 text-white hover:bg-blue-700 transition-colors"
                   >
                     Open in New Tab
@@ -1561,7 +1598,7 @@ const VendorManagement = () => {
 
   {/* ================= CONFIRM ACTION MODAL ================= */}
   {openModal && selectedVendor !== null && modalConfig && (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 px-3">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-sm sm:items-center sm:px-3">
       <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-lg p-6 w-full max-w-md border border-gray-200 dark:border-gray-700">
         <h2 className="text-lg sm:text-xl font-semibold text-gray-800 dark:text-white flex items-center gap-2">
           {modalConfig.icon}

@@ -453,197 +453,177 @@ const SupportManagement = () => {
   };
 
   return (
-    <div className="w-full px-3 sm:px-6 py-4 pb-20">
-  {/* ================= HEADER ================= */}
-  <div className="flex items-start justify-between gap-3">
-    <div>
-      <h1 className="text-xl sm:text-2xl font-semibold text-gray-900 dark:text-white">
-        Support Management
-      </h1>
-      <p className="text-sm text-gray-600 dark:text-gray-300 mt-1">
-        Manage support tickets and assignments
-      </p>
-    </div>
-
-    {/* Desktop Button */}
-    <button
-      onClick={handleAddTeam}
-      className="hidden sm:flex bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl items-center shadow-sm"
-    >
-      <Plus className="w-4 h-4 mr-2" />
-      Create Ticket
-    </button>
-  </div>
-
-  {/* Mobile FAB */}
-  <button
-    onClick={handleAddTeam}
-    className="sm:hidden fixed bottom-6 right-5 z-40 w-14 h-14 rounded-full bg-blue-600 text-white shadow-xl flex items-center justify-center active:scale-95"
-  >
-    <Plus className="w-6 h-6" />
-  </button>
-
-  {/* ================= STATS (APK Compact) ================= */}
-  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
-    <div className="bg-white dark:bg-gray-950 rounded-2xl border border-gray-200 dark:border-gray-800 p-4">
-      <div className="flex items-center gap-3">
-        <div className="bg-blue-100 dark:bg-blue-900/30 p-2 rounded-xl">
-          <Users className="w-5 h-5 text-blue-600" />
-        </div>
+    <div className="">
+      {/* Header */}
+      <div className="flex items-center justify-between">
         <div>
-          <p className="text-xs text-gray-500">Total</p>
-          <p className="text-lg font-semibold text-gray-900 dark:text-white">
-            47
+          <h1 className="text-2xl font-bold text-gray-900">
+            Support Management
+          </h1>
+          <p className="text-gray-600">
+            Manage field supports and their assignments
           </p>
         </div>
-      </div>
-    </div>
-
-    <div className="bg-white dark:bg-gray-950 rounded-2xl border border-gray-200 dark:border-gray-800 p-4">
-      <div className="flex items-center gap-3">
-        <div className="bg-green-100 dark:bg-green-900/30 p-2 rounded-xl">
-          <CheckCircle className="w-5 h-5 text-green-600" />
-        </div>
-        <div>
-          <p className="text-xs text-gray-500">Active</p>
-          <p className="text-lg font-semibold text-gray-900 dark:text-white">
-            42
-          </p>
-        </div>
-      </div>
-    </div>
-
-    <div className="bg-white dark:bg-gray-950 rounded-2xl border border-gray-200 dark:border-gray-800 p-4">
-      <div className="flex items-center gap-3">
-        <div className="bg-purple-100 dark:bg-purple-900/30 p-2 rounded-xl">
-          <User className="w-5 h-5 text-purple-600" />
-        </div>
-        <div>
-          <p className="text-xs text-gray-500">Members</p>
-          <p className="text-lg font-semibold text-gray-900 dark:text-white">
-            156
-          </p>
-        </div>
-      </div>
-    </div>
-
-    <div className="bg-white dark:bg-gray-950 rounded-2xl border border-gray-200 dark:border-gray-800 p-4">
-      <div className="flex items-center gap-3">
-        <div className="bg-yellow-100 dark:bg-yellow-900/30 p-2 rounded-xl">
-          <Clock className="w-5 h-5 text-yellow-600" />
-        </div>
-        <div>
-          <p className="text-xs text-gray-500">Rating</p>
-          <p className="text-lg font-semibold text-gray-900 dark:text-white">
-            4.7
-          </p>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  {/* ================= FILTERS ================= */}
-  <div className="mt-4 bg-white dark:bg-gray-950 rounded-2xl border border-gray-200 dark:border-gray-800 shadow-sm p-3">
-    <div className="flex flex-col sm:flex-row gap-3">
-      {/* Search */}
-      <div className="flex-1">
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-          <input
-            type="text"
-            placeholder="Search tickets..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-3 text-sm rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
-          />
-        </div>
-      </div>
-
-      {/* Status */}
-      <div className="sm:w-52">
-        <select
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-          className="w-full px-3 py-3 text-sm rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+       {!user?.SuperAdminMode ?  <button
+          onClick={handleAddTeam}
+          className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center"
         >
-          <option value="all">All Status</option>
-          {Status?.map((role) => (
-            <option key={role.id} value={role.id}>
-              {role.name}
-            </option>
-          ))}
-        </select>
+          <Plus className="w-4 h-4 mr-2" />
+          Create Ticket
+        </button> :""}
       </div>
-    </div>
-  </div>
 
-  {/* ================= LIST / TABLE ================= */}
-  <div className="mt-4">
-    {loading ? (
-      <TableSkeleton />
-    ) : teamsData?.items?.length > 0 ? (
-      <>
-        {/* ===== MOBILE CARD LIST ===== */}
-        <div className="block sm:hidden space-y-3">
-          {teamsData.items.map((support) => (
-            <div
-              key={support.id}
-              className="bg-white dark:bg-gray-950 rounded-2xl border border-gray-200 dark:border-gray-800 p-4 shadow-sm"
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <p className="text-sm font-semibold text-gray-900 dark:text-white">
-                    #{support?.ticketNumber}
-                  </p>
-                  <p className="text-sm text-gray-600 dark:text-gray-300 mt-1 line-clamp-2">
-                    {support?.subject}
-                  </p>
-                </div>
+      {/* Stats Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mt-4">
+        <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
+          <div className="flex items-center">
+            <div className="bg-blue-100 p-3 rounded-lg">
+              <Users className="w-6 h-6 text-blue-600" />
+            </div>
+            <div className="ml-4">
+              <p className="text-sm font-medium text-gray-600">
+                Total Supports
+              </p>
+              <p className="text-2xl font-semibold text-gray-900">47</p>
+            </div>
+          </div>
+        </div>
+        <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
+          <div className="flex items-center">
+            <div className="bg-green-100 p-3 rounded-lg">
+              <CheckCircle className="w-6 h-6 text-green-600" />
+            </div>
+            <div className="ml-4">
+              <p className="text-sm font-medium text-gray-600">
+                Active Supports
+              </p>
+              <p className="text-2xl font-semibold text-gray-900">42</p>
+            </div>
+          </div>
+        </div>
+        <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
+          <div className="flex items-center">
+            <div className="bg-purple-100 p-3 rounded-lg">
+              <User className="w-6 h-6 text-purple-600" />
+            </div>
+            <div className="ml-4">
+              <p className="text-sm font-medium text-gray-600">Total Members</p>
+              <p className="text-2xl font-semibold text-gray-900">156</p>
+            </div>
+          </div>
+        </div>
+        <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
+          <div className="flex items-center">
+            <div className="bg-yellow-100 p-3 rounded-lg">
+              <Clock className="w-6 h-6 text-yellow-600" />
+            </div>
+            <div className="ml-4">
+              <p className="text-sm font-medium text-gray-600">Avg Rating</p>
+              <p className="text-2xl font-semibold text-gray-900">4.7</p>
+            </div>
+          </div>
+        </div>
+      </div>
 
-                <div className="shrink-0">
-                  {getStatusBadge(support?.statusName)}
-                </div>
-              </div>
-
-              <div className="flex items-center justify-end gap-2 mt-4">
-                <button
-                  onClick={() => handleViewTeam(support)}
-                  className="px-4 py-2 rounded-xl bg-blue-50 text-blue-700 text-sm font-medium"
-                >
-                  View
-                </button>
-
-                <button
-                  onClick={() => openStatusModal(support)}
-                  className="px-4 py-2 rounded-xl bg-gray-100 text-gray-800 text-sm font-medium"
-                >
-                  Update
-                </button>
+      {/* Filters and Search */}
+      {loading ? (
+            // 🔹 Loader State
+            
+          
+            <TableSkeleton />
+         
+          ) : <div className="bg-white rounded-xl shadow-sm border border-gray-200 mt-4">
+        <div className="p-6 border-b border-gray-200">
+          <div className="flex flex-col sm:flex-row gap-3">
+            <div className="flex-1 max-w-sm">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+                <input
+                  type="text"
+                  placeholder="Search tickets..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="w-full pl-10 pr-4 py-2 dark:text-white dark:bg-gray-700 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+                />
               </div>
             </div>
-          ))}
+            <div className="flex flex-wrap gap-2 items-center">
+              <select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+                className="px-3 py-2 border dark:text-white dark:bg-gray-700 border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm min-w-[120px]"
+              >
+                <option value="all">All Status</option>
+                {Status?.map((role) => {
+                  return (
+                    <option key={role.id} value={role.id}>
+                      {role.name}
+                    </option>
+                  );
+                })}
+              </select>
+              {/* <button className="px-3 py-2 border border-gray-300 rounded-lg : flex items-center text-sm">
+                <Filter className="w-4 h-4 mr-2" />
+                Filter
+              </button> */}
+
+            </div>
+          </div>
         </div>
 
-        {/* ===== DESKTOP TABLE ===== */}
-        <div className="hidden sm:block bg-white dark:bg-gray-950 rounded-2xl border border-gray-200 dark:border-gray-800 shadow-sm overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-800">
-              <thead className="bg-gray-50 dark:bg-gray-900">
+        {/* Supports Mobile Cards & Desktop Table */}
+        <div className="overflow-x-auto">
+         { teamsData?.items?.length > 0 ? (
+            <>
+            <div className="block md:hidden divide-y divide-gray-200">
+              {teamsData?.items?.map((support) => (
+                <div key={support.id} className="p-4 flex items-center justify-between gap-3 bg-white">
+                  <div className="min-w-0 space-y-1">
+                    <div className="text-xs font-mono text-gray-500">
+                      {support?.ticketNumber}
+                    </div>
+                    <div className="text-sm font-semibold text-gray-900 truncate">
+                      {support?.subject}
+                    </div>
+                    <div>{getStatusBadge(support?.statusName)}</div>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      onClick={() => handleViewTeam(support)}
+                      className="p-2 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100"
+                      title="View Ticket"
+                    >
+                      <Eye className="w-4 h-4" />
+                    </button>
+                    {!user?.SuperAdminMode && (
+                      <button
+                        onClick={() => openStatusModal(support)}
+                        className="p-2 rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100"
+                        title="Update Status"
+                      >
+                        <RefreshCcw className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="hidden md:block">
+            <table className="min-w-full divide-y divide-gray-200">
+              <thead className="bg-gray-50">
                 <tr>
-                  {[
-                    { key: "ticketNumber", label: "Ticket" },
-                    { key: "Name", label: "Subject" },
-                    { key: "Status", label: "Status" },
-                    { key: "Actions", label: "Actions", sortable: false },
+                  {[{ key: "ticketNumber", label: "Ticket " },
+                  { key: "Name", label: "Name" },
+                  { key: "Status", label: "Status" },
+                  { key: "Actions", label: "Actions", sortable: false },
                   ].map((col) => (
                     <th
                       key={col.key}
                       onClick={() =>
                         col.sortable !== false && handleSort(col.key)
                       }
-                      className={`px-6 py-3 text-left text-xs font-medium uppercase tracking-wider
-                      text-gray-500 dark:text-gray-300
-                      ${col.sortable !== false ? "cursor-pointer" : ""}`}
+                      className={`px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider ${col.sortable !== false ? "cursor-pointer" : ""
+                        }`}
                     >
                       {col.label}
                       {col.sortable !== false && sortColumn === col.key && (
@@ -656,185 +636,569 @@ const SupportManagement = () => {
                 </tr>
               </thead>
 
-              <tbody className="bg-white dark:bg-gray-950 divide-y divide-gray-200 dark:divide-gray-800">
-                {teamsData.items.map((support) => (
+              <tbody className="bg-white divide-y divide-gray-200">
+                {teamsData?.items?.map((support) => (
                   <tr
                     key={support.id}
-                    className="hover:bg-gray-50 dark:hover:bg-gray-900"
+                    className="hover:bg-gray-100 dark:hover:bg-gray-700"
                   >
-                    <td className="px-6 py-4 text-sm text-gray-900 dark:text-white">
-                      {support?.ticketNumber}
+                    <td className="px-6 py-4">
+                      <div>
+                        <div className="text-sm font-sm text-gray-900">
+                          {support?.ticketNumber}
+                        </div>
+
+                      </div>
                     </td>
 
-                    <td className="px-6 py-4 text-sm text-gray-900 dark:text-white">
+
+                    <td className="px-6 py-4 ext-sm text-gray-900 whitespace-nowrap">
                       {support?.subject}
                     </td>
-
-                    <td className="px-6 py-4 text-sm">
+                    <td className="px-6 py-4 ext-sm text-gray-900 whitespace-nowrap">
                       {getStatusBadge(support?.statusName)}
                     </td>
 
-                    <td className="px-6 py-4">
-                      <div className="flex items-center gap-3">
+                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                      <div className="flex items-center space-x-2">
                         <button
                           onClick={() => handleViewTeam(support)}
-                          className="text-blue-600 hover:text-blue-800"
+                          className="text-blue-600 hover:text-blue-900"
                         >
                           <Eye className="w-4 h-4" />
                         </button>
-
+{!user?.SuperAdminMode ?
                         <button
                           onClick={() => openStatusModal(support)}
-                          className="text-blue-600 hover:text-blue-800"
+                          className="text-blue-600 hover:text-blue-900 ml-3"
                         >
                           <RefreshCcw className="w-4 h-4" />
-                        </button>
+                        </button>:""}
+
                       </div>
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
+            </div>
+            </>
+          ) : (
+            // 🔹 Empty State
+            <div className="flex flex-col items-center justify-center py-10 text-gray-500">
+              <Users className="w-6 h-6 mb-2" />
+              <p className="text-sm">No tickets found</p>
+            </div>
+          )}
+        </div>
+        <div className="flex items-center justify-between border-t border-gray-200 bg-white px-4 py-3 sm:px-6">
+          {/* Left side: Showing entries */}
+          <div className="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between">
+            <p className="text-sm text-gray-700">
+              Showing{" "}
+              <span className="font-medium">
+                {(pageNumber - 1) * pageSize + 1}
+              </span>{" "}
+              to{" "}
+              <span className="font-medium">
+                {Math.min(pageNumber * pageSize, totalCount)}
+              </span>{" "}
+              of <span className="font-medium">{totalCount}</span> results
+            </p>
           </div>
 
-          {/* Pagination (Desktop only) */}
-          <div className="hidden sm:flex items-center justify-between border-t border-gray-200 dark:border-gray-800 px-4 py-3">
-            <p className="text-sm text-gray-700 dark:text-gray-300">
-              Showing {(pageNumber - 1) * pageSize + 1} to{" "}
-              {Math.min(pageNumber * pageSize, totalCount)} of {totalCount}
+          {/* Right side: Pagination Controls */}
+          <div className="flex items-center space-x-2">
+            <button
+              onClick={() => setPageNumber((prev) => Math.max(prev - 1, 1))}
+              disabled={pageNumber === 1}
+              className="inline-flex items-center px-3 py-1 rounded-md border text-sm font-medium 
+                 border-gray-300 bg-white text-gray-500 hover:bg-gray-50 disabled:opacity-50"
+            >
+              Prev
+            </button>
+
+            {/* Page numbers */}
+            {Array.from(
+              { length: Math.ceil(totalCount / pageSize) },
+              (_, i) => i + 1
+            )
+              .slice(
+                Math.max(0, pageNumber - 3), // show few pages before current
+                pageNumber + 2 // show few pages after current
+              )
+              .map((num) => (
+                <button
+                  key={num}
+                  onClick={() => setPageNumber(num)}
+                  className={`px-3 py-1 rounded-md text-sm font-medium ${pageNumber === num
+                    ? "bg-blue-600 text-white"
+                    : "bg-white border border-gray-300 text-gray-700 hover:bg-gray-50"
+                    }`}
+                >
+                  {num}
+                </button>
+              ))}
+
+            <button
+              onClick={() =>
+                setPageNumber((prev) =>
+                  prev < Math.ceil(totalCount / pageSize) ? prev + 1 : prev
+                )
+              }
+              disabled={pageNumber >= Math.ceil(totalCount / pageSize)}
+              className="inline-flex items-center px-3 py-1 rounded-md border text-sm font-medium 
+                 border-gray-300 bg-white text-gray-500 hover:bg-gray-50 disabled:opacity-50"
+            >
+              Next
+            </button>
+          </div>
+
+          {/* Page size dropdown */}
+          <div>
+            <select
+              value={pageSize}
+              onChange={(e) => {
+                setPageNumber(1);
+                setPageSize(Number(e.target.value));
+              }}
+              className="ml-3 px-3 py-2 border rounded-md text-sm  dark:text-white dark:bg-gray-700"
+            >
+              <option value={5}>5 / page</option>
+              <option value={10}>10 / page</option>
+              <option value={20}>20 / page</option>
+            </select>
+          </div>
+        </div>
+      </div> }
+
+      {openModal && deleteTeamId !== null && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-2xl shadow-lg p-6 w-full max-w-md">
+            <h2 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
+              🗑️ Delete Ticket
+            </h2>
+            <p className="mt-4 text-gray-600">
+              Are you sure you want to delete this Ticket? This action cannot
+              be undone.
             </p>
 
-            <div className="flex items-center gap-2">
+            <div className="mt-6 flex justify-end gap-3">
               <button
-                onClick={() => setPageNumber((prev) => Math.max(prev - 1, 1))}
-                disabled={pageNumber === 1}
-                className="px-3 py-1 rounded-xl border text-sm disabled:opacity-50"
+                onClick={() => setOpenModal(false)}
+                disabled={loading}
+                className="px-4 py-2 rounded-lg bg-gray-200 text-gray-700 hover:bg-gray-300 transition disabled:opacity-50"
               >
-                Prev
+                Cancel
               </button>
-
               <button
-                onClick={() =>
-                  setPageNumber((prev) =>
-                    prev < Math.ceil(totalCount / pageSize) ? prev + 1 : prev,
-                  )
-                }
-                disabled={pageNumber >= Math.ceil(totalCount / pageSize)}
-                className="px-3 py-1 rounded-xl border text-sm disabled:opacity-50"
+                onClick={handleDelete}
+                disabled={loading}
+                className="px-4 py-2 rounded-lg bg-red-600 text-white hover:bg-red-700 flex items-center gap-2 transition disabled:opacity-50"
               >
-                Next
+                {loading && (
+                  <svg
+                    className="animate-spin h-4 w-4 text-white"
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                  >
+                    <circle
+                      className="opacity-25"
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      stroke="currentColor"
+                      strokeWidth="4"
+                    />
+                    <path
+                      className="opacity-75"
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8v4l3-3-3-3v4a12 12 0 00-12 12h4z"
+                    />
+                  </svg>
+                )}
+                {loading ? "Deleting..." : "Delete"}
               </button>
-
-              <select
-                value={pageSize}
-                onChange={(e) => {
-                  setPageNumber(1);
-                  setPageSize(Number(e.target.value));
-                }}
-                className="ml-2 px-3 py-1 rounded-xl border text-sm dark:bg-gray-900 dark:text-white"
-              >
-                <option value={5}>5 / page</option>
-                <option value={10}>10 / page</option>
-                <option value={20}>20 / page</option>
-              </select>
             </div>
           </div>
         </div>
-      </>
-    ) : (
-      <div className="bg-white dark:bg-gray-950 rounded-2xl border border-gray-200 dark:border-gray-800 p-10 text-center text-gray-500">
-        <Users className="w-6 h-6 mx-auto mb-2" />
-        <p className="text-sm">No tickets found</p>
-      </div>
-    )}
-  </div>
+      )}
 
-  {/* ================= DELETE MODAL (BOTTOM SHEET) ================= */}
-  {openModal && deleteTeamId !== null && (
-    <div className="fixed inset-0 z-50 bg-black/40 flex items-end sm:items-center justify-center">
-      <div className="w-full sm:max-w-md bg-white dark:bg-gray-950 rounded-t-3xl sm:rounded-2xl shadow-2xl p-5">
-        <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
-          Delete Ticket
-        </h2>
-        <p className="mt-2 text-sm text-gray-600 dark:text-gray-300">
-          Are you sure you want to delete this ticket? This action cannot be
-          undone.
-        </p>
+      {/* Support Modal */}
+      {showModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+          <div className="bg-white rounded-2xl shadow-2xl w-11/12 md:w-3/4 lg:w-2/3 max-h-[90vh] flex flex-col">
+            {/* ===== Header (Fixed) ===== */}
+            <div className="flex items-center justify-between px-6 py-4 border-b sticky top-0 bg-white z-10">
+              <h3 className="text-lg font-medium text-gray-900">
+                {modalType === "add"
+                  ? "Create New Ticket"
+                  : modalType === "edit"
+                    ? "Edit Ticket"
+                    : "Ticket Details"}
+              </h3>
+              <button
+                onClick={() => setShowModal(false)}
+                className="text-gray-400 hover:text-gray-600 text-xl"
+              >
+                ×
+              </button>
+            </div>
 
-        <div className="mt-6 flex gap-3">
-          <button
-            onClick={() => setOpenModal(false)}
-            disabled={loading}
-            className="w-1/2 px-4 py-3 rounded-2xl bg-gray-100 dark:bg-gray-900 text-sm"
-          >
-            Cancel
-          </button>
+            {/* ===== Body (Scrollable) ===== */}
+            <div className="flex-1 overflow-y-auto p-6">
+              {loadingModel ? (
+                <div className="flex flex-col items-center justify-center py-10">
+                  <div className="h-8 w-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+                  <p className="text-gray-700 text-sm font-medium">
+                    Loading Ticket details...
+                  </p>
+                </div>
+              ) : modalType === "view" ? (
+                <>
+                  {/* ====== Ticket Information Section ====== */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {/* Ticket Info */}
+                    <div className="bg-gray-50 p-4 rounded-lg shadow-sm">
+                      <h4 className="font-medium text-gray-900 mb-3 border-b pb-2">
+                        🎫 Ticket Information
+                      </h4>
 
-          <button
-            onClick={handleDelete}
-            disabled={loading}
-            className="w-1/2 px-4 py-3 rounded-2xl bg-red-600 text-white text-sm disabled:opacity-60"
-          >
-            {loading ? "Deleting..." : "Delete"}
-          </button>
+                      <ul className="space-y-1 text-sm text-gray-700">
+                        <li>
+                          <strong>Ticket No:</strong> {selectedTicket?.ticketNumber}
+                        </li>
+                        <li>
+                          <strong>Subject:</strong> {selectedTicket?.subject}
+                        </li>
+                        <li>
+                          <strong>Message:</strong> {selectedTicket?.message}
+                        </li>
+                        <li>
+                          <strong>Created At:</strong>{" "}
+                          {new Date(selectedTicket?.createdAt).toLocaleString()}
+                        </li>
+                        <li>
+                          <strong>Type:</strong>{" "}
+                          {selectedTicket?.ticketTypeName}
+                        </li>
+
+                        <li>
+                          <strong>Priority:</strong>{" "}
+                          <span
+                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${priorityMap[selectedTicket?.priority]?.class
+                              }`}
+                          >
+                            {(() => {
+                              const Icon = priorityMap[selectedTicket?.priority]?.icon;
+                              return Icon ? <Icon className="w-3 h-3" /> : null;
+                            })()}
+                            {priorityMap[selectedTicket?.priority]?.label || "Unknown"}
+                          </span>
+                        </li>
+
+                        <li>
+                          <strong>Status:</strong>{" "}
+                          <span
+                            className="px-2 py-0.5 rounded-full text-xs font-medium"
+                          >
+                            {getStatusBadge(selectedTicket?.statusName)}
+                          </span>
+                        </li>
+                      </ul>
+                    </div>
+
+                    {/* User Info */}
+                    <div className="bg-gray-50 p-4 rounded-lg shadow-sm">
+                      <h4 className="font-medium text-gray-900 mb-3 border-b pb-2">
+                        👤 User Information
+                      </h4>
+
+                      <ul className="space-y-1 text-sm text-gray-700">
+                        <li>
+                          <strong>Name:</strong> {selectedTicket?.name}
+                        </li>
+                        <li>
+                          <strong>Email:</strong> {selectedTicket?.email}
+                        </li>
+                        <li>
+                          <strong>Contact:</strong> {selectedTicket?.contactNumber}
+                        </li>
+                        <li>
+                          <strong>Other Type:</strong> {selectedTicket?.otherType}
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+                </>
+
+              ) : (
+                // ====== Add/Edit Form ======
+                <form onSubmit={handleSubmit} className="space-y-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {/* Name */}
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700">
+                        Name
+                      </label>
+                      <input
+                        type="text"
+                        value={formData.name}
+                        onChange={(e) =>
+                          setFormData({ ...formData, name: e.target.value })
+                        }
+                        className="mt-1 block w-full dark:bg-gray-700 dark:text-white border rounded-lg px-3 py-2"
+                        required
+                      />
+                    </div>
+
+                    {/* Email */}
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700">
+                        Email
+                      </label>
+                      <input
+                        type="email"
+                        value={formData.email}
+                        onChange={(e) =>
+                          setFormData({ ...formData, email: e.target.value })
+                        }
+                        className="mt-1 block w-full border  dark:bg-gray-700 dark:text-white rounded-lg px-3 py-2"
+                      />
+                    </div>
+
+                    {/* Contact Number */}
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700">
+                        Contact Number
+                      </label>
+                      <input
+                        type="text"
+                        value={formData.contactNumber}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            contactNumber: e.target.value,
+                          })
+                        }
+                        className="mt-1 block w-full border  dark:bg-gray-700 dark:text-white rounded-lg px-3 py-2"
+                      />
+                    </div>
+
+                    {/* Ticket Number */}
+
+
+                    {/* Ticket Type */}
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700">
+                        Ticket Type
+                      </label>
+                      <select
+                        value={formData.ticketType}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            ticketType: Number(e.target.value),
+                          })
+                        }
+                        className="mt-1 block w-full border  dark:bg-gray-700 dark:text-white rounded-lg px-3 py-2"
+                      >
+                        <option value="">Select Type</option>
+                        {tickets?.map((e) => {
+                          return <option value={e?.id}>{e?.name}</option>;
+                        })}
+                      </select>
+                    </div>
+
+                    {/* Other Type */}
+                    {formData.ticketType === 99 ? (
+                      <div>
+                        <label className="block text-sm  font-medium text-gray-700">
+                          Other Type
+                        </label>
+                        <input
+                          type="text"
+                          value={formData.otherType}
+                          onChange={(e) =>
+                            setFormData({
+                              ...formData,
+                              otherType: e.target.value,
+                            })
+                          }
+                          className="mt-1 block w-full border  dark:bg-gray-700 dark:text-white rounded-lg px-3 py-2"
+                          placeholder="If different from Ticket Type"
+                        />
+                      </div>
+                    ) : (
+                      ""
+                    )}
+
+                    {/* Priority */}
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700">
+                        Priority
+                      </label>
+                      <select
+                        value={formData.priority}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            priority: Number(e.target.value),
+                          })
+                        }
+                        className="mt-1 block w-full border  dark:bg-gray-700 dark:text-white rounded-lg px-3 py-2"
+                      >
+                        <option value="">Select Priority</option>
+                        {Priorities?.map((e) => {
+                          return <option value={e?.id}>{e?.name}</option>;
+                        })}
+                      </select>
+                    </div>
+
+                    {/* Subject */}
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700">
+                        Subject
+                      </label>
+                      <input
+                        type="text"
+                        value={formData.subject}
+                        onChange={(e) =>
+                          setFormData({ ...formData, subject: e.target.value })
+                        }
+                        className="mt-1 block w-full border  dark:bg-gray-700 dark:text-white rounded-lg px-3 py-2"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Message */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">
+                      Message
+                    </label>
+                    <textarea
+                      rows={4}
+                      value={formData.message}
+                      onChange={(e) =>
+                        setFormData({ ...formData, message: e.target.value })
+                      }
+                      className="mt-1 block w-full border  dark:bg-gray-700 dark:text-white rounded-lg px-3 py-2"
+                      required
+                    ></textarea>
+                  </div>
+
+                  {/* Footer */}
+                 
+                  {/* Footer Actions */}
+                  <div className="flex justify-end gap-3 pt-4 flex">
+                    <button
+                      type="button"
+                      onClick={() => setShowModal(false)}
+                      className="px-4  py-2 border rounded-lg text-gray-700 hover:bg-gray-100 dark:hover:bg-gray-500 dark:text-white"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={loading}
+                      className={`flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-white transition-all duration-200 ${loading
+                        ? "bg-blue-400 cursor-not-allowed"
+                        : "bg-blue-600 hover:bg-blue-700"
+                        }`}
+                    >
+                      {loading ? (
+                        <>
+                          <svg
+                            className="animate-spin h-4 w-4 text-white"
+                            xmlns="http://www.w3.org/2000/svg"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                          >
+                            <circle
+                              className="opacity-25"
+                              cx="12"
+                              cy="12"
+                              r="10"
+                              stroke="currentColor"
+                              strokeWidth="4"
+                            />
+                            <path
+                              className="opacity-75"
+                              fill="currentColor"
+                              d="M4 12a8 8 0 018-8v4l3-3-3-3v4a12 12 0 00-12 12h4z"
+                            />
+                          </svg>
+                          <span>Processing...</span>
+                        </>
+                      ) : modalType === "add" ? (
+                        "Create Ticket"
+                      ) : (
+                        "Update Ticket"
+                      )}
+                    </button>
+                  </div>
+                </form>
+              )}
+            </div>
+          </div>
         </div>
-      </div>
+      )}
+
+      {isStatusModalOpen && (
+        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+          <div className="bg-white w-11/12 md:w-1/3 rounded-xl shadow-lg p-6 animate-fadeIn">
+
+            {/* Header */}
+            <div className="flex justify-between items-center mb-4">
+              <h2 className="text-lg font-semibold  dark:bg-gray-700 dark:text-white text-gray-800">Update Status</h2>
+              <button onClick={closeStatusModal}>
+                <X className="w-5 h-5 text-gray-600 hover:text-gray-900" />
+              </button>
+            </div>
+
+            {/* Body */}
+            <div className="space-y-4">
+              <label className="text-sm font-medium text-gray-700">Select Status</label>
+              <select
+                value={selectedStatus}
+                onChange={(e) => setSelectedStatus(e.target.value)}
+                className="w-full p-2 border   dark:bg-gray-700 dark:text-white rounded-lg focus:ring-2 focus:ring-blue-500"
+              >
+                <option value="">-- Select Status --</option>
+
+                {Status && Status.length > 0 &&
+                  Status.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.name}
+                    </option>
+                  ))
+                }
+              </select>
+
+            </div>
+
+            {/* Footer */}
+            <div className="flex justify-end mt-6 space-x-3">
+              <button
+                onClick={closeStatusModal}
+                className="px-4 py-2 rounded-lg bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-500"
+              >
+                Cancel
+              </button>
+
+              <button
+                onClick={UpdateStatus}
+                className="px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700"
+              >
+                Update
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
     </div>
-  )}
-
-  {/* ================= STATUS MODAL (BOTTOM SHEET) ================= */}
-  {isStatusModalOpen && (
-    <div className="fixed inset-0 z-50 bg-black/40 flex items-end sm:items-center justify-center">
-      <div className="w-full sm:max-w-md bg-white dark:bg-gray-950 rounded-t-3xl sm:rounded-2xl shadow-2xl p-5">
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
-            Update Status
-          </h2>
-
-          <button onClick={closeStatusModal} className="w-10 h-10 rounded-xl border flex items-center justify-center">
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        <div className="mt-4 space-y-2">
-          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-            Select Status
-          </label>
-
-          <select
-            value={selectedStatus}
-            onChange={(e) => setSelectedStatus(e.target.value)}
-            className="w-full px-3 py-3 rounded-2xl border dark:bg-gray-900 dark:text-white"
-          >
-            <option value="">-- Select Status --</option>
-            {Status?.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.name}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="mt-6 flex gap-3">
-          <button
-            onClick={closeStatusModal}
-            className="w-1/2 px-4 py-3 rounded-2xl bg-gray-100 dark:bg-gray-900 text-sm"
-          >
-            Cancel
-          </button>
-
-          <button
-            onClick={UpdateStatus}
-            className="w-1/2 px-4 py-3 rounded-2xl bg-blue-600 text-white text-sm"
-          >
-            Update
-          </button>
-        </div>
-      </div>
-    </div>
-  )}
-</div>
-
   );
 };
 

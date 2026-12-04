@@ -180,30 +180,33 @@ const fetchAddress = async (lat, lng) => {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 flex items-center justify-center bg-black/50 z-[9999]">
+    <div className="fixed inset-0 z-[9999] flex items-end justify-center bg-black/50 backdrop-blur-sm sm:items-center sm:p-4">
       <div
-        className={`bg-white rounded-2xl shadow-2xl w-full max-w-5xl
-           h-screen md:h-[90%] relative flex flex-col overflow-hidden
+        className={`relative flex h-[92dvh] w-full max-w-5xl flex-col overflow-hidden rounded-t-[28px] bg-white shadow-2xl dark:bg-gray-950 sm:h-[90vh] sm:rounded-3xl
            transform transition-all duration-300
            ${isOpen ? "translate-y-0 opacity-100 scale-100" : "translate-y-full opacity-0 scale-95"}
            md:${isOpen ? "opacity-100 scale-100" : "opacity-0 scale-95"}`}
       >
         {/* Header */}
-        <div className="flex justify-between items-center p-4 border-b">
-          <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
+        <div className="border-b border-gray-100 bg-white px-4 pb-3 pt-2 dark:border-gray-800 dark:bg-gray-950 sm:p-4">
+          <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-gray-300 dark:bg-gray-700 sm:hidden" />
+          <div className="flex items-center justify-between">
+          <h2 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
             <MapPin className="h-5 w-5 text-blue-600" /> Select Location
           </h2>
           <button
             onClick={onClose}
-            className="text-gray-500 hover:text-gray-800"
+            aria-label="Close location picker"
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-200"
           >
             <X className="h-6 w-6" />
           </button>
+          </div>
         </div>
 
         {/* Floating Search Bar */}
-        <div className="absolute top-20 left-1/2 -translate-x-1/2 z-[1000] w-[60%] md:w-[60%]">
-          <div className="bg-white flex items-center shadow-lg rounded-full px-3 py-2">
+        <div className="absolute left-3 right-3 top-[76px] z-[1000] sm:left-1/2 sm:right-auto sm:w-[60%] sm:-translate-x-1/2">
+          <div className="flex h-12 items-center rounded-2xl bg-white px-3 shadow-lg dark:bg-gray-900">
             <Search className="h-5 w-5 text-gray-500 shrink-0" />
             <input
               type="text"
@@ -281,7 +284,7 @@ const fetchAddress = async (lat, lng) => {
           {/* My Location Button */}
           <button
             onClick={handleMyLocationClick}
-            className="absolute top-4 right-4 z-[1001] bg-white p-2 rounded-full shadow-md hover:bg-gray-100"
+            className="absolute bottom-4 right-4 z-[1001] flex h-12 w-12 items-center justify-center rounded-full bg-white shadow-md active:scale-95 dark:bg-gray-900"
             title="Use My Location"
           >
             <LocateFixed className="h-5 w-5 text-blue-600" />
@@ -289,16 +292,16 @@ const fetchAddress = async (lat, lng) => {
         </div>
 
         {/* Footer */}
-        <div className="flex flex-col sm:flex-row justify-end gap-3 p-4 border-t bg-white">
+        <div className="flex gap-3 border-t border-gray-100 bg-white p-4 dark:border-gray-800 dark:bg-gray-950 sm:justify-end">
           <button
             onClick={onClose}
-            className="px-4 py-2 rounded-lg bg-gray-200 hover:bg-gray-300 w-full sm:w-auto dark:bg-gray-600 dark:hover:bg-gray-700 dark:text-white"
+            className="h-12 flex-1 rounded-2xl bg-gray-100 px-4 font-semibold text-gray-700 sm:h-11 sm:flex-none dark:bg-gray-800 dark:text-white"
           >
             Cancel
           </button>
           <button
             onClick={() => onSelect(position)}
-            className="px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 w-full sm:w-auto"
+            className="h-12 flex-1 rounded-2xl bg-blue-600 px-4 font-semibold text-white sm:h-11 sm:flex-none"
           >
             Confirm Location
           </button>
@@ -307,8 +310,9 @@ const fetchAddress = async (lat, lng) => {
 
       {/* ✅ Custom Location Permission Modal */}
       {showLocationConfirm && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[10000]">
-          <div className="bg-white rounded-xl shadow-xl p-6 max-w-sm w-full">
+        <div className="fixed inset-0 z-[10000] flex items-end justify-center bg-black/50 backdrop-blur-sm sm:items-center sm:p-4">
+          <div className="w-full max-w-sm rounded-t-[28px] bg-white p-5 shadow-xl sm:rounded-3xl">
+            <div className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-gray-300 sm:hidden" />
             <h3 className="text-lg font-semibold text-gray-900">
               Allow Location Access?
             </h3>
@@ -316,16 +320,16 @@ const fetchAddress = async (lat, lng) => {
               We will use your current location to set the marker on the map.
             </p>
 
-            <div className="flex justify-end gap-3 mt-4">
+            <div className="mt-5 flex gap-3">
               <button
                 onClick={() => setShowLocationConfirm(false)}
-                className="px-4 py-2 rounded-lg bg-gray-200 hover:bg-gray-300"
+                className="h-12 flex-1 rounded-2xl bg-gray-100 px-4 font-semibold text-gray-700"
               >
                 Cancel
               </button>
               <button
                 onClick={confirmMyLocation}
-                className="px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700"
+                className="h-12 flex-1 rounded-2xl bg-blue-600 px-4 font-semibold text-white"
               >
                 Allow
               </button>

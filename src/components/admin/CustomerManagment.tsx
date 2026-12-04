@@ -27,6 +27,7 @@ import {
   ChevronDown,
 } from "lucide-react";
 import { apiService, BASE_URL } from "../../services/api";
+import { openOrDownloadDocument } from "../../services/exportUtils";
 import { showError, showSuccess } from "../../services/toast";
 import ViewLocationModal from "../Model/MapViewLocationModel";
 import { useLocation } from "react-router-dom";
@@ -492,14 +493,14 @@ const CustomerManagment = () => {
 
   console.log("selectedVendor", selectedVendor)
   return (
-    <div className="">
+    <div className="w-full">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">
+          <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
             Customer Management
           </h1>
-          <p className="text-gray-600">
+          <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400">
             Manage customer applications and partnerships
           </p>
         </div>
@@ -513,26 +514,28 @@ const CustomerManagment = () => {
       </div>
 
       {/* Stats Cards */}
-      <ModuleStatsTabs moduleId={2} />
+      <div className="mt-4">
+        <ModuleStatsTabs moduleId={2} />
+      </div>
 
       {/* Filters and Search */}
       {loading ? (
         // 🔹 Loader State
-        <TableSkeleton rows={7} columns={7} />
+        <TableSkeleton />
 
       ) :
-        <div className="card mt-4">
-          <div className="p-6 border-b border-gray-200">
-            <div className="flex flex-col sm:flex-row gap-3">
-              <div className="flex-1 max-w-sm">
+        <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm mt-4 overflow-hidden">
+          <div className="p-4 sm:p-6 border-b border-gray-200 dark:border-gray-700">
+            <div className="flex flex-col lg:flex-row gap-3 lg:items-center">
+              <div className="w-full lg:max-w-sm">
                 <div className="relative">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                   <input
                     type="text"
                     placeholder="Search customer..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2 dark:text-white dark:bg-gray-700 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+                    className="w-full pl-10 pr-4 py-2 text-sm rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   />
                 </div>
               </div>
@@ -540,11 +543,11 @@ const CustomerManagment = () => {
             </div>
           </div>
 
-          {/* Vendors Table */}
-          <div className="table-container">
+          {/* Customers Table */}
+          <div className="hidden md:block overflow-x-auto">
             {customerData?.items?.length > 0 ? (
-              <table className="min-w-full divide-y divide-gray-200">
-                <thead className="bg-gray-50">
+              <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                <thead className="bg-gray-50 dark:bg-gray-800">
                   <tr>
                     {[
                       { key: "name", label: "company Logo" },
@@ -558,7 +561,7 @@ const CustomerManagment = () => {
                     ].map((col) => (
                       <th
                         key={col.key}
-                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer select-none"
+                        className="px-6 py-3 text-left text-xs font-semibold text-gray-500 dark:text-gray-300 uppercase tracking-wider cursor-pointer select-none"
                         onClick={() => handleSort(col.key)}
                       >
                         {col.label}
@@ -569,15 +572,15 @@ const CustomerManagment = () => {
                         )}
                       </th>
                     ))}
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 dark:text-gray-300 uppercase tracking-wider">
                       Actions
                     </th>
                   </tr>
                 </thead>
 
-                <tbody className="bg-white divide-y divide-gray-200">
+                <tbody className="bg-white dark:bg-gray-900 divide-y divide-gray-200 dark:divide-gray-700">
                   {customerData?.items?.map((customer) => (
-                    <tr key={customer.id} className="hover:bg-gray-100 dark:hover:bg-gray-700">
+                    <tr key={customer.id} className="hover:bg-gray-50 dark:hover:bg-gray-800 transition">
 
                       {/* ✅ Company Logo Preview */}
                       <td className="px-6 py-4 whitespace-nowrap">
@@ -589,23 +592,23 @@ const CustomerManagment = () => {
                           }
 
                           alt={customer?.companyLogoPath || "Company Logo"}
-                          className="w-10 h-10 rounded-full object-cover border border-gray-300 shadow-sm"
+                          className="w-10 h-10 rounded-full object-cover border border-gray-200"
                         />
                       </td>
 
                       {/* Company Name */}
                       <td className="px-6 py-4">
-                        <div className="text-sm text-gray-900">{customer.companyName}</div>
+                        <div className="text-sm font-semibold text-gray-900 dark:text-white">{customer.companyName}</div>
                       </td>
 
-                      <td className="px-6 py-4 whitespace-nowrap">{customer.industry}</td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">{customer.industry}</td>
 
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="text-sm text-gray-900">{customer.registrationNumber}</div>
+                        <div className="text-sm text-gray-900 dark:text-white">{customer.registrationNumber}</div>
                       </td>
 
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="flex items-center">{customer.vatNumber}</div>
+                        <div className="flex items-center text-sm text-gray-900 dark:text-white">{customer.vatNumber}</div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="flex items-center">{getStatusBadge(customer.statusName)}</div>
@@ -637,52 +640,135 @@ const CustomerManagment = () => {
               </table>
             ) : (
               // 🔹 Empty State
-              <div className="flex flex-col items-center justify-center py-10 text-gray-500">
-                <Users className="w-6 h-6 mb-2" />
+              <div className="flex flex-col items-center justify-center py-14 text-gray-500 dark:text-gray-400">
+                <Users className="w-7 h-7 mb-2" />
                 <p className="text-sm">No Customer found</p>
               </div>
             )}
           </div>
-          <div className="flex items-center justify-between border-t border-gray-200 bg-white px-4 py-3 sm:px-6">
-            {/* Left side: Showing entries */}
-            <div className="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between">
-              <p className="text-sm text-gray-700">
-                Showing <span className="font-medium">{(pageNumber - 1) * pageSize + 1}</span>
-                {" "}to <span className="font-medium">
-                  {Math.min(pageNumber * pageSize, totalCount)}
-                </span>{" "}of <span className="font-medium">{totalCount}</span> results
-              </p>
+
+          {/* Mobile Card List */}
+          <div className="block md:hidden">
+            {customerData?.items?.length > 0 ? (
+              <div className="p-3 space-y-4">
+                {customerData?.items?.map((customer) => (
+                  <div
+                    key={customer.id}
+                    className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-2xl shadow-sm overflow-hidden"
+                  >
+                    <div className="p-4">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <img
+                            src={
+                              customer?.companyLogoPath
+                                ? `${BASE_URL}/${customer.companyLogoPath}`
+                                : "https://cdn-icons-png.flaticon.com/512/3135/3135715.png"
+                            }
+                            alt={customer?.companyLogoPath || "Company Logo"}
+                            className="w-12 h-12 rounded-full object-cover border border-gray-200 shrink-0"
+                          />
+
+                          <div className="min-w-0">
+                            <p className="text-sm font-semibold text-gray-900 dark:text-white truncate">
+                              {customer.companyName}
+                            </p>
+                            <p className="text-xs text-gray-500 dark:text-gray-400 flex items-center truncate mt-1">
+                              <Building2 className="w-3.5 h-3.5 mr-1 shrink-0" />
+                              <span className="truncate">{customer.industry || "N/A"}</span>
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="shrink-0">
+                          {getStatusBadge(customer.statusName)}
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-3 mt-4">
+                        <div className="bg-gray-50 dark:bg-gray-800 rounded-xl p-3 border border-gray-100 dark:border-gray-700">
+                          <p className="text-[11px] text-gray-500 dark:text-gray-400">
+                            Registration
+                          </p>
+                          <p className="text-sm font-medium text-gray-900 dark:text-white mt-1 truncate">
+                            {customer.registrationNumber || "N/A"}
+                          </p>
+                        </div>
+
+                        <div className="bg-gray-50 dark:bg-gray-800 rounded-xl p-3 border border-gray-100 dark:border-gray-700">
+                          <p className="text-[11px] text-gray-500 dark:text-gray-400">
+                            VAT Number
+                          </p>
+                          <p className="text-sm font-medium text-gray-900 dark:text-white mt-1 truncate">
+                            {customer.vatNumber || "N/A"}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="px-4 py-3 border-t border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-900 flex items-center justify-end gap-2">
+                      <button
+                        onClick={() => handleViewDetails(customer)}
+                        className="p-2 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/50 transition"
+                        title="View"
+                      >
+                        <Eye className="w-4 h-4" />
+                      </button>
+                      <button
+                        onClick={() => handleJobDetails(customer)}
+                        className="p-2 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/50 transition"
+                        title="Job"
+                      >
+                        <Briefcase className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="flex flex-col items-center justify-center py-14 text-gray-500 dark:text-gray-400">
+                <Users className="w-7 h-7 mb-2" />
+                <p className="text-sm">No Customer found</p>
+              </div>
+            )}
+          </div>
+
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-4">
+            <div className="hidden sm:block text-sm text-gray-700 dark:text-gray-300">
+              Showing{" "}
+              <span className="font-medium">{(pageNumber - 1) * pageSize + 1}</span>{" "}
+              to{" "}
+              <span className="font-medium">
+                {Math.min(pageNumber * pageSize, totalCount)}
+              </span>{" "}
+              of <span className="font-medium">{totalCount}</span> results
             </div>
 
-            {/* Right side: Pagination Controls */}
-            <div className="flex items-center space-x-2">
+            <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2 w-full sm:w-auto">
               <button
                 onClick={() => setPageNumber((prev) => Math.max(prev - 1, 1))}
                 disabled={pageNumber === 1}
-                className="inline-flex items-center px-3 py-1 rounded-md border text-sm font-medium 
-                 border-gray-300 bg-white text-gray-500 hover:bg-gray-50 disabled:opacity-50"
+                className="px-3 py-2 rounded-xl border text-sm font-medium border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-50"
               >
                 Prev
               </button>
 
-              {/* Page numbers */}
-              {Array.from({ length: Math.ceil(totalCount / pageSize) }, (_, i) => i + 1)
-                .slice(
-                  Math.max(0, pageNumber - 3), // show few pages before current
-                  pageNumber + 2 // show few pages after current
-                )
-                .map((num) => (
-                  <button
-                    key={num}
-                    onClick={() => setPageNumber(num)}
-                    className={`px-3 py-1 rounded-md text-sm font-medium ${pageNumber === num
-                      ? "bg-blue-600 text-white"
-                      : "bg-white border border-gray-300 text-gray-700 hover:bg-gray-50"
-                      }`}
-                  >
-                    {num}
-                  </button>
-                ))}
+              <div className="flex items-center gap-1">
+                {Array.from({ length: Math.ceil(totalCount / pageSize) }, (_, i) => i + 1)
+                  .slice(Math.max(0, pageNumber - 3), pageNumber + 2)
+                  .map((num) => (
+                    <button
+                      key={num}
+                      onClick={() => setPageNumber(num)}
+                      className={`px-3 py-2 rounded-xl text-sm font-medium ${pageNumber === num
+                        ? "bg-blue-600 text-white"
+                        : "bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700"
+                        }`}
+                    >
+                      {num}
+                    </button>
+                  ))}
+              </div>
 
               <button
                 onClick={() =>
@@ -691,22 +777,18 @@ const CustomerManagment = () => {
                   )
                 }
                 disabled={pageNumber >= Math.ceil(totalCount / pageSize)}
-                className="inline-flex items-center px-3 py-1 rounded-md border text-sm font-medium 
-                 border-gray-300 bg-white text-gray-500 hover:bg-gray-50 disabled:opacity-50"
+                className="px-3 py-2 rounded-xl border text-sm font-medium border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-50"
               >
                 Next
               </button>
-            </div>
 
-            {/* Page size dropdown */}
-            <div>
               <select
                 value={pageSize}
                 onChange={(e) => {
                   setPageNumber(1);
                   setPageSize(Number(e.target.value));
                 }}
-                className="ml-3 px-3 py-2 border rounded-md text-sm  dark:text-white dark:bg-gray-700"
+                className="px-3 py-2 rounded-xl border text-sm border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-700 dark:text-white"
               >
                 <option value={5}>5 / page</option>
                 <option value={10}>10 / page</option>
@@ -718,7 +800,7 @@ const CustomerManagment = () => {
 
       {/* Vendor Modal */}
       {showModal && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-sm sm:items-center sm:p-4">
           <div className="bg-white rounded-2xl shadow-2xl w-11/12 md:w-3/4 lg:w-2/3 max-h-[90vh] flex flex-col animate-fadeIn relative">
 
             {/* ===== Loading Overlay ===== */}
@@ -979,7 +1061,7 @@ const CustomerManagment = () => {
                             </div>
 
                                {showAssignModal && (
-                                                      <div className="fixed inset-0 bg-black/10 backdrop-blur-sm flex items-center justify-center z-50">
+                                                      <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/10 backdrop-blur-sm sm:items-center sm:p-4">
                                                         <div className="bg-white w-full max-w-2xl rounded-2xl shadow-2xl p-6 relative animate-fadeIn">
                                                           {/* Header */}
                                                           <div className="flex justify-between items-center border-b border-gray-200 pb-3 mb-4">
@@ -1149,7 +1231,7 @@ const CustomerManagment = () => {
 
 
               {openDoc && currentDoc && (
-                <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 transition-opacity duration-300">
+                <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 backdrop-blur-sm transition-opacity duration-300 sm:items-center sm:p-4">
                   <div className="bg-white rounded-2xl shadow-2xl w-full max-w-5xl h-[85vh] flex flex-col animate-fadeIn border border-gray-200">
 
                     {/* Header */}
@@ -1213,7 +1295,7 @@ const CustomerManagment = () => {
                         Close
                       </button>
                       <button
-                        onClick={() => window.open(currentDoc?.uri, "_blank")}
+                        onClick={() => void openOrDownloadDocument(currentDoc?.uri, currentDoc?.fileName)}
                         className="px-4 py-2 rounded-xl bg-blue-600 text-white hover:bg-blue-700 transition-colors"
                       >
                         Open in New Tab
@@ -1223,7 +1305,7 @@ const CustomerManagment = () => {
                 </div>
               )}
               {openModal && selectedRow !== null && modalConfig && (
-                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+                <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-sm sm:items-center sm:p-4">
                   <div className="bg-white rounded-2xl shadow-lg w-full max-w-md max-h-[90vh] flex flex-col">
 
                     {/* Header */}
@@ -1369,7 +1451,7 @@ const CustomerManagment = () => {
                           {/* Vendor List Modal */}
                           {showVendorModal && (
 
-                            <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+                            <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-sm sm:items-center sm:p-4">
                               <div className="bg-white dark:bg-gray-700 rounded-2xl shadow-lg w-full max-w-lg max-h-[85vh] flex flex-col animate-fadeIn">
 
                                 {/* Header */}
@@ -1500,7 +1582,7 @@ const CustomerManagment = () => {
       )}
 
       {confirmModal.open && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 animate-fadeIn">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-sm animate-fadeIn sm:items-center sm:p-4">
           <div className="bg-white rounded-2xl shadow-2xl w-11/12 sm:w-[380px] p-6 border border-gray-200">
 
             <h3 className="text-xl font-semibold text-gray-900 mb-3">
@@ -1555,7 +1637,7 @@ const CustomerManagment = () => {
       />
 
       {openModal && selectedVendor !== null && modalConfig && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-sm sm:items-center sm:p-4">
           <div className="bg-white rounded-2xl shadow-lg p-6 w-full max-w-md">
             <h2 className="text-xl font-semibold text-gray-800 flex items-center gap-2 dark:text-white">
               {modalConfig.icon}

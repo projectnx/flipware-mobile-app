@@ -38,6 +38,7 @@ import {
   LocateFixed,
 } from "lucide-react";
 import { apiService, BASE_URL } from "../../services/api";
+import { openOrDownloadDocument } from "../../services/exportUtils";
 import { showError, showSuccess } from "../../services/toast";
 import { useAuth } from "../../contexts/AuthContext";
 import { formatDistanceToNow } from "date-fns";
@@ -143,11 +144,10 @@ const JobManagement = () => {
 
   const getActiveBranchList = async () => {
     try {
-      const list = await apiService.getActiveBranch(
-        formData.latitude,
-        formData.longitude,
-      );
-      setActiveBranch(list?.data || []);
+       const list = await apiService.getActiveBranchByTenant(
+              user?.tenantId,
+            );
+      setActiveBranch(list || []);
     } catch (error) {
       console.error("Error fetching materials:", error);
     }
@@ -164,20 +164,20 @@ const JobManagement = () => {
   }, [selectedLocation]);
 
   useEffect(() => {
-    if (formData.latitude && formData.longitude) {
-      fetch(
-         `https://photon.komoot.io/reverse?lat=${formData.latitude}&lon=${formData.longitude}`
-      )
-        .then((res) => res.json())
-        .then((data) => {
-          setFormData({
-            ...formData,
-            location: data.display_name || "Address not found",
-          });
-        })
-        .catch(() => console.log("Unable to fetch address"));
-    }
-  }, [formData.latitude, formData.longitude]);
+     if (formData.latitude && formData.longitude) {
+       fetch(
+         `https://nominatim.openstreetmap.org/reverse?lat=${formData.latitude}&lon=${formData.longitude}&format=json`,
+       )
+         .then((res) => res.json())
+         .then((data) => {
+           setFormData({
+             ...formData,
+             location: data.display_name || "Address not found",
+           });
+         })
+         .catch(() => console.log("Unable to fetch address"));
+     }
+   }, [formData.latitude, formData.longitude]);
 
   // Delete Note with confirmation
   const handleConfirmDelete = async () => {
@@ -677,10 +677,10 @@ const JobManagement = () => {
   }, []);
 
   useEffect(() => {
-    if (formData.longitude && formData.latitude) {
+    if (user?.tenantId) {
       getActiveBranchList();
     }
-  }, [formData]);
+  }, [user?.tenantId]);
 
   useEffect(() => {
     if (formData?.vendorId) {
@@ -822,18 +822,18 @@ const JobManagement = () => {
   };
 
   return (
-    <div className="">
+    <div className="w-full max-w-full overflow-hidden">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Job Management</h1>
-          <p className="text-gray-600">
+          <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">Job Management</h1>
+          <p className="text-sm sm:text-base text-gray-600 dark:text-gray-400">
             Track job details, progress status, and client updates
           </p>
         </div>
         <button
           onClick={handleAddJob}
-          className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center"
+          className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl flex items-center justify-center text-sm font-medium shadow-sm"
         >
           <Plus className="w-4 h-4 mr-2" />
           Create Job
@@ -841,8 +841,8 @@ const JobManagement = () => {
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-6 mt-4">
-        <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-6 mt-4">
+        <div className="bg-white dark:bg-gray-900 rounded-xl shadow-sm p-4 sm:p-6 border border-gray-200 dark:border-gray-700">
           <div className="flex items-center">
             <div className="bg-green-100 p-3 rounded-lg">
               <Briefcase className="w-6 h-6 text-green-600" />
@@ -853,7 +853,7 @@ const JobManagement = () => {
             </div>
           </div>
         </div>
-        <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
+        <div className="bg-white dark:bg-gray-900 rounded-xl shadow-sm p-4 sm:p-6 border border-gray-200 dark:border-gray-700">
           <div className="flex items-center">
             <div className="bg-yellow-100 p-3 rounded-lg">
               <Clock className="w-6 h-6 text-yellow-600" />
@@ -864,7 +864,7 @@ const JobManagement = () => {
             </div>
           </div>
         </div>
-        <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
+        <div className="bg-white dark:bg-gray-900 rounded-xl shadow-sm p-4 sm:p-6 border border-gray-200 dark:border-gray-700">
           <div className="flex items-center">
             <div className="bg-purple-100 p-3 rounded-lg">
               <AlertTriangle className="w-6 h-6 text-purple-600" />
@@ -875,7 +875,7 @@ const JobManagement = () => {
             </div>
           </div>
         </div>
-        <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
+        <div className="bg-white dark:bg-gray-900 rounded-xl shadow-sm p-4 sm:p-6 border border-gray-200 dark:border-gray-700">
           <div className="flex items-center">
             <div className="bg-blue-100 p-3 rounded-lg">
               <CheckCircle className="w-6 h-6 text-blue-600" />
@@ -886,7 +886,7 @@ const JobManagement = () => {
             </div>
           </div>
         </div>
-        <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
+        <div className="bg-white dark:bg-gray-900 rounded-xl shadow-sm p-4 sm:p-6 border border-gray-200 dark:border-gray-700">
           <div className="flex items-center">
             <div className="bg-red-100 p-3 rounded-lg">
               <AlertTriangle className="w-6 h-6 text-red-600" />
@@ -901,28 +901,28 @@ const JobManagement = () => {
 
       {/* Filters and Search */}
      {loading ? (
-                // Loader
-                <TableSkeleton />
-              ) : (  <div className="card mt-4">
-        <div className="p-6 border-b border-gray-200">
-          <div className="flex flex-col sm:flex-row gap-3">
-            <div className="flex-1 max-w-sm">
+        // Loader
+        <TableSkeleton />
+      ) : (  <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm mt-4 overflow-hidden">
+        <div className="p-4 sm:p-6 border-b border-gray-200 dark:border-gray-700">
+          <div className="flex flex-col lg:flex-row gap-3 lg:items-center">
+            <div className="w-full lg:max-w-sm">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                 <input
                   type="text"
                   placeholder="Search jobs..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 dark:text-white dark:bg-gray-700 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+                  className="w-full pl-10 pr-4 py-2 text-sm rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 />
               </div>
             </div>
-            <div className="flex flex-wrap gap-2 items-center">
+            <div className="grid grid-cols-1 sm:flex sm:flex-wrap gap-2 sm:items-center w-full">
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="px-3 py-2 border dark:text-white dark:bg-gray-700 border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm min-w-[120px]"
+                className="w-full sm:w-auto px-3 py-2 border dark:text-white dark:bg-gray-800 border-gray-300 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm min-w-[120px]"
               >
                 <option value="all">All Status</option>
                 {jobstatus?.map((role) => {
@@ -936,7 +936,7 @@ const JobManagement = () => {
               <select
                 value={priorityFilter}
                 onChange={(e) => setPriorityFilter(e.target.value)}
-                className="px-3 py-2 border dark:text-white dark:bg-gray-700 border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm min-w-[120px]"
+                className="w-full sm:w-auto px-3 py-2 border dark:text-white dark:bg-gray-800 border-gray-300 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm min-w-[120px]"
               >
                 <option value="all">All Priority</option>
                 {jobPrioriti?.map((role) => {
@@ -947,7 +947,7 @@ const JobManagement = () => {
                   );
                 })}
               </select>
-              <button className="px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-medium transition-colors text-sm flex items-center">
+              <button className="w-full sm:w-auto px-3 py-2 bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-700 dark:text-white rounded-xl font-medium transition-colors text-sm flex items-center justify-center">
                 <Download className="w-4 h-4 mr-2" />
                 Export
               </button>
@@ -956,10 +956,10 @@ const JobManagement = () => {
         </div>
 
         {/* Jobs Table */}
-        <div className="table-container">
+        <div className="hidden md:block overflow-x-auto">
           { jobs?.length > 0 ? (
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
+            <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+              <thead className="bg-gray-50 dark:bg-gray-800">
                 <tr>
                   {[
                     { key: "title", label: "Job " },
@@ -973,7 +973,7 @@ const JobManagement = () => {
                     <th
                       key={col.key}
                       onClick={() => handleSort(col.key)}
-                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer select-none"
+                      className="px-6 py-3 text-left text-xs font-semibold text-gray-500 dark:text-gray-300 uppercase tracking-wider cursor-pointer select-none"
                     >
                       <div className="flex items-center gap-1">
                         {col.label}
@@ -985,30 +985,30 @@ const JobManagement = () => {
                       </div>
                     </th>
                   ))}
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 dark:text-gray-300 uppercase tracking-wider">
                     Actions
                   </th>
                 </tr>
               </thead>
 
-              <tbody className="bg-white divide-y divide-gray-200">
+              <tbody className="bg-white dark:bg-gray-900 divide-y divide-gray-200 dark:divide-gray-700">
                 {jobs?.map((job) => (
                   <tr
                     key={job.id}
-                    className="hover:bg-gray-100 dark:hover:bg-gray-700"
+                    className="hover:bg-gray-50 dark:hover:bg-gray-800 transition"
                   >
                     <td className="px-6 py-4">
                       <div>
-                        <div className="text-sm font-medium text-gray-900">
+                        <div className="text-sm font-semibold text-gray-900 dark:text-white">
                           {job.title}
                         </div>
-                        <div className="text-xs text-gray-500 truncate max-w-xs">
+                        <div className="text-xs text-gray-500 dark:text-gray-400 truncate max-w-xs">
                           #{job.id} • {job.category}
                         </div>
                       </div>
                     </td>
                     <td className="px-6 py-4">
-                      <div className="flex items-center text-sm text-gray-900 max-w-xs">
+                      <div className="flex items-center text-sm text-gray-900 dark:text-white max-w-xs">
                         <MapPin className="w-4 h-4 mr-1 text-gray-400" />
                         <span className="truncate max-w-xs">
                           {job.location}
@@ -1022,13 +1022,13 @@ const JobManagement = () => {
                       {getStatusBadge(job.statusName)}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="text-sm text-gray-900">
+                      <div className="text-sm text-gray-900 dark:text-white">
                         {job.assignedUserName
                           ? job.assignedUserName
                           : job?.teamName || "Not yet"}
                       </div>
                       {job.team && (
-                        <div className="text-xs text-gray-500">{job.team}</div>
+                        <div className="text-xs text-gray-500 dark:text-gray-400">{job.team}</div>
                       )}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
@@ -1041,13 +1041,13 @@ const JobManagement = () => {
                             }}
                           />
                         </div>
-                        <span className="text-xs text-gray-600">
+                        <span className="text-xs text-gray-600 dark:text-gray-300">
                           {job.progress}%
                         </span>
                       </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="flex items-center text-sm text-gray-900">
+                      <div className="flex items-center text-sm text-gray-900 dark:text-white">
                         {job.dueDate ? (
                           <>
                             <Calendar className="w-4 h-4 mr-1 text-gray-400" />
@@ -1111,16 +1111,129 @@ const JobManagement = () => {
             </table>
           ) : (
             // 🔹 Empty State
-            <div className="flex flex-col items-center justify-center py-10 text-gray-500">
-              <Users className="w-6 h-6 mb-2" />
+            <div className="flex flex-col items-center justify-center py-14 text-gray-500 dark:text-gray-400">
+              <Users className="w-7 h-7 mb-2" />
               <p className="text-sm">No jobs found</p>
             </div>
           )}
         </div>
-        <div className="flex items-center justify-between border-t border-gray-200 bg-white px-4 py-3 sm:px-6">
-          {/* Left side: Showing entries */}
-          <div className="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between">
-            <p className="text-sm text-gray-700">
+
+        <div className="block md:hidden">
+          {jobs?.length > 0 ? (
+            <div className="p-3 space-y-4">
+              {jobs?.map((job) => (
+                <div
+                  key={job.id}
+                  className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-2xl shadow-sm overflow-hidden"
+                >
+                  <div className="p-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-gray-900 dark:text-white truncate">
+                          {job.title}
+                        </p>
+                        <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
+                          #{job.id} - {job.category || "N/A"}
+                        </p>
+                      </div>
+                      <div className="shrink-0">{getStatusBadge(job.statusName)}</div>
+                    </div>
+
+                    <div className="mt-3 flex items-start text-sm text-gray-700 dark:text-gray-200">
+                      <MapPin className="w-4 h-4 mr-2 mt-0.5 text-gray-400 shrink-0" />
+                      <span className="break-words line-clamp-2">
+                        {job.location || "N/A"}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3 mt-4">
+                      <div className="bg-gray-50 dark:bg-gray-800 rounded-xl p-3 border border-gray-100 dark:border-gray-700">
+                        <p className="text-[11px] text-gray-500 dark:text-gray-400">
+                          Priority
+                        </p>
+                        <div className="mt-1">{getPriorityBadge(job.priorityName)}</div>
+                      </div>
+
+                      <div className="bg-gray-50 dark:bg-gray-800 rounded-xl p-3 border border-gray-100 dark:border-gray-700">
+                        <p className="text-[11px] text-gray-500 dark:text-gray-400">
+                          Assigned To
+                        </p>
+                        <p className="text-sm font-medium text-gray-900 dark:text-white mt-1 truncate">
+                          {job.assignedUserName ? job.assignedUserName : job?.teamName || "Not yet"}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="mt-4">
+                      <div className="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400 mb-1">
+                        <span>Progress</span>
+                        <span>{job.progress ? job.progress : 0}%</span>
+                      </div>
+                      <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                        <div
+                          className="bg-green-600 h-2 rounded-full"
+                          style={{ width: `${job.progress ? job.progress : 0}%` }}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="mt-3 flex items-center text-sm text-gray-700 dark:text-gray-200">
+                      <Calendar className="w-4 h-4 mr-2 text-gray-400 shrink-0" />
+                      {job.dueDate ? new Date(job.dueDate).toLocaleDateString() : "N/A"}
+                    </div>
+                  </div>
+
+                  <div className="px-4 py-3 border-t border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-900 flex items-center justify-end gap-2">
+                    <button
+                      onClick={() => handleViewJob(job)}
+                      className="p-2 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/50 transition"
+                      title="View"
+                    >
+                      <Eye className="w-4 h-4" />
+                    </button>
+                    {job?.status === 1 ? (
+                      <button
+                        onClick={() => handleEditJob(job)}
+                        className="p-2 rounded-xl bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-300 hover:bg-green-100 dark:hover:bg-green-900/50 transition"
+                        title="Detail"
+                      >
+                        <Edit className="w-4 h-4" />
+                      </button>
+                    ) : (
+                      ""
+                    )}
+                    <button
+                      onClick={() => handleAddJobDocument(job, "document")}
+                      className="p-2 rounded-xl bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700 transition"
+                      title="Document"
+                    >
+                      <Paperclip className="w-4 h-4" />
+                    </button>
+                    <button
+                      onClick={() => {
+                        setShowModalNotes(true);
+                        setSelectedJob(job);
+                      }}
+                      className="p-2 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/50 transition"
+                      title="Notes"
+                    >
+                      <FileText className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="flex flex-col items-center justify-center py-14 text-gray-500 dark:text-gray-400">
+              <Users className="w-7 h-7 mb-2" />
+              <p className="text-sm">No jobs found</p>
+            </div>
+          )}
+        </div>
+
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-4">
+          <div className="hidden sm:block text-sm text-gray-700 dark:text-gray-300">
+            <p className="text-sm text-gray-700 dark:text-gray-300">
               Showing{" "}
               <span className="font-medium">
                 {(pageNumber - 1) * pageSize + 1}
@@ -1133,39 +1246,35 @@ const JobManagement = () => {
             </p>
           </div>
 
-          {/* Right side: Pagination Controls */}
-          <div className="flex items-center space-x-2">
+          <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2 w-full sm:w-auto">
             <button
               onClick={() => setPageNumber((prev) => Math.max(prev - 1, 1))}
               disabled={pageNumber === 1}
-              className="inline-flex items-center px-3 py-1 rounded-md border text-sm font-medium 
-                 border-gray-300 bg-white text-gray-500 hover:bg-gray-50 disabled:opacity-50"
+              className="px-3 py-2 rounded-xl border text-sm font-medium border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-50"
             >
               Prev
             </button>
 
-            {/* Page numbers */}
-            {Array.from(
-              { length: Math.ceil(totalCount / pageSize) },
-              (_, i) => i + 1,
-            )
-              .slice(
-                Math.max(0, pageNumber - 3), // show few pages before current
-                pageNumber + 2, // show few pages after current
+            <div className="flex items-center gap-1 overflow-x-auto">
+              {Array.from(
+                { length: Math.ceil(totalCount / pageSize) },
+                (_, i) => i + 1,
               )
-              .map((num) => (
-                <button
-                  key={num}
-                  onClick={() => setPageNumber(num)}
-                  className={`px-3 py-1 rounded-md text-sm font-medium ${
-                    pageNumber === num
-                      ? "bg-blue-600 text-white"
-                      : "bg-white border border-gray-300 text-gray-700 hover:bg-gray-50"
-                  }`}
-                >
-                  {num}
-                </button>
-              ))}
+                .slice(Math.max(0, pageNumber - 3), pageNumber + 2)
+                .map((num) => (
+                  <button
+                    key={num}
+                    onClick={() => setPageNumber(num)}
+                    className={`px-3 py-2 rounded-xl text-sm font-medium ${
+                      pageNumber === num
+                        ? "bg-blue-600 text-white"
+                        : "bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700"
+                    }`}
+                  >
+                    {num}
+                  </button>
+                ))}
+            </div>
 
             <button
               onClick={() =>
@@ -1174,34 +1283,30 @@ const JobManagement = () => {
                 )
               }
               disabled={pageNumber >= Math.ceil(totalCount / pageSize)}
-              className="inline-flex items-center px-3 py-1 rounded-md border text-sm font-medium 
-                 border-gray-300 bg-white text-gray-500 hover:bg-gray-50 disabled:opacity-50"
+              className="px-3 py-2 rounded-xl border text-sm font-medium border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-50"
             >
               Next
             </button>
           </div>
 
-          {/* Page size dropdown */}
-          <div>
             <select
               value={pageSize}
               onChange={(e) => {
                 setPageNumber(1);
                 setPageSize(Number(e.target.value));
               }}
-              className="ml-3 px-3 py-2 border rounded-md text-sm  dark:text-white dark:bg-gray-700"
+              className="w-full sm:w-auto px-3 py-2 rounded-xl border text-sm border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-700 dark:text-white"
             >
               <option value={5}>5 / page</option>
               <option value={10}>10 / page</option>
               <option value={20}>20 / page</option>
             </select>
-          </div>
         </div>
       </div>)}
 
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
-          <div className="bg-white rounded-2xl shadow-2xl w-96 p-6 space-y-6 transform transition-all duration-200 scale-100">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-sm sm:items-center sm:p-4">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm mx-3 p-5 sm:p-6 space-y-6 transform transition-all duration-200 scale-100">
             {/* Header */}
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-2">
@@ -1333,8 +1438,8 @@ const JobManagement = () => {
 
       {/* Job Modal */}
       {showModal && selectedJob && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-          <div className="bg-white rounded-2xl shadow-2xl w-11/12 md:w-3/4 lg:w-2/3 max-h-[90vh] flex flex-col">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-sm sm:items-center sm:p-4">
+          <div className="bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl w-full sm:w-11/12 md:w-3/4 lg:w-2/3 max-h-[92vh] flex flex-col">
             {/* ===== Header (Fixed) ===== */}
             <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 rounded-t-2xl sticky top-0 bg-white z-10">
               <h3 className="text-xl font-semibold text-gray-900">
@@ -1635,7 +1740,7 @@ const JobManagement = () => {
 
           {/* Add Document Modal */}
           {showAddModal && (
-            <div className="fixed inset-0 flex items-center justify-center z-[60]">
+            <div className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center sm:p-4">
               <div
                 className="absolute inset-0 bg-black opacity-50"
                 onClick={() => setShowAddModal(false)}
@@ -1704,8 +1809,8 @@ const JobManagement = () => {
 
           {/* Document Preview Modal */}
           {openDoc && currentDoc && (
-            <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 transition-opacity duration-300">
-              <div className="bg-white rounded-2xl shadow-2xl w-full max-w-5xl h-[85vh] flex flex-col animate-fadeIn border border-gray-200">
+            <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 backdrop-blur-sm transition-opacity duration-300 sm:items-center sm:p-4">
+              <div className="bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl w-full sm:max-w-5xl h-[88vh] sm:h-[85vh] flex flex-col animate-fadeIn border border-gray-200">
                 {/* Header */}
                 <div className="flex justify-between items-center px-6 py-4 border-b border-gray-200  rounded-t-2xl">
                   <div className="flex items-center gap-3">
@@ -1763,7 +1868,7 @@ const JobManagement = () => {
                     Close
                   </button>
                   <button
-                    onClick={() => window.open(currentDoc?.uri, "_blank")}
+                    onClick={() => void openOrDownloadDocument(currentDoc?.uri, currentDoc?.fileName)}
                     className="px-4 py-2 rounded-xl bg-blue-600 text-white hover:bg-blue-700 transition-colors"
                   >
                     Open in New Tab
@@ -1776,8 +1881,8 @@ const JobManagement = () => {
       )}
 
       {Add && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-          <div className="bg-white rounded-2xl shadow-2xl w-11/12 md:w-3/4 lg:w-2/3 max-h-[90vh] flex flex-col">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-sm sm:items-center sm:p-4">
+          <div className="bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl w-full sm:w-11/12 md:w-3/4 lg:w-2/3 max-h-[92vh] flex flex-col">
             {/* ===== Header (Fixed) ===== */}
             <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 rounded-t-2xl sticky top-0 bg-white z-10">
               <h3 className="text-xl font-semibold text-gray-900">
@@ -1800,7 +1905,6 @@ const JobManagement = () => {
               onSelect={(pos) => {
                 setSelectedLocation(pos);
                 setModalOpen(false);
-                setErrors((prev) => ({ ...prev, latitude: "", longitude: "" }));
               }}
               serviceRadius={20000}
             />
@@ -1973,12 +2077,11 @@ const JobManagement = () => {
                       className="block w-full dark:text-white dark:bg-gray-800 border border-gray-300 rounded-md px-3 py-2 focus:ring-blue-500 focus:border-blue-500"
                     >
                       <option value="">Select branch</option>
-                      {Array.isArray(activeBranch) &&
-                        activeBranch.map((e: any) => (
-                          <option key={e.id} value={e.id}>
-                            {e?.branchDisplayName}
-                          </option>
-                        ))}
+                      {activeBranch?.map((e: any) => (
+                        <option key={e.id} value={e.id}>
+                          {e.name}
+                        </option>
+                      ))}
                     </select>
                   </div>
                   <div>
@@ -2049,8 +2152,8 @@ const JobManagement = () => {
         </div>
       )}
       {showModalNotes && (
-        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-gray-900 w-full max-w-xl rounded-3xl shadow-2xl flex flex-col overflow-hidden border border-gray-200 dark:border-gray-700 transition-all duration-300">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-sm sm:items-center sm:p-4">
+          <div className="bg-white dark:bg-gray-900 w-full sm:max-w-xl rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden border border-gray-200 dark:border-gray-700 transition-all duration-300">
             {/* Header */}
             <div className="flex justify-between items-center px-5 py-3 bg-gradient-to-r from-blue-600 to-blue-500 text-white">
               <div>
@@ -2218,8 +2321,8 @@ const JobManagement = () => {
       )}
 
       {showConfirmModal && (
-        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-full max-w-sm transform transition-all duration-300 border border-gray-200 dark:border-gray-700">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-sm sm:items-center sm:p-4">
+          <div className="bg-white dark:bg-gray-900 rounded-t-2xl sm:rounded-2xl shadow-2xl w-full sm:max-w-sm transform transition-all duration-300 border border-gray-200 dark:border-gray-700">
             {/* Header */}
             <div className="flex items-center justify-between px-5 py-3 border-b border-gray-200 dark:border-gray-700">
               <h2 className="text-lg font-semibold text-gray-800 dark:text-gray-100">

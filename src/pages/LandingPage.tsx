@@ -7,59 +7,57 @@ const SplashScreen = () => {
   useEffect(() => {
     const timer = setTimeout(() => {
       navigate("/home", { replace: true });
-    }, 3000);
+    }, 5000);
 
     return () => clearTimeout(timer);
   }, [navigate]);
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center
-             bg-gradient-to-br from-indigo-700 via-blue-700 to-cyan-600"
-    >
+    <div className="fixed inset-0 z-50 flex flex-col items-center justify-between bg-gradient-to-br from-[#f5f7fb] to-[#e8ecf1] px-6 pb-8 pt-[15vh] dark:from-[#0f172a] dark:to-[#020617]">
       <div
-        className="flex flex-col items-center text-center px-6
-               animate-fadeIn"
+        className="flex flex-col items-center text-center animate-fadeIn space-y-6"
       >
-        {/* Logo Container */}
-        <div
-          className="mb-6 p-6 rounded-3xl
-             bg-white/10 backdrop-blur-lg
-             shadow-2xl
-             animate-slideUpSoft
-             [animation-delay:0.15s]"
-        >
+        {/* Logo - Direct Display */}
+        <div className="mb-4 animate-slideUpSoft [animation-delay:0.1s]">
           <img
-            src="/image_logo_dark_theme.png"
-            alt="App Logo"
-            className="w-56 sm:w-64 object-contain"
+            src="/logo.png"
+            alt="Flipware Ops Management Logo"
+            className="w-60 sm:w-64 h-auto object-contain drop-shadow-lg dark:hidden"
+          />
+          <img
+            src="/logo_dark.png"
+            alt="Flipware Ops Management Logo"
+            className="w-60 sm:w-64 h-auto object-contain drop-shadow-lg hidden dark:block"
           />
         </div>
 
-        {/* App Name */}
-        <h1 className="text-white text-2xl font-semibold tracking-wide">
-          Roster App
-        </h1>
+        {/* App Name with Enhanced Typography */}
+        <div className="space-y-3 animate-fadeUp [animation-delay:0.2s]">
+          <h1 className="text-3xl font-bold tracking-tight bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent dark:from-blue-400 dark:to-indigo-400">
+            Ops Management
+          </h1>
 
-        {/* Divider */}
-        <div className="w-10 h-[2px] bg-white/40 rounded-full my-3" />
+          {/* Tagline */}
+          <p className="text-sm font-medium text-blue-600 dark:text-blue-400">
+            Smart Service Operations
+          </p>
 
-        {/* Tagline */}
-        <p className="text-white/75 text-sm leading-relaxed max-w-xs">
-          Smart scheduling. Simple management.
-        </p>
+          <p className="mt-4 max-w-xs text-sm leading-6 text-gray-600 dark:text-gray-300">
+            Ready on your mobile device
+          </p>
+        </div>
 
-        {/* Loader */}
-        <div className="flex gap-2 mt-6">
-          <span className="w-2.5 h-2.5 bg-white rounded-full animate-pulse"></span>
-          <span className="w-2.5 h-2.5 bg-white/70 rounded-full animate-pulse delay-150"></span>
-          <span className="w-2.5 h-2.5 bg-white/40 rounded-full animate-pulse delay-300"></span>
+        <div className="mt-12 flex items-center gap-2 animate-fadeUp [animation-delay:0.4s]">
+          <span className="h-2.5 w-2.5 rounded-full bg-blue-600 animate-bounce" style={{animationDelay: '0s'}}></span>
+          <span className="h-2.5 w-2.5 rounded-full bg-blue-500 animate-bounce" style={{animationDelay: '0.2s'}}></span>
+          <span className="h-2.5 w-2.5 rounded-full bg-blue-400 animate-bounce" style={{animationDelay: '0.4s'}}></span>
+          <span className="h-2.5 w-2.5 rounded-full bg-indigo-500 animate-bounce" style={{animationDelay: '0.6s'}}></span>
         </div>
       </div>
-      {/* Bottom Footer */}
-      <div className="absolute bottom-6 w-full flex justify-center">
-        <p className="text-white/60 text-xs tracking-wide animate-fadeUp">
-          © 2019 Ops Management System • All rights reserved.
+
+      <div className="flex w-full justify-center">
+        <p className="text-center text-xs tracking-wider text-gray-500 dark:text-gray-400 animate-fadeUp [animation-delay:0.6s] font-medium">
+          © 2019 Flipware • Ops Management System
         </p>
       </div>
     </div>

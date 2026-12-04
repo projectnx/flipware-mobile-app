@@ -2560,7 +2560,7 @@ return (
     {/* Floating Add Button (Mobile FAB) */}
     <button
       onClick={handleAdd}
-      className="sm:hidden fixed bottom-6 right-5 z-40 w-14 h-14 rounded-full bg-blue-600 text-white shadow-xl flex items-center justify-center active:scale-95"
+      className="sm:hidden fixed bottom-[calc(5.75rem+env(safe-area-inset-bottom))] right-4 z-40 w-13 h-13 p-3.5 rounded-full bg-blue-600 text-white shadow-xl flex items-center justify-center active:scale-95"
     >
       <Plus className="w-6 h-6" />
     </button>

@@ -1,6 +1,7 @@
-import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, useLocation, Navigate } from 'react-router-dom';
+import { Capacitor } from "@capacitor/core";
 import { StatusBar, Style } from "@capacitor/status-bar";
-import AuthProvider, { useAuth } from "./contexts/AuthContext";
+import AuthProvider, { roleRoutes, useAuth } from "./contexts/AuthContext";
 import LandingPage from "./pages/LandingPage";
 import LoginPage from "./pages/LoginPage";
 import VendorApplicationPage from "./pages/VendorApplicationPage";
@@ -20,42 +21,107 @@ import { useEffect } from 'react';
 import { App } from "@capacitor/app";
 import MobileHero from './pages/Home';
 import { initPushNotifications } from './services/pushNotification';
+import LoadingSpinner from './components/LoadingSpinner';
+import { useTheme } from './contexts/ThemeContext';
+import UserManualPage from './pages/UserManualPage';
+import DisclaimerPage from './pages/DisclaimerPage';
+import FAQPage from './pages/FAQ';
+import PrivacyPolicy from './pages/PrivacyPolicy';
+import TermsConditions from './pages/TermsConditions';
+import AboutUs from './pages/AboutUs';
+import SessionExpiredModal from './components/SessionExpiredModal';
+import { AiChatBot } from './components/ai/AiChatBot';
+
+function PublicEntry({ children }: { children: React.ReactNode }) {
+  const { user, isLoading } = useAuth();
+
+  if (isLoading) {
+    return <LoadingSpinner />;
+  }
+
+  const dashboardRoute = user ? roleRoutes[user.userRoleName] : null;
+  if (dashboardRoute) {
+    return <Navigate to={dashboardRoute} replace />;
+  }
+
+  return <>{children}</>;
+}
 
 function Layout() {
   const location = useLocation();
   const { user } = useAuth();
+  const { theme } = useTheme();
   const roleConfig = user?.userRoleName ? RoleRoutes[user.userRoleName] : null;
  
-  useEffect(() => {
-  const handler = App.addListener("backButton", ({ canGoBack }) => {
-    if (canGoBack) {
-      window.history.back();   // ✅ go back
-    } else {
-      App.exitApp();           // ✅ close app
-    }
-  });
+ useEffect(() => {
+  let backHandler;
+
+  const setupListener = async () => {
+    backHandler = await App.addListener(
+      "backButton",
+      ({ canGoBack }) => {
+        if (canGoBack) {
+          window.history.back();
+        } else {
+          App.exitApp();
+        }
+      }
+    );
+  };
+
+  setupListener();
 
   return () => {
-    handler.remove();
+    if (backHandler) {
+      backHandler.remove();
+    }
   };
 }, []);
 
 
+// useEffect(() => {
+//   // ❌ content status bar ke neeche mat le jao
+//   StatusBar.setOverlaysWebView({ overlay: false });
 
+//   // ✅ almost transparent look (not black)
+//   StatusBar.setBackgroundColor({
+//     color: "#00000000" // alpha transparent
+//   });
 
-useEffect(() => {
-  // ❌ content status bar ke neeche mat le jao
-  StatusBar.setOverlaysWebView({ overlay: false });
+//   StatusBar.setStyle({
+//     style: Style.Light
+//   });
+// }, []);
 
-  // ✅ almost transparent look (not black)
-  StatusBar.setBackgroundColor({
-    color: "#00000000" // alpha transparent
-  });
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle("is-native", Capacitor.isNativePlatform());
+    root.classList.toggle("is-android", Capacitor.getPlatform() === "android");
+    root.classList.toggle("is-ios", Capacitor.getPlatform() === "ios");
+  }, []);
 
-  StatusBar.setStyle({
-    style: Style.Light
-  });
-}, []);
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) {
+      return;
+    }
+
+    const platform = Capacitor.getPlatform();
+    const isDark = theme === "dark";
+    const statusBarColor = isDark ? "#111827" : "#ffffff";
+
+    void StatusBar.setOverlaysWebView({ overlay: false }).catch(() => {});
+    if (platform === "android") {
+      void StatusBar.setBackgroundColor({ color: statusBarColor }).catch(() => {});
+    }
+    void StatusBar.setStyle({ style: isDark ? Style.Dark : Style.Light }).catch(() => {});
+
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute("content", statusBarColor);
+    document
+      .querySelector('meta[name="apple-mobile-web-app-status-bar-style"]')
+      ?.setAttribute("content", isDark ? "black-translucent" : "default");
+  }, [theme]);
 
 // useEffect(() => {
 //   initPushNotifications();
@@ -63,15 +129,25 @@ useEffect(() => {
 
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 custom:bg-custom-background transition-colors duration-300">
+    <div className="app-shell min-h-screen pt-safe pb-safe bg-gray-50 dark:bg-gray-900">
       <main>
-        <ToastContainer />
+        <ToastContainer
+          position="top-center"
+          autoClose={2600}
+          limit={2}
+          newestOnTop
+          closeOnClick
+          pauseOnFocusLoss={false}
+          draggable
+          hideProgressBar
+        />
+        <SessionExpiredModal />
         <Routes>
           {/* Public routes */}
-          <Route path="/" element={<LandingPage />} />
-                    <Route path="/home" element={<MobileHero />} />
+          <Route path="/" element={<PublicEntry><LandingPage /></PublicEntry>} />
+                    <Route path="/home" element={<PublicEntry><MobileHero /></PublicEntry>} />
 
-          <Route path="/login" element={<LoginPage />} />
+          <Route path="/login" element={<PublicEntry><LoginPage /></PublicEntry>} />
           <Route
             path="/vendor-application"
             element={<VendorApplicationPage />}
@@ -99,6 +175,13 @@ useEffect(() => {
             element={<Pricing />}
           />
 
+          <Route path="/user-menual" element={<UserManualPage />} />
+          <Route path="/disclaimer" element={<DisclaimerPage />} />
+          <Route path="/corporate-faq" element={<FAQPage />} />
+          <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+          <Route path="/terms-conditions" element={<TermsConditions />} />
+          <Route path="/about" element={<AboutUs />} />
+
 
           {/* Private role routes */}
           {roleConfig && (
@@ -106,11 +189,12 @@ useEffect(() => {
               path={roleConfig.path}
               element={
                 <ProtectedRoute requiredRole={user.userRoleName}>
+                  <AiChatBot />
                   <roleConfig.component />
                 </ProtectedRoute>
               }
             />
-          )}
+           )} 
         </Routes>
       </main>
 

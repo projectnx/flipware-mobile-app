@@ -2,20 +2,26 @@ import React, { useEffect, useRef, useState } from "react";
 import { apiService, BASE_URL } from "../../services/api";
 import { showError, showSuccess } from "../../services/toast";
 import {
+  ChevronDown,
   ChevronLeftIcon,
   ChevronRightIcon,
   Loader2,
+  PackageSearch,
+  PackageX,
+  RefreshCw,
+  RotateCcw,
   Search,
   ShoppingBag,
   ShoppingCart,
   Trash2,
+  X,
 } from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext";
 import { ProductCardSkeleton } from "../../services/ProductCardSkeleton";
 
 const ProductManagement = () => {
   const [products, setProducts] = useState<any[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [showDetailModal, setShowDetailModal] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<any>(null);
   const [mainImage, setMainImage] = useState<string>("");
@@ -29,6 +35,7 @@ const ProductManagement = () => {
   const [totalCount, setTotalCount] = useState(0);
   const [showDropdown, setShowDropdown] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const dropdownRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
   const [quantity, setQuantity] = useState(1);
@@ -39,6 +46,22 @@ const ProductManagement = () => {
   const [productQtyMap, setProductQtyMap] = useState({});
   const [loadingMap, setLoadingMap] = useState({}); // ✅ individual product loading
   const { user } = useAuth();
+
+  // Close dropdown on outside click
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
+        setShowDropdown(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
 
   // ✅ FIXED CART STATE SETUP
 
@@ -69,7 +92,7 @@ const ProductManagement = () => {
         });
 
         showSuccess("Product added to cart successfully!");
-        sessionStorage.setItem("cartCount", "true");
+        localStorage.setItem("cartCount", "true");
         window.dispatchEvent(new Event("cartUpdated"));
       } else {
         showError(response?.message || "Failed to add product to cart.");
@@ -93,7 +116,7 @@ const ProductManagement = () => {
         );
 
         showSuccess("Item removed from cart!");
-        sessionStorage.setItem("cartCount", "true");
+        localStorage.setItem("cartCount", "true");
         window.dispatchEvent(new Event("cartUpdated"));
       } else {
         showError("Failed to remove item.");
@@ -228,9 +251,12 @@ const ProductManagement = () => {
   }, [pageNumber, searchTerm, categoryFilter, statusFilter]);
 
   const GetCategoriesList = async () => {
+
+    const filters: any = {};
+     filters.SortColumn = "id";
     try {
       const response = await apiService.getProductCatelogList();
-      setCategories(response?.data?.items || []);
+      setCategories(response?.data || []);
     } catch (error: any) {
       console.error("Error fetching categories:", error.message || error);
     }
@@ -264,119 +290,165 @@ const ProductManagement = () => {
     alert(`Proceed to purchase ${product.name}`);
 
   return (
-    <div className="">
+    <div className="space-y-4 sm:space-y-6">
       {/* Header */}
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-  <div>
-    <h1 className="text-xl sm:text-2xl font-bold text-gray-900">
-      Products
-    </h1>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">Products</h1>
+          <p className="text-gray-600 dark:text-gray-400 text-xs sm:text-sm mt-1">
+            Browse through our product catalog and make your purchase with ease.
+          </p>
+        </div>
+      </div>
 
-    <p className="text-sm sm:text-base text-gray-600 mt-1">
-      Browse through our products and make your purchase with ease.
-    </p>
-  </div>
-</div>
+      {/* Persistent Filters & Search Bar */}
+      <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 p-3.5 sm:p-4 transition-all">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          {/* Search Input */}
+          <div className="relative flex-1 max-w-sm">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400 dark:text-gray-500" />
+            <input
+              type="text"
+              placeholder="Search products..."
+              value={searchTerm}
+              onChange={(e) => {
+                setSearchTerm(e.target.value);
+                setPageNumber(1);
+              }}
+              className="w-full pl-10 pr-9 py-2 dark:text-white dark:bg-gray-700/80 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm outline-none transition"
+            />
+            {searchTerm && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchTerm("");
+                  setPageNumber(1);
+                }}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
+                title="Clear search"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </div>
 
+          {/* Category Dropdown */}
+          <div className="relative w-full sm:w-64" ref={dropdownRef}>
+            <button
+              type="button"
+              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700/80 text-gray-800 dark:text-gray-200 text-left text-sm flex items-center justify-between focus:ring-2 focus:ring-blue-500 transition"
+              onClick={() => setShowDropdown(!showDropdown)}
+            >
+              <span className="truncate">{buttonLabel}</span>
+              <ChevronDown
+                className={`w-4 h-4 text-gray-400 transition-transform ${showDropdown ? "rotate-180" : ""}`}
+              />
+            </button>
 
-      {/* Filters */}
+            {showDropdown && (
+              <div className="absolute z-20 w-full mt-1 border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 rounded-lg shadow-lg max-h-60 overflow-y-auto py-1">
+                <label className="flex items-center px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer text-sm text-gray-800 dark:text-gray-200 font-medium border-b border-gray-100 dark:border-gray-700">
+                  <input
+                    type="checkbox"
+                    checked={categoryFilter.length === categories.length && categories.length > 0}
+                    onChange={() => toggleCategory("all")}
+                    className="mr-2 rounded text-blue-600 focus:ring-blue-500"
+                  />
+                  All Catalogs
+                </label>
+
+                {categories.map((cat) => (
+                  <label
+                    key={cat.id}
+                    className="flex items-center px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer text-sm text-gray-700 dark:text-gray-300"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={categoryFilter.includes(cat.id)}
+                      onChange={() => toggleCategory(cat.id)}
+                      className="mr-2 rounded text-blue-600 focus:ring-blue-500"
+                    />
+                    <span className="truncate">{cat.name}</span>
+                  </label>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Reset Filters Button */}
+          {(searchTerm || categoryFilter.length > 0) && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearchTerm("");
+                setCategoryFilter([]);
+                setPageNumber(1);
+              }}
+              className="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-sm font-medium text-gray-600 dark:text-gray-300 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 rounded-lg border border-gray-200 dark:border-gray-700 transition"
+              title="Reset all filters"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>Reset</span>
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Main Content: Skeleton vs Empty State vs Product Grid */}
       {loading ? (
-        <>
-          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 p-4 mb-4 animate-pulse">
-            <div className="flex flex-col sm:flex-row gap-4">
-              {/* Search Input (width reduced) */}
-              <div className="h-11 w-full sm:w-56 bg-gray-200 dark:bg-gray-700 rounded-lg" />
-
-              {/* Filter Dropdown */}
-              <div className="h-11 w-full sm:w-44 bg-gray-200 dark:bg-gray-700 rounded-lg" />
-
-              {/* Action Button */}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-7">
-            {Array.from({ length: 8 }).map((_, index) => (
-              <ProductCardSkeleton key={index} />
-            ))}
-          </div>
-        </>
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-7">
+          {Array.from({ length: 8 }).map((_, index) => (
+            <ProductCardSkeleton key={index} />
+          ))}
+        </div>
       ) : products.length === 0 ? (
-        <div className="flex justify-center py-20 text-gray-600 dark:text-gray-300 text-lg">
-          No products available.
+        <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm p-10 sm:p-16 text-center">
+          <div className="w-20 h-20 mx-auto mb-5 rounded-2xl bg-blue-50 dark:bg-blue-950/40 border border-blue-100 dark:border-blue-900/50 flex items-center justify-center text-blue-600 dark:text-blue-400 shadow-xs">
+            {searchTerm || categoryFilter.length > 0 ? (
+              <PackageSearch className="w-10 h-10" />
+            ) : (
+              <PackageX className="w-10 h-10" />
+            )}
+          </div>
+          <h3 className="text-xl font-bold text-gray-900 dark:text-white">
+            {searchTerm || categoryFilter.length > 0
+              ? "No Products Found"
+              : "No Products Available"}
+          </h3>
+          <p className="text-gray-500 dark:text-gray-400 text-sm max-w-md mx-auto mt-2 leading-relaxed">
+            {searchTerm || categoryFilter.length > 0
+              ? "We couldn't find any products matching your search or filters. Try adjusting your query or resetting filters."
+              : "There are currently no products available in the catalog. New inventory and products will appear here once added."}
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-3 mt-6">
+            {searchTerm || categoryFilter.length > 0 ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchTerm("");
+                  setCategoryFilter([]);
+                  setPageNumber(1);
+                }}
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl shadow-sm hover:shadow transition-all"
+              >
+                <RotateCcw className="w-4 h-4" />
+                Reset All Filters
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => GetProductList()}
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 text-sm font-medium rounded-xl transition-all"
+              >
+                <RefreshCw className="w-4 h-4" />
+                Refresh Products
+              </button>
+            )}
+          </div>
         </div>
       ) : (
-        <div className="card mt-4">
-          <div className="p-6 border-b border-gray-200">
-            <div className="flex flex-col sm:flex-row gap-3">
-              <div className="flex-1 max-w-sm">
-                <div className="relative">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
-                  <input
-                    type="text"
-                    placeholder="Search products..."
-                    value={searchTerm}
-                    onChange={(e) => {
-                      setSearchTerm(e.target.value);
-                      setPageNumber(1);
-                    }}
-                    className="w-full pl-10 pr-4 py-2 dark:text-white dark:bg-gray-700 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500  focus:border-transparent text-sm"
-                  />
-                </div>
-              </div>
-
-              <div className="relative w-64">
-                <button
-                  type="button"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white text-left focus:ring-2 focus:ring-blue-500"
-                  onClick={() => setShowDropdown(!showDropdown)}
-                >
-                  {buttonLabel}
-                </button>
-
-                {showDropdown && (
-                  <div className="absolute z-10 w-full mt-1 border border-gray-300 bg-white rounded-lg shadow-lg max-h-60 overflow-y-auto">
-                    <label className="flex items-center px-3 py-2 hover:bg-gray-100 cursor-pointer dark:hover:bg-gray-500">
-                      <input
-                        type="checkbox"
-                        checked={categoryFilter.length === categories.length}
-                        onChange={() => toggleCategory("all")}
-                        className="mr-2"
-                      />
-                      All Catelogs
-                    </label>
-
-                    {categories.map((cat) => (
-                      <label
-                        key={cat.id}
-                        className="flex items-center px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-500 cursor-pointer"
-                      >
-                        <input
-                          type="checkbox"
-                          checked={categoryFilter.includes(cat.id)}
-                          onChange={() => toggleCategory(cat.id)}
-                          className="mr-2"
-                        />
-                        {cat.name}
-                      </label>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* Product Grid */}
-          {loading ? (
-            <div className="flex flex-col items-center justify-center py-10">
-              <div className="animate-spin rounded-full h-10 w-10 border-4 border-blue-500 border-t-transparent"></div>
-              <p className="mt-3 text-gray-600 text-sm">Loading products...</p>
-            </div>
-          ) : products.length === 0 ? (
-            <div className="flex justify-center py-20 text-gray-600 dark:text-gray-300 text-lg">
-              No products available.
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-7">
+        <>
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
               {products.map((product) => {
                 const cartProduct = cartItems.find(
                   (item) => item.productId === product.id,
@@ -386,11 +458,11 @@ const ProductManagement = () => {
                 return (
                   <div
                     key={product.id}
-                    className="group bg-white dark:bg-gray-800 rounded-2xl shadow-md hover:shadow-xl transition-all duration-300 cursor-pointer overflow-hidden border border-gray-100 dark:border-gray-700 hover:border-blue-400"
+                    className="group bg-white dark:bg-gray-800 rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 cursor-pointer overflow-hidden border border-gray-100 dark:border-gray-700 hover:border-blue-400 active:scale-[0.99]"
                   >
                     <div
                       onClick={() => handleCardClick(product)}
-                      className="relative w-full h-60 flex items-center justify-center bg-gray-50 dark:bg-gray-900 overflow-hidden"
+                      className="relative w-full h-44 sm:h-56 flex items-center justify-center bg-gray-50 dark:bg-gray-900 overflow-hidden"
                     >
                       <img
                         src={`${BASE_URL}/${product.images?.[0]?.imageUrl || product.imageUrl}`}
@@ -517,55 +589,56 @@ const ProductManagement = () => {
                 );
               })}
             </div>
-          )}
 
-          {/* Pagination */}
-          {totalPages > 1 && (
-            <div className="flex justify-center mt-10 gap-2">
-              {Array.from({ length: totalPages }, (_, i) => i + 1).map(
-                (page) => (
-                  <button
-                    key={page}
-                    onClick={() => setPageNumber(page)}
-                    className={`px-4 py-2 rounded-full font-medium transition-all ${
-                      page === pageNumber
-                        ? "bg-blue-600 text-white shadow-md"
-                        : "bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-blue-500 hover:text-white"
-                    }`}
-                  >
-                    {page}
-                  </button>
-                ),
-              )}
-            </div>
-          )}
+            {/* Pagination */}
+            {totalPages > 1 && (
+              <div className="flex justify-center mt-10 gap-2">
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map(
+                  (page) => (
+                    <button
+                      key={page}
+                      onClick={() => setPageNumber(page)}
+                      className={`px-4 py-2 rounded-full font-medium transition-all ${
+                        page === pageNumber
+                          ? "bg-blue-600 text-white shadow-md"
+                          : "bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-blue-500 hover:text-white"
+                      }`}
+                    >
+                      {page}
+                    </button>
+                  ),
+                )}
+              </div>
+            )}
+          </>
+        )}
 
-          {/* Detail Modal */}
-          {showDetailModal && selectedProduct && (
-            <div className="fixed inset-0 z-50 flex justify-center items-center bg-black/50">
-              <div className="bg-white rounded-2xl shadow-xl w-full max-w-5xl mx-4 max-h-[90vh] overflow-y-auto animate-fadeIn">
+        {/* Detail Modal */}
+        {showDetailModal && selectedProduct && (
+          <div className="fixed inset-0 z-50 flex justify-center items-center bg-black/50 p-3 sm:p-4">
+            <div className="bg-white dark:bg-gray-800 dark:border dark:border-gray-700 rounded-2xl shadow-xl w-full max-w-5xl max-h-[90vh] overflow-y-auto animate-fadeIn">
                 {/* Header */}
-                <div className="flex justify-between items-center border-b px-6 py-4">
-                  <h2 className="text-xl font-semibold text-gray-800 dark:text-white">
+                <div className="flex justify-between items-center border-b dark:border-gray-700 px-4 sm:px-6 py-3.5 sm:py-4">
+                  <h2 className="text-lg sm:text-xl font-semibold text-gray-800 dark:text-white pr-4 truncate">
                     {selectedProduct.name}
                   </h2>
                   <button
                     onClick={() => setShowDetailModal(false)}
-                    className="text-gray-500 hover:text-gray-700"
+                    className="p-1.5 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-white rounded-lg"
                   >
                     ✕
                   </button>
                 </div>
 
                 {/* Body */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 p-4 sm:p-6">
                   {/* Left Side - Image Preview */}
                   <div className="flex flex-col items-center">
-                    <div className="border rounded-xl bg-gray-100 w-full flex justify-center items-center">
+                    <div className="border dark:border-gray-700 rounded-xl bg-gray-100 dark:bg-gray-900 w-full flex justify-center items-center">
                       <img
                         src={`${BASE_URL}/${mainImage}`}
                         alt={selectedProduct.name}
-                        className="w-full h-80 object-contain rounded-xl p-3 transition-transform duration-300 hover:scale-105"
+                        className="w-full h-56 sm:h-80 object-contain rounded-xl p-3 transition-transform duration-300 hover:scale-105"
                       />
                     </div>
 
@@ -779,8 +852,6 @@ const ProductManagement = () => {
               </div>
             </div>
           )}
-        </div>
-      )}
     </div>
   );
 };

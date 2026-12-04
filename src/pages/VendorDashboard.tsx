@@ -1,3 +1,4 @@
+import BottomNavigation from "../components/layout/BottomNavigation";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   Routes,
@@ -28,6 +29,7 @@ import {
   User2,
   Lock,
   ShoppingCart,
+  XCircle,
 } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
 import { useTheme } from "../contexts/ThemeContext";
@@ -80,7 +82,10 @@ import PieChartSkeleton from "../services/PieChartSkeleton";
 import TableSkeleton from "../services/TableSkeleton";
 import CalendarSkeleton from "../services/Calendar";
 import InvoiceManagement from "../components/admin/JobInvoiceManagment";
-import BottomNavigation from "../components/layout/BottomNavigation";
+import DayPlannerPage from "./DayPlannerPage";
+import { MapContainer, Marker, Popup, TileLayer, useMap } from "react-leaflet";
+import L from "leaflet";
+import SearchControl from "../components/Model/SearchControl";
 
 const locales = { "en-US": enUS };
 
@@ -92,17 +97,69 @@ const localizer = dateFnsLocalizer({
   locales,
 });
 
+const FixMapResize = ({ loading }) => {
+  const map = useMap();
+
+  useEffect(() => {
+    if (!loading) {
+      setTimeout(() => {
+        map.invalidateSize();
+      }, 300);
+    }
+  }, [loading]);
+
+  return null;
+};
+
+
+// ðŸ”´ Critical (Highest)
+const criticalIcon = new L.Icon({
+  iconUrl: "https://maps.google.com/mapfiles/ms/icons/red-dot.png",
+  iconSize: [32, 32],
+});
+
+// ðŸŸ  High
+const highIcon = new L.Icon({
+  iconUrl: "https://maps.google.com/mapfiles/ms/icons/orange-dot.png",
+  iconSize: [32, 32],
+});
+
+// ðŸŸ¡ Medium
+const mediumIcon = new L.Icon({
+  iconUrl: "https://maps.google.com/mapfiles/ms/icons/yellow-dot.png",
+  iconSize: [32, 32],
+});
+
+// ðŸŸ¢ Low
+const lowIcon = new L.Icon({
+  iconUrl: "https://maps.google.com/mapfiles/ms/icons/green-dot.png",
+  iconSize: [32, 32],
+});
+
+
+const MapLoading = () => {
+  return (
+    <div className="h-full w-full flex flex-col items-center justify-center bg-gray-50">
+      <div className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+      <p className="mt-3 text-sm text-gray-500">Loading map data...</p>
+    </div>
+  );
+};
+
 const VendorDashboard = () => {
   const { user, logout } = useAuth();
   const { theme } = useTheme();
   const location = useLocation();
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [notifications, setNotification] = useState([]);
   const profileMenuRef = useRef(null);
   const notificationMenuRef = useRef(null);
   const [loadingSkelton, setLoadingSkelton] = useState(false);
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-
+  const [jobGeos, setJobGeos] = useState([]);
+  const [priorities, setPriorities] = useState<any[]>([]);
+  const [priorityFilter, setPriorityFilter] = useState("");
+  const [loadingMap, setLoadingMap] = useState(false);
   const [open, setOpen] = useState(false);
   const [jobs, setJobs] = useState([]);
   const [jobOptions, setJobOptions] = useState([]);
@@ -112,13 +169,13 @@ const VendorDashboard = () => {
   const [cartOpen, setCartOpen] = useState(false);
   const [cartItems, setCartItems] = useState([]);
   const [hasCartItems, setHasCartItems] = useState(
-    sessionStorage.getItem("cartCount") === "true",
+    localStorage.getItem("cartCount") === "true",
   );
   const [VendorDetail, setVendorDetail] = useState();
 
   useEffect(() => {
     const handleCartUpdate = () => {
-      const updated = sessionStorage.getItem("cartCount") === "true";
+      const updated = localStorage.getItem("cartCount") === "true";
       setHasCartItems(updated);
     };
 
@@ -175,63 +232,63 @@ const VendorDashboard = () => {
       },
     ];
 
-    const weeklyJobsData = [
-      { name: "Mon", completed: 8, inProgress: 3, pending: 2 },
-      { name: "Tue", completed: 12, inProgress: 4, pending: 1 },
-      { name: "Wed", completed: 6, inProgress: 2, pending: 3 },
-      { name: "Thu", completed: 9, inProgress: 5, pending: 2 },
-      { name: "Fri", completed: 11, inProgress: 3, pending: 1 },
-      { name: "Sat", completed: 5, inProgress: 1, pending: 0 },
-      { name: "Sun", completed: 3, inProgress: 2, pending: 1 },
-    ];
+    const getStatusBadge = (status: string) => {
+      const statusConfig = {
+        Active: {
+          color: "bg-green-100 text-green-800",
+          icon: CheckCircle,
+          text: "Active",
+        },
+        Pending: {
+          color: "bg-yellow-100 text-yellow-800",
+          icon: Clock,
+          text: "Pending",
+        },
+        Suspended: {
+          color: "bg-orange-100 text-orange-800",
+          icon: XCircle,
+          text: "Suspended",
+        },
+        Rejected: {
+          color: "bg-red-100 text-red-800",
+          icon: XCircle,
+          text: "Rejected",
+        },
+      } as const;
 
-    const responseTimeData = [
-      { name: "Week 1", time: 1.8 },
-      { name: "Week 2", time: 1.5 },
-      { name: "Week 3", time: 1.3 },
-      { name: "Week 4", time: 1.2 },
-    ];
+      // fallback config if status not matched
+      const config = statusConfig[status as keyof typeof statusConfig] ?? {
+        color: "bg-gray-100 text-gray-800",
+        icon: XCircle,
+        text: status || "Unknown",
+      };
 
-    const jobTypeData = [
-      { name: "Plumbing", value: 45, color: "#3B82F6" },
-      { name: "Electrical", value: 30, color: "#10B981" },
-      { name: "General", value: 25, color: "#F59E0B" },
-    ];
+      const Icon = config.icon;
 
-    const recentJobs = [
-      {
-        id: 1,
-        title: "Pipe leak repair at Building A",
-        location: "Downtown Office Complex",
-        status: "in_progress",
-        technician: "John Smith",
-        priority: "high",
-      },
-      {
-        id: 2,
-        title: "Light fixture installation",
-        location: "123 Main Street",
-        status: "completed",
-        technician: "Sarah Johnson",
-        priority: "medium",
-      },
-      {
-        id: 3,
-        title: "HVAC maintenance check",
-        location: "City Hall",
-        status: "pending",
-        technician: "",
-        priority: "low",
-      },
-      {
-        id: 4,
-        title: "Electrical panel inspection",
-        location: "Public Library",
-        status: "in_progress",
-        technician: "Mike Wilson",
-        priority: "high",
-      },
-    ];
+      return (
+        <span
+          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${config.color}`}
+        >
+          <Icon className="w-3 h-3 mr-1" />
+          {config.text}
+        </span>
+      );
+    };
+
+    const getIconByPriority = (priority) => {
+      switch (priority) {
+        case "Critical":
+          return criticalIcon;
+        case "High":
+          return highIcon;
+        case "Medium":
+          return mediumIcon;
+        case "Low":
+          return lowIcon;
+        default:
+          return lowIcon;
+      }
+    };
     console.log("formData", formData);
 
     useEffect(() => {
@@ -260,27 +317,6 @@ const VendorDashboard = () => {
       };
     }, [userMenuOpen, open]);
 
-    const getStatusBadge = (status: string) => {
-      const statusConfig = {
-        pending: { color: "bg-yellow-100 text-yellow-800", text: "Pending" },
-        InProgress: { color: "bg-blue-100 text-blue-800", text: "In Progress" },
-        Completed: { color: "bg-green-100 text-green-800", text: "Completed" },
-        OnHold: { color: "bg-gray-100 text-gray-800", text: "On Hold" },
-      };
-
-      const config = statusConfig[status as keyof typeof statusConfig] || {
-        color: "bg-gray-100 text-gray-500",
-        text: "Unknown",
-      };
-
-      return (
-        <span
-          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${config.color}`}
-        >
-          {config.text}
-        </span>
-      );
-    };
 
     const getPriorityBadge = (priority: string) => {
       const priorityConfig = {
@@ -323,6 +359,190 @@ const VendorDashboard = () => {
           longitude={Number(selectedJob?.longitude)}
           serviceRadius={Number(selectedJob?.serviceRange * 1000) || 20000}
         />
+
+        <div className="bg-white rounded-2xl shadow-md border border-gray-200 mt-6 overflow-hidden">
+
+          {/* HEADER */}
+          <div className="p-3 border-b border-gray-200 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <h3 className="text-lg font-semibold dark:text-gray-200 text-gray-800">
+              Job Location Overview
+            </h3>
+
+            <div className="flex items-center gap-4">
+              <div className="w-[180px]">
+                <label className="text-xs font-medium dark:text-gray-200 text-gray-500">
+                  Priority
+                </label>
+
+                <select
+                  value={priorityFilter || ""}
+                  onChange={(e) => setPriorityFilter(e.target.value)}
+                  className="mt-1 w-full border dark:bg-gray-800 border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500"
+                >
+                  <option value="">All</option>
+                  {priorities?.map((cat) => (
+                    <option key={cat.id} value={cat.id}>
+                      {cat.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          </div>
+
+          {/* BODY */}
+          <div className="relative h-[500px] w-full">
+
+            {/* âœ… MAP ALWAYS RENDER */}
+            <MapContainer
+              center={[20, 0]}   // ðŸŒ center of world
+              zoom={2}           // ðŸŒ full world view
+              minZoom={2}
+
+              className="h-full w-full dark:bg-slate-900"
+            >
+              <FixMapResize loading={loadingMap} />
+              <TileLayer url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}" />
+
+              {/* ðŸ·ï¸ Labels */}
+              <TileLayer url="https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}" />
+
+              <SearchControl />
+
+              {jobGeos?.map((job) => (
+                <Marker
+                  key={job.jobNumber}
+                  position={[job.latitude, job.longitude]}
+                  icon={getIconByPriority(job.priorityName)}
+                >
+                  <Popup>
+                    <div className="w-[280px] text-sm font-medium">
+
+                      {/* HEADER */}
+                      <div className="mb-2">
+                        <h3 className="font-semibold dark:text-gray-900 text-base leading-tight">
+                          {job.title}
+                        </h3>
+
+                        <p className="text-gray-500 text-xs mt-1 flex items-center gap-1">
+                          ðŸ“ {job.location || "N/A"}
+                        </p>
+                      </div>
+
+                      {/* DESCRIPTION */}
+                      <p className="text-gray-600 text-xs leading-relaxed line-clamp-3 mb-3">
+                        {job?.description || "No description available"}
+                      </p>
+
+                      {/* TAGS */}
+                      <div className="flex flex-wrap gap-2 mb-3">
+                        <span
+                          className={`text-[11px] px-2 py-[3px] rounded-full font-semibold tracking-wide
+        ${job.priorityName === "Critical"
+                              ? "bg-red-100 text-red-700"
+                              : job.priorityName === "High"
+                                ? "bg-orange-100 text-orange-700"
+                                : job.priorityName === "Medium"
+                                  ? "bg-yellow-100 text-yellow-700"
+                                  : "bg-green-100 text-green-700"
+                            }`}
+                        >
+                          {job.priorityName || "N/A"}
+                        </span>
+
+                        <span className="text-[11px] px-2 py-[3px] rounded-full bg-blue-100 text-blue-700 font-semibold">
+                          {job.statusName || "N/A"}
+                        </span>
+
+                        <span className="text-[11px] px-2 py-[3px] rounded-full bg-purple-100 text-purple-700 font-semibold">
+                          {job.categoryName || "Uncategorized"}
+                        </span>
+                      </div>
+
+                      {/* DIVIDER */}
+                      <div className="border-t border-gray-200 my-2"></div>
+
+                      {/* DETAILS */}
+                      <div className="text-xs text-gray-700 space-y-1">
+
+                        {(job.clientName || job.customerName) && (
+                          <p className="flex justify-between">
+                            <span className="text-gray-500">Requester</span>
+                            <span className="font-medium text-gray-800 truncate max-w-[140px] text-right">
+                              {job.clientName || job.customerName}
+                            </span>
+                          </p>
+                        )}
+
+                        {job.vendorName && (
+                          <p className="flex justify-between">
+                            <span className="text-gray-500">Vendor</span>
+                            <span className="font-medium text-gray-800 truncate max-w-[140px] text-right">
+                              {job.vendorName}
+                            </span>
+                          </p>
+                        )}
+
+                        {job.assignedUserName && (
+                          <p className="flex justify-between">
+                            <span className="text-gray-500">Assigned</span>
+                            <span className="font-medium text-gray-800 truncate max-w-[140px] text-right">
+                              {job.assignedUserName}
+                            </span>
+                          </p>
+                        )}
+
+                        {job.branchName && (
+                          <p className="flex justify-between">
+                            <span className="text-gray-500">Branch</span>
+                            <span className="font-medium text-gray-800 truncate max-w-[140px] text-right">
+                              {job.branchName}
+                            </span>
+                          </p>
+                        )}
+
+                        {job.teamName && (
+                          <p className="flex justify-between">
+                            <span className="text-gray-500">Team</span>
+                            <span className="font-medium text-gray-800 truncate max-w-[140px] text-right">
+                              {job.teamName}
+                            </span>
+                          </p>
+                        )}
+
+                      </div>
+
+                      {/* FOOTER */}
+                      <div className="mt-3 pt-2 border-t text-[11px] text-gray-400 flex justify-between items-center">
+                        <span>#{job.jobNumber}</span>
+
+                        {/* OPTIONAL ACTION */}
+
+                      </div>
+
+                    </div>
+                  </Popup>
+                </Marker>
+              ))}
+            </MapContainer>
+
+            {/* âœ… LOADER OVERLAY */}
+            {loadingMap && (
+              <div className="absolute inset-0 bg-white/70 dark:bg-black/60 flex items-center justify-center z-[1000]">
+                <MapLoading />
+              </div>
+            )}
+
+            {/* âœ… EMPTY STATE */}
+            {!loadingSkelton && jobGeos?.length === 0 && (
+              <div className="absolute inset-0 flex items-center justify-center text-gray-500 dark:text-gray-200 z-[500]">
+                No  locations wise jobs found
+              </div>
+            )}
+
+          </div>
+        </div>
+
         {/* Stats Grid */}
         {loadingSkelton ? (
           <StatsSkeleton />
@@ -348,11 +568,10 @@ const VendorDashboard = () => {
                         {stat.value}
                       </p>
                       <p
-                        className={`ml-2 text-sm font-medium ${
-                          stat.changeType === "increase"
-                            ? "text-green-600"
-                            : "text-red-600"
-                        }`}
+                        className={`ml-2 text-sm font-medium ${stat.changeType === "increase"
+                          ? "text-green-600"
+                          : "text-red-600"
+                          }`}
                       >
                         {stat.change}
                       </p>
@@ -364,18 +583,30 @@ const VendorDashboard = () => {
           </div>
         )}
 
-        {/* Charts Section */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-4">
           {/* Weekly Jobs Chart */}
           {loadingSkelton ? (
             <ChartSkeleton />
+          ) : !VendorDetail?.weeklyJobStatus?.length ? (
+            <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
+              <h3 className="text-lg font-semibold text-gray-900 mb-4">
+                Weekly Job Status
+              </h3>
+
+              <div className="h-[300px] flex flex-col items-center justify-center text-center bg-gray-50 rounded-xl border border-dashed border-gray-300">
+                <p className="text-sm font-semibold text-gray-700">No Data Available</p>
+                <p className="text-xs text-gray-500 mt-1">
+                  Weekly job records not found.
+                </p>
+              </div>
+            </div>
           ) : (
             <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
               <h3 className="text-lg font-semibold text-gray-900 mb-4">
                 Weekly Job Status
               </h3>
               <ResponsiveContainer width="100%" height={300}>
-                <BarChart data={VendorDetail?.weeklyJobStatus}>
+                <BarChart data={VendorDetail?.weeklyJobStatus || []}>
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis dataKey="name" />
                   <YAxis />
@@ -391,13 +622,26 @@ const VendorDashboard = () => {
           {/* Response Time Trend */}
           {loadingSkelton ? (
             <PieChartSkeleton />
+          ) : !VendorDetail?.responseTimeTrend?.length ? (
+            <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
+              <h3 className="text-lg font-semibold text-gray-900 mb-4">
+                Response Time Trend
+              </h3>
+
+              <div className="h-[300px] flex flex-col items-center justify-center text-center bg-gray-50 rounded-xl border border-dashed border-gray-300">
+                <p className="text-sm font-semibold text-gray-700">No Data Available</p>
+                <p className="text-xs text-gray-500 mt-1">
+                  Response time records not found.
+                </p>
+              </div>
+            </div>
           ) : (
             <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
               <h3 className="text-lg font-semibold text-gray-900 mb-4">
                 Response Time Trend
               </h3>
               <ResponsiveContainer width="100%" height={300}>
-                <LineChart data={VendorDetail?.responseTimeTrend}>
+                <LineChart data={VendorDetail?.responseTimeTrend || []}>
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis dataKey="name" />
                   <YAxis />
@@ -414,112 +658,9 @@ const VendorDashboard = () => {
           )}
         </div>
 
-        {/* Job Type Distribution & Team Performance */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-4">
-          {/* Job Type Distribution */}
-          {loadingSkelton ? (
-            <TableSkeleton />
-          ) : (
-            <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">
-                Job Type Distribution
-              </h3>
-              <ResponsiveContainer width="100%" height={300}>
-                <PieChart>
-                  <Pie
-                    data={VendorDetail?.jobTypeDistribution}
-                    cx="50%"
-                    cy="50%"
-                    labelLine={false}
-                    label={({ name, percent }) =>
-                      `${name}: ${(percent * 100).toFixed(0)}%`
-                    }
-                    outerRadius={80}
-                    fill="#8884d8"
-                    dataKey="value"
-                  >
-                    {jobTypeData.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={entry.color} />
-                    ))}
-                  </Pie>
-                  <Tooltip />
-                </PieChart>
-              </ResponsiveContainer>
-            </div>
-          )}
-
-          {/* Team Performance Summary */}
-          {loadingSkelton ? (
-            <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-6 border border-gray-200 dark:border-gray-700 animate-pulse">
-              {/* Title */}
-              <div className="h-5 w-40 bg-gray-200 dark:bg-gray-700 rounded mb-6" />
-
-              <div className="space-y-4">
-                {/* Jobs Completed Card */}
-                <div className="flex items-center justify-between p-4 bg-gray-100 dark:bg-gray-700/40 rounded-lg">
-                  <div className="space-y-2">
-                    <div className="h-4 w-48 bg-gray-200 dark:bg-gray-600 rounded" />
-                    <div className="h-3 w-32 bg-gray-200 dark:bg-gray-600 rounded" />
-                  </div>
-                  <div className="h-8 w-14 bg-gray-200 dark:bg-gray-600 rounded" />
-                </div>
-
-                {/* Customer Satisfaction Card */}
-                <div className="flex items-center justify-between p-4 bg-gray-100 dark:bg-gray-700/40 rounded-lg">
-                  <div className="space-y-2">
-                    <div className="h-4 w-44 bg-gray-200 dark:bg-gray-600 rounded" />
-                    <div className="h-3 w-28 bg-gray-200 dark:bg-gray-600 rounded" />
-                  </div>
-                  <div className="h-8 w-14 bg-gray-200 dark:bg-gray-600 rounded" />
-                </div>
-              </div>
-            </div>
-          ) : (
-            <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-6 border border-gray-200 dark:border-gray-700">
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-                Team Performance
-              </h3>
-              <div className="space-y-4">
-                <div className="flex items-center justify-between p-4 bg-green-50 dark:bg-green-900/20 rounded-lg">
-                  <div>
-                    <p className="font-medium text-gray-900 dark:text-white">
-                      Jobs Completed This Month
-                    </p>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">
-                      Target: {VendorDetail?.teamPerformance?.monthlyTarget}{" "}
-                      jobs
-                    </p>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-2xl font-bold text-green-600 dark:text-green-400">
-                      {VendorDetail?.teamPerformance?.jobsCompletedThisMonth}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-between p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
-                  <div>
-                    <p className="font-medium text-gray-900 dark:text-white">
-                      Customer Satisfaction
-                    </p>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">
-                      Based on {VendorDetail?.teamPerformance?.ratingCount}{" "}
-                      reviews
-                    </p>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">
-                      {VendorDetail?.teamPerformance?.customerRating}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
 
         {loadingSkelton ? (
-          <TableSkeleton />
+          <CalendarSkeleton />
         ) : (
           <div className="bg-white rounded-xl shadow-sm border border-gray-200 mt-4">
             <div className="p-6 border-b border-gray-200">
@@ -531,7 +672,7 @@ const VendorDashboard = () => {
                   to="/vendor/Schedule"
                   className="text-sm text-green-600 hover:text-green-700 font-medium"
                 >
-                  View all →
+                  View all â†’
                 </Link>
               </div>
             </div>
@@ -547,13 +688,13 @@ const VendorDashboard = () => {
                   endAccessor="end"
                   style={{ height: 500 }}
                   className={`
-      rounded-lg text-gray-900 dark:text-white
-      dark:[&_.rbc-toolbar]:bg-gray-800
-      dark:[&_.rbc-toolbar]:text-white
-      dark:[&_.rbc-time-view]:bg-gray-800
-      dark:[&_.rbc-month-view]:bg-gray-800
-      dark:[&_.rbc-day-bg]:bg-gray-800
-    `}
+        rounded-lg text-gray-900 dark:text-white
+        dark:[&_.rbc-toolbar]:bg-gray-800
+        dark:[&_.rbc-toolbar]:text-white
+        dark:[&_.rbc-time-view]:bg-gray-800
+        dark:[&_.rbc-month-view]:bg-gray-800
+        dark:[&_.rbc-day-bg]:bg-gray-800
+      `}
                   selectable
                   onSelectEvent={(event) => handleEventClick(event)}
                   onSelectSlot={(slotInfo) => handleSlotSelect(slotInfo)}
@@ -614,24 +755,24 @@ const VendorDashboard = () => {
                         <div className="space-x-2">
                           <button
                             className="px-3 py-1 rounded-md text-sm font-medium 
-                         bg-gray-200 text-gray-800 hover:bg-gray-300 
-                         dark:bg-gray-800 dark:text-white dark:hover:bg-gray-600"
+                          bg-gray-200 text-gray-800 hover:bg-gray-300 
+                          dark:bg-gray-800 dark:text-white dark:hover:bg-gray-600"
                             onClick={() => toolbarProps.onNavigate("TODAY")}
                           >
                             Today
                           </button>
                           <button
                             className="px-3 py-1 rounded-md text-sm font-medium 
-                         bg-gray-200 text-gray-800 hover:bg-gray-300 
-                         dark:bg-gray-800 dark:text-white dark:hover:bg-gray-600"
+                          bg-gray-200 text-gray-800 hover:bg-gray-300 
+                          dark:bg-gray-800 dark:text-white dark:hover:bg-gray-600"
                             onClick={() => toolbarProps.onNavigate("PREV")}
                           >
                             Back
                           </button>
                           <button
                             className="px-3 py-1 rounded-md text-sm font-medium 
-                         bg-gray-200 text-gray-800 hover:bg-gray-300 
-                         dark:bg-gray-800 dark:text-white dark:hover:bg-gray-600"
+                          bg-gray-200 text-gray-800 hover:bg-gray-300 
+                          dark:bg-gray-800 dark:text-white dark:hover:bg-gray-600"
                             onClick={() => toolbarProps.onNavigate("NEXT")}
                           >
                             Next
@@ -648,11 +789,11 @@ const VendorDashboard = () => {
                               key={view}
                               onClick={() => toolbarProps.onView(view)}
                               className={`px-3 py-1 rounded-md text-sm font-medium
-                  bg-gray-200 text-gray-800 hover:bg-gray-300
-                  dark:bg-gray-800 dark:text-white dark:hover:bg-gray-600
-                  ${toolbarProps.view === view ? "ring-2 ring-blue-400 dark:ring-blue-300" : ""}`}
+                    bg-gray-200 text-gray-800 hover:bg-gray-300
+                    dark:bg-gray-800 dark:text-white dark:hover:bg-gray-600
+                    ${toolbarProps.view === view ? "ring-2 ring-blue-400 dark:ring-blue-300" : ""}`}
                             >
-                              {view.charAt(0).toUpperCase() + view.slice(1)}
+                              {view ? view.charAt(0).toUpperCase() + view.slice(1) : ""}
                             </button>
                           ))}
                         </div>
@@ -677,7 +818,7 @@ const VendorDashboard = () => {
         )}
         {/* Recent Jobs */}
         {loadingSkelton ? (
-          <CalendarSkeleton />
+          <TableSkeleton />
         ) : (
           <div className="bg-white rounded-xl shadow-sm border border-gray-200 mt-4">
             <div className="p-6 border-b border-gray-200">
@@ -685,82 +826,132 @@ const VendorDashboard = () => {
                 <h3 className="text-lg font-semibold text-gray-900">
                   Recent Jobs
                 </h3>
-                <Link
+                {notifications?.length > 0 && <Link
                   to="/vendor/jobs"
                   className="text-sm text-green-600 hover:text-green-700 font-medium"
                 >
-                  View all →
-                </Link>
+                  View all â†’
+                </Link>}
               </div>
             </div>
-            <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-gray-200">
-                <thead className="bg-gray-50">
-                  <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Job Details
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Location
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Technician
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Priority
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Status
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="bg-white divide-y divide-gray-200 ">
+            {notifications?.length > 0 ? (
+              <>
+                <div className="block md:hidden divide-y divide-gray-100 dark:divide-gray-700">
                   {notifications?.slice(0, 5).map((job) => (
-                    <tr
-                      key={job.id}
-                      className="hover:bg-gray-50 dark:hover:bg-gray-600"
-                    >
-                      <td className="px-6 py-4">
-                        <div>
-                          <div className="text-sm font-medium text-gray-900">
+                    <div key={job.id} className="p-4 space-y-2.5">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="text-sm font-semibold text-gray-900 dark:text-white leading-snug">
                             {job.title}
                           </div>
-                          <div className="text-xs text-gray-500">
+                          <div className="text-xs text-gray-500 mt-0.5">
                             Job #{job.id}
                           </div>
                         </div>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="flex items-center text-sm text-gray-900">
-                          <MapPin
-                            onClick={() => {
-                              setIsViewOpen(true);
-                              setSelectedJob(job);
-                            }}
-                            className="w-4 h-4 mr-2 text-blue-500 cursor-pointer"
-                          />
-                          <span
-                            className="max-w-[150px] truncate block"
-                            title={job.location} // shows full text on hover
-                          >
-                            {job.location}
-                          </span>
+                        <div className="flex flex-col items-end gap-1 shrink-0">
+                          {getStatusBadge(job.statusName)}
+                          {getPriorityBadge(job.priorityName)}
                         </div>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                        {job.technician || "N/A"}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        {getPriorityBadge(job.priorityName)}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        {getStatusBadge(job.statusName)}
-                      </td>
-                    </tr>
+                      </div>
+                      <div className="flex items-center justify-between gap-2 text-xs text-gray-600 dark:text-gray-300">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setIsViewOpen(true);
+                            setSelectedJob(job);
+                          }}
+                          className="flex items-center gap-1.5 min-w-0 text-left"
+                        >
+                          <MapPin className="w-3.5 h-3.5 text-blue-500 shrink-0" />
+                          <span className="truncate">{job.location || "N/A"}</span>
+                        </button>
+                        <span className="shrink-0 text-gray-500">{job.technician || "N/A"}</span>
+                      </div>
+                    </div>
                   ))}
-                </tbody>
-              </table>
-            </div>
+                </div>
+                <div className="hidden md:block overflow-x-auto">
+                  <table className="min-w-full divide-y divide-gray-200">
+                    <thead className="bg-gray-50">
+                      <tr>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          Job Details
+                        </th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          Location
+                        </th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          Technician
+                        </th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          Priority
+                        </th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          Status
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="bg-white divide-y divide-gray-200 ">
+                      {notifications?.slice(0, 5).map((job) => (
+                        <tr
+                          key={job.id}
+                          className="hover:bg-gray-50 dark:hover:bg-gray-600"
+                        >
+                          <td className="px-6 py-4">
+                            <div>
+                              <div className="text-sm font-medium text-gray-900">
+                                {job.title}
+                              </div>
+                              <div className="text-xs text-gray-500">
+                                Job #{job.id}
+                              </div>
+                            </div>
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            <div className="flex items-center text-sm text-gray-900">
+                              <MapPin
+                                onClick={() => {
+                                  setIsViewOpen(true);
+                                  setSelectedJob(job);
+                                }}
+                                className="w-4 h-4 mr-2 text-blue-500 cursor-pointer"
+                              />
+                              <span
+                                className="max-w-[150px] truncate block"
+                                title={job.location}
+                              >
+                                {job.location}
+                              </span>
+                            </div>
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                            {job.technician || "N/A"}
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            {getPriorityBadge(job.priorityName)}
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            {getStatusBadge(job.statusName)}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
+            ) : <div className="p-10 flex flex-col items-center justify-center text-center">
+              <div className="h-12 w-12 rounded-full bg-gray-100 flex items-center justify-center text-gray-400 text-xl">
+                ðŸ’¼
+              </div>
+
+              <p className="mt-3 text-sm font-semibold text-gray-700">
+                No jobs found
+              </p>
+
+              <p className="text-xs text-gray-400 mt-1">
+                Recent jobs will appear here
+              </p>
+            </div>}
           </div>
         )}
 
@@ -828,7 +1019,7 @@ const VendorDashboard = () => {
   };
 
   const menus = roleSidebarConfig[user?.userRoleName] || [];
-  const existingUser = JSON.parse(sessionStorage.getItem("userData")) || {};
+  const existingUser = JSON.parse(localStorage.getItem("userData")) || {};
 
   const handleEventClick = (event) => {
     setFormData({
@@ -860,6 +1051,23 @@ const VendorDashboard = () => {
       console.error("Error fetching job list:", error.message || error);
     } finally {
       setLoadingSkelton(false);
+    }
+  };
+
+  const GetJobGEOList = async (Search?: string) => {
+    setLoadingMap(true)
+    try {
+      const filters: any = {};
+      if (Search?.trim()) filters.Search = Search.trim();
+      filters.Priority = priorityFilter;
+      const response = await apiService.getJobGeos(filters);
+      // Ensure calendar has correct format
+      setJobGeos(response?.data || []); // dropdown
+    } catch (error: any) {
+      console.error("Error fetching job list:", error.message || error);
+    } finally {
+      setLoadingMap(false)
+
     }
   };
 
@@ -919,8 +1127,8 @@ const VendorDashboard = () => {
       const response = await apiService.AddToCartProductList();
       setCartItems(response?.data || []); // dropdown
 
-      sessionStorage.setItem("cartCount", "false");
-      // ✅ Notify other components
+      localStorage.setItem("cartCount", "false");
+      // âœ… Notify other components
       window.dispatchEvent(new Event("cartUpdated"));
       // Ensure calendar has correct format
     } catch (error: any) {
@@ -928,10 +1136,30 @@ const VendorDashboard = () => {
     }
   };
 
+  const GetJobprioritiesList = async () => {
+    try {
+      const response = await apiService.getJobpriorities();
+      console.log("User List:", response?.data);
+      setPriorities(response);
+      return response;
+    } catch (error) {
+      console.error("Error fetching user list:", error.message || error);
+      return null;
+    }
+  };
+
+  useEffect(() => {
+
+    GetJobGEOList()
+
+  }, [priorityFilter]);
+
+
   useLayoutEffect(() => {
     GetScheduleJobList();
     GetJobList();
     GetVendorDetail();
+    GetJobprioritiesList()
   }, []);
 
   useEffect(() => {
@@ -945,7 +1173,10 @@ const VendorDashboard = () => {
   return (
     <div className="flex min-h-screen bg-gray-50">
       {/* Mobile sidebar backdrop */}
+
       {/* Sidebar */}
+      <BottomNavigation role={"VendorAdmin"} />
+      <Sidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
 
       {open && (
         <div className="absolute right-0 mt-14 mr-4 w-96 bg-white dark:bg-gray-900 shadow-2xl rounded-2xl border border-gray-100 dark:border-gray-700 z-50 overflow-hidden transition-all duration-200">
@@ -1052,7 +1283,7 @@ const VendorDashboard = () => {
                 }}
                 className="text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
               >
-                ✕
+                âœ•
               </button>
             </div>
 
@@ -1160,7 +1391,7 @@ const VendorDashboard = () => {
         <Header sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
 
         {/* Page content */}
-        <main className="p-4 lg:p-6 min-w-0 bg-gray-50 dark:bg-gray-900 custom:bg-custom-background min-h-screen">
+        <main className="p-3 sm:p-4 lg:p-6 pb-28 lg:pb-6 min-w-0 overflow-x-hidden bg-gray-50 dark:bg-gray-900 custom:bg-custom-background min-h-screen">
           <Routes>
             <Route path="/" element={<DashboardHome />} />
             <Route path="/client" element={<ClientManagement />} />
@@ -1172,6 +1403,22 @@ const VendorDashboard = () => {
             <Route path="/logs" element={<VendorLogs />} />
             <Route path="/settings" element={<VendorSettings />} />
             <Route path="/schedule" element={<ScheduleJobDashboard />} />
+            <Route
+              path="/day-planner"
+              element={
+                <DayPlannerPage
+                  vendorId={
+                    user?.vendorId ||
+                    user?.id ||
+                    user?.userId ||
+                    storedUser?.vendorId ||
+                    storedUser?.id ||
+                    storedUser?.userId
+                  }
+                  hideVendorFilter={true}
+                />
+              }
+            />
             <Route path="/product" element={<ProductManagement />} />
             <Route path="/cart" element={<ShopCartSidebar />} />
             <Route path="/support" element={<SupportManagement />} />
@@ -1181,12 +1428,11 @@ const VendorDashboard = () => {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </main>
-        <BottomNavigation role={"VendorAdmin"} />
-              <Sidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
-
+        <PrivateFooter />
       </div>
     </div>
   );
 };
 
 export default VendorDashboard;
+

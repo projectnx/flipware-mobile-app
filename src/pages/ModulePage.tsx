@@ -137,38 +137,67 @@ const ModuleStatsTabs = ({ moduleId }) => {
       : "grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5";
 
 
-  return (
-   <div>
-  {loading || !stats ? (
-    <StatsSkeleton count={5} />
-  ) : (
-    <div
-      className={`
-        grid grid-cols-1
-        sm:grid-cols-2
-        lg:grid-cols-3
-        xl:${dynamicCols}
-        gap-4 sm:gap-5 lg:gap-6
-        mt-4
-      `}
-    >
-      {filteredStatConfig[moduleIdMap[moduleId]].map(
-        ({ title, key, icon, bg, color }) => (
-          <StatsCard
-            key={key}
-            icon={icon}
-            title={title}
-            value={stats[moduleIdMap[moduleId]][key] ?? 0}
-            bgColor={bg}
-            iconColor={color}
-          />
-        )
-      )}
-    </div>
-  )}
-</div>
+return (
+  <div className="">
+    {loading || !stats ? (
+      <StatsSkeleton count={6} />
+    ) : (
+      <div
+        className="
+          bg-white
+          rounded-[32px]
+          p-4
+          border border-gray-100
+        "
+      >
+        {/* Header */}
+        <div className="flex items-start justify-between mb-5">
+          <div>
+            <h2 className="text-[18px] font-bold text-gray-900">
+              Overview
+            </h2>
 
-  );
+            <p className="text-xs text-gray-500 mt-1">
+              Module statistics
+            </p>
+          </div>
+
+          <div
+            className="
+              bg-white
+              px-3
+              py-1.5
+              rounded-full
+              text-[11px]
+              font-semibold
+              text-green-600
+              shadow-sm
+            "
+          >
+            ● Live
+          </div>
+        </div>
+
+        {/* Better Android Grid */}
+        <div className="grid grid-cols-2 gap-3">
+          {filteredStatConfig[moduleIdMap[moduleId]].map(
+            ({ title, key, icon, bg, color }) => (
+              <StatsCard
+                key={key}
+                icon={icon}
+                title={title}
+                value={stats[moduleIdMap[moduleId]][key] ?? 0}
+                iconBg={bg}
+                iconColor={color}
+              />
+            )
+          )}
+        </div>
+      </div>
+    )}
+  </div>
+);
+
 };
 
 export default ModuleStatsTabs;

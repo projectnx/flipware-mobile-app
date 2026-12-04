@@ -1,7 +1,7 @@
 export const InvoiceViewSkeleton = () => {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-      <div className="bg-white w-full max-w-4xl rounded-2xl shadow-2xl overflow-hidden animate-pulse">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-sm sm:items-center sm:p-4">
+      <div className="max-h-[92dvh] w-full max-w-4xl animate-pulse overflow-hidden rounded-t-[28px] bg-white shadow-2xl sm:rounded-3xl">
 
         {/* Header Skeleton */}
         <div className="px-6 py-4 border-b bg-gray-50 flex justify-between">

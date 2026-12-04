@@ -177,6 +177,173 @@ export const getLocalDateTime =  (utcValue) => {
       },
     ];
 
+export const getUserAddons = (currentUser: any): any[] => {
+  let rawAddons =
+    currentUser?.customerAddonSubscriptions ||
+    currentUser?.customerAddons ||
+    currentUser?.addons ||
+    currentUser?.modules ||
+    currentUser?.subscriptionPlanModules ||
+    currentUser?.moduleTypes;
 
+  if (!rawAddons) {
+    try {
+      const rawUser = localStorage.getItem("userData");
+      if (rawUser) {
+        const parsed = JSON.parse(rawUser);
+        rawAddons =
+          parsed?.customerAddonSubscriptions ||
+          parsed?.customerAddons ||
+          parsed?.addons ||
+          parsed?.modules ||
+          parsed?.subscriptionPlanModules ||
+          parsed?.moduleTypes;
 
-  
+        if (!rawAddons && (parsed?.moduleType === 13 || parsed?.moduleType === "13")) {
+          rawAddons = [{ moduleType: 13 }];
+        }
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  if (!rawAddons && (currentUser?.moduleType === 13 || currentUser?.moduleType === "13")) {
+    rawAddons = [{ moduleType: 13 }];
+  }
+
+  return Array.isArray(rawAddons)
+    ? rawAddons
+    : typeof rawAddons === "string"
+      ? (() => {
+        try {
+          return JSON.parse(rawAddons);
+        } catch {
+          return [];
+        }
+      })()
+      : [];
+};
+
+// Helper to check if a specific moduleType or add-on is active/enrolled in customerAddonSubscriptions
+export const isModuleActive = (
+  addons: any[] | undefined,
+  targetTypeOrTypes?: number | number[] | string,
+  itemName?: string,
+): boolean => {
+  if (!addons || !Array.isArray(addons) || addons.length === 0) return false;
+
+  const targetTypes: number[] = Array.isArray(targetTypeOrTypes)
+    ? targetTypeOrTypes.map(Number)
+    : typeof targetTypeOrTypes === "number"
+      ? [targetTypeOrTypes]
+      : [];
+
+  const targetStr =
+    typeof targetTypeOrTypes === "string"
+      ? targetTypeOrTypes.toLowerCase().trim()
+      : (itemName || "").toLowerCase().trim();
+
+  return addons.some((addon: any) => {
+    if (!addon) return false;
+
+    // Primitive number or string check (e.g. [13] or ["13"])
+    if (typeof addon === "number" || typeof addon === "string") {
+      const num = Number(addon);
+      if (!isNaN(num) && targetTypes.includes(num)) return true;
+    }
+
+    // Extract moduleType from any known property
+    const currentType = Number(
+      addon.moduleType ??
+      addon.subscriptionPlanModule?.moduleType ??
+      addon.module?.moduleType ??
+      addon.settingModuleTypeId ??
+      addon.moduleId ??
+      addon.moduleTypeId ??
+      addon.subscriptionPlanModuleId ??
+      addon.subscriptionPlanModule?.settingModuleTypeId
+    );
+    const addonName = (
+      addon.moduleName ||
+      addon.name ||
+      addon.title ||
+      addon.subscriptionPlanModule?.name ||
+      ""
+    ).toLowerCase();
+
+    // Check if subscription is explicitly cancelled or terminated
+    const subStatus = addon.subscriptionStatus;
+    const st = addon.status;
+    const isCancelled =
+      subStatus === 3 ||
+      subStatus === "3" ||
+      st === 3 ||
+      st === "3" ||
+      subStatus === "Cancelled" ||
+      subStatus === "cancelled" ||
+      st === "Cancelled" ||
+      st === "cancelled" ||
+      st === "Terminated" ||
+      st === "terminated" ||
+      st === "Expired" ||
+      st === "expired";
+
+    if (isCancelled) return false;
+
+    // SLA special match (moduleType 13 or name includes 'sla'):
+    // Active or Paused, show SLA if enrolled in customer add-ons
+    const isTargetSla = targetTypes.includes(13) || targetStr.includes("sla");
+    const isAddonSla = currentType === 13 || addonName.includes("sla");
+    if (isTargetSla && isAddonSla) {
+      return true;
+    }
+
+    // PMS / Project special match (moduleType 2 or name includes 'pms' or 'project')
+    const isTargetPms = targetTypes.includes(2) || targetStr.includes("pms") || targetStr.includes("project");
+    const isAddonPms = currentType === 2 || addonName.includes("pms") || addonName.includes("project");
+    if (isTargetPms && isAddonPms) {
+      return true;
+    }
+
+    // Check by numeric moduleType
+    if (!isNaN(currentType) && targetTypes.length > 0 && targetTypes.includes(currentType)) {
+      return true;
+    }
+
+    // Active (1) or Paused (2) subscriptions are available to access features
+    const isAvailable =
+      addon.subscriptionStatus === 1 ||
+      addon.subscriptionStatus === "1" ||
+      addon.subscriptionStatus === 2 ||
+      addon.subscriptionStatus === "2" ||
+      addon.subscriptionStatus === "Active" ||
+      addon.subscriptionStatus === "active" ||
+      addon.subscriptionStatus === "Paused" ||
+      addon.subscriptionStatus === "paused" ||
+      addon.status === 1 ||
+      addon.status === "1" ||
+      addon.status === 2 ||
+      addon.status === "2" ||
+      addon.status === "Active" ||
+      addon.status === "active" ||
+      addon.status === "Paused" ||
+      addon.status === "paused" ||
+      addon.isActive === true ||
+      addon.isActive === 1 ||
+      addon.isActive === "true" ||
+      addon.isActive === "1" ||
+      addon.isPaused === true ||
+      addon.isPaused === 1 ||
+      (addon.subscriptionStatus === undefined && addon.status === undefined && addon.isActive === undefined);
+
+    if (!isAvailable) return false;
+
+    // String name match fallback ONLY if no numeric targetTypes were requested
+    if (targetTypes.length === 0 && targetStr && addonName.includes(targetStr)) {
+      return true;
+    }
+
+    return false;
+  });
+};

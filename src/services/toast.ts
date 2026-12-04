@@ -1,51 +1,95 @@
-// src/utils/toastService.ts
+// src/services/toast.ts
 import { toast, ToastOptions } from "react-toastify";
 
-const isMobile = window.innerWidth < 640;
+// Track recent toast timestamps and messages to prevent duplicate/multi error toasts
+const recentToasts = new Map<string, number>();
+const DEDUPE_COOLDOWN_MS = 2500; // 2.5 seconds cooldown for identical messages
 
-const baseOptions: ToastOptions = {
-  position: isMobile ? "top-center" : "top-right",
-  autoClose: isMobile ? 2200 : 3000,
-  hideProgressBar: true,
-  closeOnClick: true,
-  pauseOnHover: false,
-  draggable: false,
-  className:
-    "rounded-xl px-4 py-2 text-sm shadow-lg flex items-center gap-2 max-w-[90vw]",
+const isDuplicate = (message: string, toastId?: string): boolean => {
+  if (!message) return true;
+  const key = toastId || message;
+
+  // If the toast is currently active in react-toastify, it's a duplicate
+  if (toast.isActive(key)) {
+    return true;
+  }
+
+  // If identical message was triggered within cooldown period, it's a duplicate
+  const now = Date.now();
+  const lastTime = recentToasts.get(key);
+  if (lastTime && now - lastTime < DEDUPE_COOLDOWN_MS) {
+    return true;
+  }
+
+  recentToasts.set(key, now);
+  // Clean up old entries
+  if (recentToasts.size > 50) {
+    recentToasts.forEach((time, k) => {
+      if (now - time > DEDUPE_COOLDOWN_MS * 2) {
+        recentToasts.delete(k);
+      }
+    });
+  }
+
+  return false;
 };
 
-export const showSuccess = (message: string) => {
+const getDefaultPosition = () =>
+  typeof window !== "undefined" && window.innerWidth < 640
+    ? "top-center"
+    : "top-right";
+
+export const showSuccess = (message: string, options?: ToastOptions) => {
+  const toastId = (options?.toastId as string) || message;
+  if (isDuplicate(message, toastId)) return;
+
   toast.success(message, {
-    ...baseOptions,
-    className:
-      baseOptions.className +
-      " bg-emerald-600 text-white",
+    toastId,
+    position: getDefaultPosition(),
+    autoClose: 2600,
+    hideProgressBar: true,
+    ...options,
   });
 };
 
-export const showError = (message: string) => {
+export const showError = (message: string, options?: ToastOptions) => {
+  if (!message) return;
+  const toastId = (options?.toastId as string) || message;
+  if (isDuplicate(message, toastId)) return;
+
   toast.error(message, {
-    ...baseOptions,
-    className:
-      baseOptions.className +
-      " bg-red-600 text-white",
+    toastId,
+    position: getDefaultPosition(),
+    autoClose: 2800,
+    hideProgressBar: true,
+    ...options,
   });
 };
 
-export const showWarning = (message: string) => {
+export const showWarning = (message: string, options?: ToastOptions) => {
+  if (!message) return;
+  const toastId = (options?.toastId as string) || message;
+  if (isDuplicate(message, toastId)) return;
+
   toast.warn(message, {
-    ...baseOptions,
-    className:
-      baseOptions.className +
-      " bg-amber-500 text-gray-900",
+    toastId,
+    position: getDefaultPosition(),
+    autoClose: 2600,
+    hideProgressBar: true,
+    ...options,
   });
 };
 
-export const showInfo = (message: string) => {
+export const showInfo = (message: string, options?: ToastOptions) => {
+  if (!message) return;
+  const toastId = (options?.toastId as string) || message;
+  if (isDuplicate(message, toastId)) return;
+
   toast.info(message, {
-    ...baseOptions,
-    className:
-      baseOptions.className +
-      " bg-blue-600 text-white",
+    toastId,
+    position: getDefaultPosition(),
+    autoClose: 2600,
+    hideProgressBar: true,
+    ...options,
   });
 };

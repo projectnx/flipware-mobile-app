@@ -17,11 +17,9 @@ import {
   FileText,
   Bell,
   Search,
-  Filter,
   LogOut,
   Menu,
   X,
-  ChevronDown,
   BarChart3,
   Clock,
   CheckCircle,
@@ -88,7 +86,12 @@ import "react-big-calendar/lib/css/react-big-calendar.css";
 import { apiService, BASE_URL } from "../services/api";
 import ProducManagment from "../components/admin/ProducManagment";
 import ScheduleJobDashboard from "../components/admin/ScheduleJob";
-import { getLocalDateTime } from "../services/utils";
+import { getLocalDateTime, getUserAddons, isModuleActive } from "../services/utils";
+import DashboardPage from "../components/admin/JobDashboard";
+import ProjectsPage from "../components/admin/ProjectManagment";
+import PhasesPage from "../components/admin/PhasesPage";
+import ProjectReports from "../components/admin/ProjectReport";
+import SLAManagement from "../components/admin/sla/SLAManagement";
 import AssetTracking from "../components/admin/AssetTraking";
 import EDRManagement from "../components/admin/EDRManagement";
 import CustomerManagment from "../components/admin/CustomerManagment";
@@ -107,8 +110,14 @@ import Header from "../components/layout/Header";
 import Sidebar from "../components/layout/Sidebar";
 import InvoiceManagement from "../components/admin/JobInvoiceManagment";
 import BottomNavigation from "../components/layout/BottomNavigation";
-const locales = { "en-US": enUS };
+import UpgradePlan from "../components/admin/Subscription";
+import LocationWiseJobsMap from "../components/dashboard/LocationWiseJobsMap";
+import BulkJobImport from "../components/admin/BulkJobImport";
+import DayPlannerPage from "./DayPlannerPage";
+import AiAssistantPage from "./AiAssistantPage";
+import AiBillingPage from "./AiBillingPage";
 
+const locales = { "en-US": enUS };
 const localizer = dateFnsLocalizer({
   format,
   parse,
@@ -120,7 +129,6 @@ const SuperAdminDashboard = () => {
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
   const [sidebarOpen, setSidebarOpen] = useState(false);
-
   const { user, logout } = useAuth();
   const { theme } = useTheme();
   const location = useLocation();
@@ -132,6 +140,11 @@ const SuperAdminDashboard = () => {
   const [selectedJob, setSelectedJob] = useState();
   const menus = roleSidebarConfig[user?.userRoleName] || [];
   const existingUser = JSON.parse(sessionStorage.getItem("userData")) || {};
+  const currentUser = user || existingUser;
+  const isSuperAdmin = currentUser?.SuperAdminMode || currentUser?.userRoleName === "SuperAdmin";
+  const addons = getUserAddons(currentUser);
+  const hasProjectAddon = isSuperAdmin || isModuleActive(addons, 2);
+  const hasSlaAddon = isSuperAdmin || isModuleActive(addons, 13);
   const [globalSerchList, setGlobalSerchList] = useState([]);
   const [showModal, setShowModal] = useState(false);
   const [searchResults, setSearchResults] = useState([]);
@@ -150,15 +163,7 @@ const SuperAdminDashboard = () => {
     jobid: 0,
     startedAt: null,
   });
-  const handleNavigate = () => {
-    setOpen(false);
-    navigate("/admin/global-search", {
-      state: {
-        list: globalSerchList,
-        query: query,
-      },
-    });
-  };
+ 
 
   const DashboardHome = () => {
     const stats = [
@@ -214,6 +219,8 @@ const SuperAdminDashboard = () => {
         </span>
       );
     };
+
+    
 
     const handleEventClick = (event) => {
       setFormData({
@@ -281,14 +288,419 @@ const SuperAdminDashboard = () => {
       };
 
       const Icon = config.icon;
+      
+
 
       return (
-        <span
-          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${config.color}`}
-        >
-          <Icon className="w-3 h-3 mr-1" />
-          {config.text}
-        </span>
+        <div className="w-full min-h-screen bg-[#F3F4F6] pb-24">
+
+          {/* ================= WELCOME ================= */}
+
+          <div
+            className="
+        rounded-[30px]
+        p-5
+        bg-[#2563EB]
+        text-white
+        shadow-sm
+      "
+          >
+            <h1 className="text-[24px] font-bold tracking-tight">
+              Welcome back ðŸ‘‹
+            </h1>
+
+            <p className="text-[20px] font-semibold mt-1">
+              {user?.firstName}
+            </p>
+
+            <p className="text-sm text-blue-100 mt-3 leading-relaxed">
+              Hereâ€™s your latest activity and dashboard overview.
+            </p>
+          </div>
+
+          {/* ================= MOBILE STATS ================= */}
+
+          {loadingSkelton ? (
+            <StatsSkeleton />
+          ) : (
+            <div className="mt-4 lg:hidden">
+              <div
+                className="
+            bg-[#F7F7F7]
+            rounded-[32px]
+            p-4
+            border border-gray-100
+          "
+              >
+                {/* Header */}
+                <div className="flex items-start justify-between mb-5">
+                  <div>
+                    <h2 className="text-[18px] font-bold text-[#111827]">
+                      Overview
+                    </h2>
+
+                    <p className="text-xs text-[#6B7280] mt-1">
+                      Module statistics
+                    </p>
+                  </div>
+
+                  <div
+                    className="
+                bg-white
+                px-3
+                py-1.5
+                rounded-full
+                text-[11px]
+                font-semibold
+                text-green-600
+                border border-green-100
+              "
+                  >
+                    â— Live
+                  </div>
+                </div>
+
+                {/* Grid */}
+                <div className="grid grid-cols-2 gap-3">
+                  {stats.map((stat, index) => {
+                    const colors = [
+                      {
+                        bg: "bg-[#E8F1FF]",
+                        icon: "text-[#2563EB]",
+                        border: "border-[#D6E4FF]",
+                      },
+                      {
+                        bg: "bg-[#FFF7E6]",
+                        icon: "text-[#D97706]",
+                        border: "border-[#FFE7BA]",
+                      },
+                      {
+                        bg: "bg-[#EAFBF1]",
+                        icon: "text-[#16A34A]",
+                        border: "border-[#D5F5E3]",
+                      },
+                      {
+                        bg: "bg-[#FFF1F2]",
+                        icon: "text-[#DC2626]",
+                        border: "border-[#FFD6D9]",
+                      },
+                    ];
+
+                    const color = colors[index % colors.length];
+
+                    return (
+                      <div
+                        key={stat.name}
+                        className={`
+                    bg-white
+                    rounded-[26px]
+                    p-4
+                    min-h-[115px]
+                    flex
+                    flex-col
+                    justify-between
+                    border
+                    ${color.border}
+                    active:scale-[0.98]
+                    transition-all
+                    duration-150
+                  `}
+                      >
+                        {/* Top */}
+                        <div className="flex items-start justify-between">
+                          <div
+                            className={`
+                        h-11
+                        w-11
+                        rounded-2xl
+                        flex
+                        items-center
+                        justify-center
+                        ${color.bg}
+                      `}
+                          >
+                            <stat.icon
+                              className={`w-5 h-5 ${color.icon}`}
+                            />
+                          </div>
+
+                          <h2
+                            className="
+                        text-[34px]
+                        font-bold
+                        text-[#111827]
+                        leading-none
+                      "
+                          >
+                            {stat.value}
+                          </h2>
+                        </div>
+
+                        {/* Bottom */}
+                        <div className="mt-4">
+                          <p
+                            className="
+                        text-[13px]
+                        font-semibold
+                        text-[#4B5563]
+                        leading-none
+                      "
+                          >
+                            {stat.name}
+                          </p>
+
+                          <div className="flex items-center mt-2">
+                            <span
+                              className={`
+                          text-[11px]
+                          font-semibold
+                          ${stat.changeType === "increase"
+                                  ? "text-green-600"
+                                  : "text-red-500"
+                                }
+                        `}
+                            >
+                              {stat.change}
+                            </span>
+
+                            <span className="text-[11px] text-gray-400 ml-1">
+                              this week
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ================= CHARTS ================= */}
+
+          <div className="grid grid-cols-1 gap-4 mt-4">
+
+            {/* Weekly Job Status */}
+            <div
+              className="
+          bg-white
+          rounded-[28px]
+          p-4
+          border border-gray-100
+        "
+            >
+              <div className="mb-4">
+                <h3 className="text-[18px] font-bold text-[#111827]">
+                  Weekly Job Status
+                </h3>
+
+                <p className="text-xs text-gray-500 mt-1">
+                  Weekly performance analytics
+                </p>
+              </div>
+
+              <ResponsiveContainer width="100%" height={260}>
+                <BarChart data={adminDetail?.weeklyJobStatus}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} />
+
+                  <XAxis
+                    dataKey="name"
+                    tick={{ fontSize: 12 }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+
+                  <YAxis
+                    tick={{ fontSize: 12 }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+
+                  <Tooltip />
+
+                  <Bar
+                    dataKey="completed"
+                    fill="#16A34A"
+                    radius={[8, 8, 0, 0]}
+                  />
+
+                  <Bar
+                    dataKey="inProgress"
+                    fill="#2563EB"
+                    radius={[8, 8, 0, 0]}
+                  />
+
+                  <Bar
+                    dataKey="pending"
+                    fill="#D97706"
+                    radius={[8, 8, 0, 0]}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+
+            {/* Category Chart */}
+            <div
+              className="
+          bg-white
+          rounded-[28px]
+          p-4
+          border border-gray-100
+        "
+            >
+              <div className="mb-4">
+                <h3 className="text-[18px] font-bold text-[#111827]">
+                  Job Categories
+                </h3>
+
+                <p className="text-xs text-gray-500 mt-1">
+                  Category distribution
+                </p>
+              </div>
+
+              <ResponsiveContainer width="100%" height={260}>
+                <PieChart>
+                  <Pie
+                    data={categoryDataList || []}
+                    cx="50%"
+                    cy="50%"
+                    outerRadius={80}
+                    dataKey="value"
+                    labelLine={false}
+                  >
+                    {categoryDataList?.map((entry, index) => (
+                      <Cell
+                        key={`cell-${index}`}
+                        fill={entry.color}
+                      />
+                    ))}
+                  </Pie>
+
+                  <Tooltip />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+
+          {/* ================= QUICK ACTIONS ================= */}
+
+          <div className="grid grid-cols-1 gap-4 mt-4">
+
+            <Link
+              to="/admin/users"
+              className="
+          bg-white
+          rounded-[28px]
+          p-5
+          border border-gray-100
+          active:scale-[0.98]
+          transition-all
+        "
+            >
+              <div className="flex items-center">
+                <div
+                  className="
+              h-14
+              w-14
+              rounded-2xl
+              bg-green-50
+              flex
+              items-center
+              justify-center
+            "
+                >
+                  <UserPlus className="w-6 h-6 text-green-600" />
+                </div>
+
+                <div className="ml-4">
+                  <h3 className="text-[16px] font-bold text-gray-900">
+                    Add New User
+                  </h3>
+
+                  <p className="text-sm text-gray-500 mt-1">
+                    Create technician accounts
+                  </p>
+                </div>
+              </div>
+            </Link>
+
+            <Link
+              to="/admin/jobs"
+              className="
+          bg-white
+          rounded-[28px]
+          p-5
+          border border-gray-100
+          active:scale-[0.98]
+          transition-all
+        "
+            >
+              <div className="flex items-center">
+                <div
+                  className="
+              h-14
+              w-14
+              rounded-2xl
+              bg-blue-50
+              flex
+              items-center
+              justify-center
+            "
+                >
+                  <Briefcase className="w-6 h-6 text-blue-600" />
+                </div>
+
+                <div className="ml-4">
+                  <h3 className="text-[16px] font-bold text-gray-900">
+                    Manage Jobs
+                  </h3>
+
+                  <p className="text-sm text-gray-500 mt-1">
+                    Track and assign jobs
+                  </p>
+                </div>
+              </div>
+            </Link>
+
+            <Link
+              to="/admin/master-data"
+              className="
+          bg-white
+          rounded-[28px]
+          p-5
+          border border-gray-100
+          active:scale-[0.98]
+          transition-all
+        "
+            >
+              <div className="flex items-center">
+                <div
+                  className="
+              h-14
+              w-14
+              rounded-2xl
+              bg-purple-50
+              flex
+              items-center
+              justify-center
+            "
+                >
+                  <Settings className="w-6 h-6 text-purple-600" />
+                </div>
+
+                <div className="ml-4">
+                  <h3 className="text-[16px] font-bold text-gray-900">
+                    System Settings
+                  </h3>
+
+                  <p className="text-sm text-gray-500 mt-1">
+                    Configure roles and permissions
+                  </p>
+                </div>
+              </div>
+            </Link>
+          </div>
+        </div>
       );
     };
 
@@ -310,54 +722,48 @@ const SuperAdminDashboard = () => {
         ) : (
           <>
             {/* Mobile: horizontal scroll */}
-            <div className="mt-4 block lg:hidden">
-              <div className="flex gap-4 overflow-x-auto pb-2 scrollbar-thin scrollbar-thumb-gray-300">
+            <div className="mt-4 lg:hidden">
+              <div className="grid grid-cols-2 gap-3">
                 {stats.map((stat) => (
                   <div
                     key={stat.name}
-                    className="min-w-[220px] bg-white rounded-2xl shadow-sm p-5 border border-gray-200"
+                    className="
+          rounded-2xl p-4
+          border border-gray-200/70 dark:border-gray-800/60
+          bg-white/80 dark:bg-gray-950/60
+          backdrop-blur-xl
+          shadow-[0_10px_25px_rgba(0,0,0,0.08)]
+          transition-all duration-200
+          active:scale-[0.98]
+        "
                   >
-                    <div className="flex items-center">
-                      <div className="bg-blue-100 p-3 rounded-xl">
-                        <stat.icon className="w-6 h-6 text-blue-600" />
+                    <div className="flex items-start justify-between gap-3">
+                      {/* Icon */}
+                      <div className="w-11 h-11 rounded-2xl bg-blue-600/10 flex items-center justify-center">
+                        <stat.icon className="w-5 h-5 text-blue-600" />
                       </div>
-                      <div className="ml-4">
-                        <p className="text-sm font-medium text-gray-600">
-                          {stat.name}
-                        </p>
-                        <p className="text-2xl font-semibold text-gray-900">
-                          {stat.value}
-                        </p>
-                      </div>
+
+                      {/* Value */}
+                      <p className="text-xl font-bold text-gray-900 dark:text-white">
+                        {stat.value}
+                      </p>
                     </div>
+
+                    {/* Label */}
+                    <p className="mt-3 text-xs font-semibold text-gray-600 dark:text-gray-400 leading-tight">
+                      {stat.name}
+                    </p>
                   </div>
                 ))}
               </div>
             </div>
 
-            {/* Desktop: grid */}
-            <div className="hidden lg:grid grid-cols-4 gap-6 mt-4">
-              {stats.map((stat) => (
-                <div
-                  key={stat.name}
-                  className="bg-white rounded-2xl shadow-sm p-6 border border-gray-200"
-                >
-                  <div className="flex items-center">
-                    <div className="bg-blue-100 p-3 rounded-xl">
-                      <stat.icon className="w-6 h-6 text-blue-600" />
-                    </div>
-                    <div className="ml-4">
-                      <p className="text-sm font-medium text-gray-600">{stat.name}</p>
-                      <p className="text-2xl font-semibold text-gray-900">
-                        {stat.value}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
+
+
           </>
         )}
+
+          <LocationWiseJobsMap />
 
         {/* ================= CHARTS ================= */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 mt-4">
@@ -434,7 +840,7 @@ const SuperAdminDashboard = () => {
                   to="/admin/vendors"
                   className="text-sm text-blue-600 hover:text-blue-700 font-medium"
                 >
-                  View all →
+                  View all â†’
                 </Link>
               </div>
             </div>
@@ -604,7 +1010,7 @@ const SuperAdminDashboard = () => {
                 to="/admin/jobs"
                 className="text-sm text-green-600 hover:text-green-700 font-medium"
               >
-                View all →
+                View all â†’
               </Link>
             </div>
           </div>
@@ -682,7 +1088,7 @@ const SuperAdminDashboard = () => {
                       {job.title}
                     </p>
                     <p className="text-xs text-gray-500 mt-1">
-                      Job #{job.id} • {job.jobNumber}
+                      Job #{job.id} â€¢ {job.jobNumber}
                     </p>
                   </div>
                 </div>
@@ -922,27 +1328,42 @@ const SuperAdminDashboard = () => {
       "
         >
           <Routes>
-            <Route path="/" element={<DashboardHome />} />
+            <Route path="/" element={<DashboardPage />} />
+            <Route path="/project-dashboard" element={<DashboardPage />} />
+            <Route path="/myadmin" element={<DashboardHome />} />
             <Route path="/vendors" element={<VendorManagement />} />
-            <Route path="/subscription" element={<SubscriptionUI />} />
+            {/* <Route path="/subscription" element={<SubscriptionUI />} /> */}
             <Route path="/users" element={<UserManagement />} />
             <Route path="/client" element={<ClientManagement />} />
             <Route path="/quotation" element={<QuotationsManagement />} />
             <Route path="/products" element={<ProducManagment />} />
             <Route path="/schedule" element={<ScheduleJobDashboard />} />
+            <Route path="/day-planner" element={<DayPlannerPage />} />
+            <Route path="/projects" element={<ProjectsPage />} />
+            <Route path="/phases" element={<PhasesPage />} />
+            <Route path="/customers" element={<CustomerManagment />} />
             <Route path="/asset-tracking" element={<AssetTracking />} />
             <Route path="/jobs" element={<JobManagement />} />
-            <Route path="/edr" element={<EDRManagement />} />
+            <Route path="/bulk-import" element={<BulkJobImport />} />
+            <Route path="/bulk-import/:batchId" element={<BulkJobImport />} />
+            {/* <Route path="/edr" element={<EDRManagement />} /> */}
             <Route path="/teams" element={<TeamManagement />} />
             <Route path="/master-data" element={<MasterData />} />
+            <Route path="/sla" element={<SLAManagement />} />
             <Route path="/global-search" element={<GlobalSearchResults />} />
+            <Route path="/ai-assistant" element={<AiAssistantPage />} />
+            <Route path="/ai-billing" element={<AiBillingPage />} />
             <Route path="/support" element={<SupportManagement />} />
             <Route path="/branches" element={<BranchManagement />} />
             <Route path="/logs" element={<SystemLogs />} />
             <Route path="/reports" element={<ReportSection />} />
+            <Route path="/project-reports" element={<ProjectReports />} />
             <Route path="/settings" element={<AdminSettings />} />
+            <Route path="/subscription" element={<UpgradePlan />} />
 
-            <Route path="*" element={<Navigate to="/" replace />} />
+            <Route path="/invoices" element={<InvoiceManagement />} />
+
+            <Route path="*" element={<Navigate to="/admin" replace />} />
           </Routes>
         </main>
 
@@ -955,3 +1376,5 @@ const SuperAdminDashboard = () => {
 };
 
 export default SuperAdminDashboard;
+
+

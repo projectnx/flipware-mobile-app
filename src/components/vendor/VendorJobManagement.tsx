@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Search,
   Filter,
@@ -36,15 +36,22 @@ import {
   Edit2,
   Delete,
   Trash2,
-  AlertCircle,
+  FileDown,
+  ExternalLink,
+  FileSpreadsheet,
 } from "lucide-react";
+import boqicon from "../../../public/boqicon.png";
 import { apiService, BASE_URL } from "../../services/api";
+import { triggerDownload, openOrDownloadDocument } from "../../services/exportUtils";
 import { showError, showSuccess } from "../../services/toast";
 import { useAuth } from "../../contexts/AuthContext";
 import { formatDistanceToNow } from "date-fns";
 import { getLocalDateTime } from "../../services/utils";
 import ModuleStatsTabs from "../../pages/ModulePage";
 import TableSkeleton from "../../services/TableSkeleton";
+import JobCompletionReportModal from "../Model/JobCompletionReportModal";
+import { BOQExtractionModal } from "../common/BOQExtractionModal";
+import { isJobCompleted } from "../../services/jobCompletionUtils";
 
 const VendorJobManagement = () => {
   const [searchTerm, setSearchTerm] = useState("");
@@ -58,6 +65,13 @@ const VendorJobManagement = () => {
     "view" | "edit" | "add" | "document"
   >("view");
   const [selectedJob, setSelectedJob] = useState<any>(null);
+  const [completionReportJob, setCompletionReportJob] = useState<any>(null);
+  const [showCompletionReportModal, setShowCompletionReportModal] = useState(false);
+
+  const handleOpenCompletionReport = (job: any) => {
+    setCompletionReportJob(job);
+    setShowCompletionReportModal(true);
+  };
   const [userData, setUser] = useState<any[]>([]);
   const [team, setTeam] = useState<any[]>([]);
   const [jobs, setJobs] = useState<any[]>([]);
@@ -78,6 +92,12 @@ const VendorJobManagement = () => {
   const [jobDoc, setJobDoc] = useState([]);
   const [openDoc, setOpenDoc] = useState(false);
   const [currentDoc, setCurrentDoc] = useState<any>(null);
+  const [assignedVendorsBoq, setAssignedVendorsBoq] = useState<any[]>([]);
+  const [loadingAssignedVendorsBoq, setLoadingAssignedVendorsBoq] = useState<boolean>(false);
+  const [extractData, setExtractData] = useState<any>(null);
+  const [openBOQModal, setOpenBOQModal] = useState<boolean>(false);
+  const [loadingExtractBoq, setLoadingExtractBoq] = useState<boolean>(false);
+  const [selectedBoqDoc, setSelectedBoqDoc] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const [isloading, setIsLoading] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
@@ -177,7 +197,7 @@ const VendorJobManagement = () => {
       setAddingNote(true);
       const response = await apiService?.AddNoteInJob(payload);
       GetNotesList()
-      // ✅ Add new note to local state after successful API call
+      // âœ… Add new note to local state after successful API call
       setNewNote('')
 
 
@@ -196,15 +216,285 @@ const VendorJobManagement = () => {
     setNoteToDelete(null);
   };
   const handleViewDocument = (doc: any) => {
-    const url = `${BASE_URL}/${doc.filePath}`;
+    const rawPath = doc.filePath || doc.uri || doc;
+    const url =
+      typeof rawPath === "string" &&
+        (rawPath.startsWith("http://") ||
+          rawPath.startsWith("https://") ||
+          rawPath.startsWith("blob:"))
+        ? rawPath
+        : `${BASE_URL}/${rawPath}`;
     console.log("Opening doc:", url);
+    const fileName =
+      doc.fileName ||
+      (typeof rawPath === "string" ? rawPath.split("/").pop() : "document.pdf");
     setCurrentDoc({
       uri: url,
-      fileType: doc.fileName.split(".").pop().toLowerCase(),
-      fileName: doc.fileName,
-      docType: doc?.docType,
+      fileType: fileName?.split(".").pop()?.toLowerCase() || "pdf",
+      fileName: fileName,
+      docType: doc?.docType || "Document",
     });
     setOpenDoc(true);
+  };
+
+  const getBoqDocument = (job: any, docs: any[] = []) => {
+    if (!job) return null;
+    const rawPath =
+      job.boqAttachment ||
+      job.boqDocument ||
+      job.boqFile ||
+      job.boq ||
+      job.BOQAttachment ||
+      job.boqDoc ||
+      job.quotation?.boqAttachment;
+
+    if (rawPath) {
+      const fileName =
+        job.boqAttachmentName ||
+        job.boqDocumentName ||
+        job.boqFileName ||
+        (typeof rawPath === "string" ? rawPath.split("/").pop() : "BOQ Document");
+      return {
+        filePath: typeof rawPath === "string" ? rawPath : rawPath?.filePath,
+        fileName: fileName || "BOQ Document",
+        docType: "BOQ Document",
+      };
+    }
+
+    if (Array.isArray(docs) && docs.length > 0) {
+      const docMatch = docs.find(
+        (d: any) =>
+          (d?.docType && String(d.docType).toLowerCase().includes("boq")) ||
+          (d?.fileName && String(d.fileName).toLowerCase().includes("boq")) ||
+          (d?.documentName && String(d.documentName).toLowerCase().includes("boq"))
+      );
+      if (docMatch) return docMatch;
+    }
+
+    return null;
+  };
+
+  const fetchJobAssignedVendorsBoq = async (id: number) => {
+    try {
+      setLoadingAssignedVendorsBoq(true);
+      const res = await apiService.getClinetAssignVendor(id);
+      const data = res?.data || [];
+      setAssignedVendorsBoq(Array.isArray(data) ? data : []);
+      return data;
+    } catch (err) {
+      console.error("Failed to fetch assigned vendors BOQ:", err);
+      setAssignedVendorsBoq([]);
+      return [];
+    } finally {
+      setLoadingAssignedVendorsBoq(false);
+    }
+  };
+
+  const boqTableRows = useMemo(() => {
+    const rows: any[] = [];
+    if (Array.isArray(assignedVendorsBoq)) {
+      assignedVendorsBoq.forEach((v: any) => {
+        const rawPath = v.boqAttachment || v.boqDocument || v.boqFile;
+        if (rawPath) {
+          const fileName =
+            (typeof rawPath === "string" ? rawPath.split("/").pop() : "BOQ_Document.pdf") ||
+            "BOQ_Document.pdf";
+          rows.push({
+            vendorName: v.vendorName || v.assignedByUserName || "Assigned Vendor",
+            vendorEmail: v.vendorEmail,
+            attachmentName: fileName,
+            filePath: rawPath,
+            status: v.status || (v.isQuoted ? "Quoted" : "Assigned"),
+            docType: "BOQ Document",
+          });
+        }
+      });
+    }
+
+    const directBoq = getBoqDocument(selectedJob, jobDoc);
+    if (directBoq && !rows.some((r) => r.filePath === directBoq.filePath)) {
+      rows.push({
+        vendorName: selectedJob?.vendorName || "Job Attachment",
+        attachmentName: directBoq.fileName || "BOQ Document",
+        filePath: directBoq.filePath,
+        status: selectedJob?.statusName || "Available",
+        docType: "BOQ Document",
+      });
+    }
+
+    return rows;
+  }, [assignedVendorsBoq, selectedJob, jobDoc]);
+
+  const handleViewBoqDocument = async (doc: any) => {
+    if (!doc) return;
+    const rawPath = doc.filePath || doc.uri || (typeof doc === "string" ? doc : "");
+    const url =
+      typeof rawPath === "string" &&
+        (rawPath.startsWith("http://") ||
+          rawPath.startsWith("https://") ||
+          rawPath.startsWith("blob:"))
+        ? rawPath
+        : `${BASE_URL}/${rawPath}`;
+    const fileName =
+      doc.fileName ||
+      doc.attachmentName ||
+      (typeof rawPath === "string" ? rawPath.split("/").pop() : "boq-document.pdf");
+
+    setSelectedBoqDoc({
+      ...doc,
+      filePath: rawPath,
+      fileName: fileName,
+      uri: url,
+    });
+
+    const initialExtractData = {
+      fileName: fileName,
+      status: "extracting",
+      isLoading: true,
+      header: {
+        tenderNumber: selectedJob?.jobNumber || selectedJob?.id || "-",
+        contactPerson: doc?.vendorName || "Assigned Vendor",
+        closingDate: selectedJob?.dueDate || "-",
+      },
+      items: [],
+      extractionDetails: {
+        fileName: fileName,
+        items: [],
+        header: {
+          tenderNo: selectedJob?.jobNumber || selectedJob?.id || "-",
+          contactName: doc?.vendorName || "Assigned Vendor",
+          closingDate: selectedJob?.dueDate || "-",
+        },
+      },
+    };
+
+    // Directly open extract modal with immediate loading state
+    setExtractData(initialExtractData);
+    setOpenBOQModal(true);
+    setLoadingExtractBoq(true);
+
+    try {
+      let extractRes: any = null;
+      const isHttpUrl =
+        typeof url === "string" &&
+        (url.startsWith("http://") || url.startsWith("https://"));
+
+      // 1st: extract-url (/api/boq/extract-url), then 2nd alternative: AI url (/api/boq/extract-ai-url)
+      if (isHttpUrl) {
+        try {
+          extractRes = await apiService.boqExtractFromUrl(url, { numberFormat: "invariant" });
+        } catch (urlErr) {
+          console.warn("URL-based BOQ extraction failed, falling back to file blob extraction...", urlErr);
+        }
+      }
+
+      const isUrlExtractSuccess =
+        extractRes?.status?.toLowerCase() === "success" ||
+        extractRes?.status?.toLowerCase() === "completed" ||
+        extractRes?.status?.toLowerCase() === "needs-review" ||
+        (Array.isArray(extractRes?.items) && extractRes.items.length > 0) ||
+        (Array.isArray(extractRes?.extractionDetails?.items) && extractRes.extractionDetails.items.length > 0) ||
+        (Array.isArray(extractRes?.data?.items) && extractRes.data.items.length > 0);
+
+      // Fallback: If URL extraction was not successful or not possible, download blob and send FormData
+      if (!isUrlExtractSuccess) {
+        try {
+          const res = await fetch(url);
+          if (res.ok) {
+            const blob = await res.blob();
+            const file = new File([blob], fileName, { type: blob.type || "application/pdf" });
+
+            const formData = new FormData();
+            formData.append("BOQFile", file);
+            formData.append("NumberFormat", "auto");
+
+            try {
+              extractRes = await apiService.BOQExtract(formData);
+            } catch (e) {
+              console.warn("BOQExtract failed, falling back to boqExtraction...", e);
+              extractRes = await apiService.boqExtraction(formData);
+            }
+          }
+        } catch (blobErr) {
+          console.warn("File blob download/extraction failed:", blobErr);
+        }
+      }
+
+      if (extractRes && extractRes.data && (!extractRes.items || !extractRes.items.length) && (!extractRes.extractionDetails?.items || !extractRes.extractionDetails.items.length)) {
+        extractRes = { ...extractRes.data, ...extractRes };
+      }
+
+      const isSuccess =
+        extractRes?.status?.toLowerCase() === "success" ||
+        extractRes?.status?.toLowerCase() === "completed" ||
+        extractRes?.status?.toLowerCase() === "needs-review" ||
+        Array.isArray(extractRes?.items) ||
+        Array.isArray(extractRes?.extractionDetails?.items) ||
+        Array.isArray(extractRes?.data?.items);
+
+      if (isSuccess && extractRes) {
+        setExtractData({
+          ...extractRes,
+          fileName: extractRes.fileName || fileName,
+          isLoading: false,
+        });
+      } else {
+        setExtractData({
+          ...initialExtractData,
+          ...extractRes,
+          fileName: fileName,
+          isLoading: false,
+          status: "completed",
+        });
+      }
+    } catch (err) {
+      console.warn("BOQ extract failed:", err);
+      setExtractData({
+        ...initialExtractData,
+        fileName: fileName,
+        isLoading: false,
+        status: "completed",
+      });
+    } finally {
+      setLoadingExtractBoq(false);
+    }
+  };
+
+  const handleDownloadBoq = async (doc: any) => {
+    if (!doc) return;
+    const rawPath = doc.filePath || doc.uri || (typeof doc === "string" ? doc : "");
+    if (!rawPath) return;
+    const url =
+      typeof rawPath === "string" &&
+        (rawPath.startsWith("http://") ||
+          rawPath.startsWith("https://") ||
+          rawPath.startsWith("blob:"))
+        ? rawPath
+        : `${BASE_URL}/${rawPath}`;
+    const fileName =
+      doc.fileName ||
+      doc.attachmentName ||
+      (typeof rawPath === "string" ? rawPath.split("/").pop() : "BOQ_Document.pdf") ||
+      "BOQ_Document.pdf";
+
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("Download failed");
+      const blob = await res.blob();
+      await triggerDownload(blob, fileName);
+    } catch {
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = fileName;
+      a.target = "_blank";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+  };
+
+  const handleDownloadOrOpenBoq = (doc: any) => {
+    handleDownloadBoq(doc);
   };
 
   const getStatusBadge = (status: string) => {
@@ -307,6 +597,9 @@ const VendorJobManagement = () => {
     setModalType("view");
     setSelectedJob(job);
     setShowModal(true);
+    if (job?.id) {
+      GetJobDetail(job.id);
+    }
   };
 
   const handleEditJob = (job: any) => {
@@ -354,6 +647,10 @@ const VendorJobManagement = () => {
     PageSize,
     SortColumn,
     SortOrder,
+    Period,
+    Date: filterDate,
+    StartDate,
+    EndDate,
   }: {
     Status?: string;
     Priority?: string;
@@ -364,6 +661,10 @@ const VendorJobManagement = () => {
     PageSize: number;
     SortColumn: string;
     SortOrder: "asc" | "desc";
+    Period?: number | string;
+    Date?: string;
+    StartDate?: string;
+    EndDate?: string;
   }) => {
     try {
       setLoading(true);
@@ -373,6 +674,15 @@ const VendorJobManagement = () => {
       if (Priority && Priority !== "all") filters.Priority = Priority;
       if (VendorId && VendorId !== "all") filters.VendorId = VendorId;
 
+      if (Period && Period !== "all" && Number(Period) > 0) {
+        filters.Period = Number(Period);
+        if (Number(Period) === 1 && filterDate) filters.Date = filterDate;
+        else if (Number(Period) === 4) {
+          if (StartDate) filters.StartDate = StartDate;
+          if (EndDate) filters.EndDate = EndDate;
+        }
+      }
+
       if (Search?.trim()) filters.Search = debouncedSearch.trim();
       if (PageNumber) filters.PageNumber = PageNumber;
       if (PageSize) filters.PageSize = PageSize;
@@ -380,9 +690,11 @@ const VendorJobManagement = () => {
       if (SortOrder) filters.SortOrder = SortOrder;
 
       const response = await apiService.getJobs(filters);
-      setJobs(response?.data || []);
+      const items = response?.data?.items;
 
-      setTotalCount(response?.data?.totalCount || 0);
+      setJobs(items);
+
+      setTotalCount(response?.data?.totalCount || items.length || 0);
       setLoading(false);
 
       return response;
@@ -464,7 +776,7 @@ const VendorJobManagement = () => {
 
     try {
       setUploadLoading(true);
-      const res = await apiService.uploadJobdocument(formData, selectedJob.id); // 👈 await here
+      const res = await apiService.uploadJobdocument(formData, selectedJob.id); // ðŸ‘ˆ await here
       console.log("Uploaded:", res);
       setShowAddModal(false);
       showSuccess("Document uploaded successfully!");
@@ -500,7 +812,7 @@ const VendorJobManagement = () => {
     try {
       const response = await apiService.getNotesListbyJobId(selectedJob?.id);
 
-      // 📅 Sort in ascending order (oldest first)
+      // ðŸ“… Sort in ascending order (oldest first)
       const sortedNotes = (response?.data || []).sort(
         (a, b) => new Date(a.addedOn) - new Date(b.addedOn)
       );
@@ -533,15 +845,20 @@ const VendorJobManagement = () => {
       setDocLoading(true);
       const response = await apiService.getJobById(id);
       console.log("User priopriti:", response);
-      setSelectedJob(response?.data);
+      if (response?.data) {
+        setSelectedJob(response.data);
+      }
       setFormData({
         ...formData,
         teamId: response?.data?.teamId,
         assignedUserId: response?.data?.assignedUserId,
         startedAt: getLocalDateTime(response?.data?.startedAt)
-      })
+      });
 
-      await GetJobDocumentDetail(id);
+      await Promise.all([
+        GetJobDocumentDetail(id),
+        fetchJobAssignedVendorsBoq(id),
+      ]);
 
       return response;
     } catch (error) {
@@ -549,7 +866,6 @@ const VendorJobManagement = () => {
       return null;
     } finally {
       setDocLoading(false);
-      setM
     }
   };
 
@@ -649,13 +965,13 @@ const VendorJobManagement = () => {
             .toISOString()
             .replace(/\.\d{3}Z$/, "Z"),
         }
-        // 🔄 Update existing job
+        // ðŸ”„ Update existing job
         res = await apiService.updateJob(selectedJob.id, data);
         GetJobDetail(selectedJob?.id);
         setShowModal(false); // close modal
 
       } else {
-        // 🆕 Create new job
+        // ðŸ†• Create new job
         res = await apiService.createJob(formData);
       }
 
@@ -777,51 +1093,85 @@ const VendorJobManagement = () => {
   return (
     <div className="">
       {/* Header */}
-     <div className="bg-white rounded-xl p-4 sm:p-0 shadow-sm sm:shadow-none">
-  <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">Job Management</h1>
+          <p className="text-gray-600">Track job details, progress status, and client updates</p>
+        </div>
+        <button
+          onClick={handleAddJob}
+          className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center"
+        >
+          <Plus className="w-4 h-4 mr-2" />
+          Create Job
+        </button>
+      </div>
 
-    {/* Title Section */}
-    <div className="space-y-1">
-      <h1 className="text-lg sm:text-2xl font-semibold text-gray-900">
-        Job Management
-      </h1>
-      <p className="text-xs sm:text-base text-gray-500">
-        Track job details, progress status, and client updates
-      </p>
-    </div>
-
-    {/* Action Button */}
-    <button
-      onClick={handleAddJob}
-      className="
-        w-full sm:w-auto
-        bg-blue-600 hover:bg-blue-700
-        text-white
-        px-5 py-2.5
-        rounded-xl
-        flex items-center justify-center
-        gap-2
-        shadow-md
-        active:scale-95
-        transition
-      "
-    >
-      <Plus className="w-4 h-4" />
-      <span className="font-medium">Create Job</span>
-    </button>
-
-  </div>
-</div>
-
-
-    
+      {/* Stats Cards */}
+      {/* <div className="grid grid-cols-1 md:grid-cols-5 gap-6 mt-4">
+        <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
+          <div className="flex items-center">
+            <div className="bg-green-100 p-3 rounded-lg">
+              <Briefcase className="w-6 h-6 text-green-600" />
+            </div>
+            <div className="ml-4">
+              <p className="text-sm font-medium text-gray-600">Total Jobs</p>
+              <p className="text-2xl font-semibold text-gray-900">47</p>
+            </div>
+          </div>
+        </div>
+        <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
+          <div className="flex items-center">
+            <div className="bg-yellow-100 p-3 rounded-lg">
+              <Clock className="w-6 h-6 text-yellow-600" />
+            </div>
+            <div className="ml-4">
+              <p className="text-sm font-medium text-gray-600">Pending</p>
+              <p className="text-2xl font-semibold text-gray-900">8</p>
+            </div>
+          </div>
+        </div>
+        <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
+          <div className="flex items-center">
+            <div className="bg-purple-100 p-3 rounded-lg">
+              <AlertTriangle className="w-6 h-6 text-purple-600" />
+            </div>
+            <div className="ml-4">
+              <p className="text-sm font-medium text-gray-600">In Progress</p>
+              <p className="text-2xl font-semibold text-gray-900">12</p>
+            </div>
+          </div>
+        </div>
+        <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
+          <div className="flex items-center">
+            <div className="bg-blue-100 p-3 rounded-lg">
+              <CheckCircle className="w-6 h-6 text-blue-600" />
+            </div>
+            <div className="ml-4">
+              <p className="text-sm font-medium text-gray-600">Completed</p>
+              <p className="text-2xl font-semibold text-gray-900">27</p>
+            </div>
+          </div>
+        </div>
+        <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
+          <div className="flex items-center">
+            <div className="bg-red-100 p-3 rounded-lg">
+              <AlertTriangle className="w-6 h-6 text-red-600" />
+            </div>
+            <div className="ml-4">
+              <p className="text-sm font-medium text-gray-600">Overdue</p>
+              <p className="text-2xl font-semibold text-gray-900">3</p>
+            </div>
+          </div>
+        </div>
+      </div> */}
       <ModuleStatsTabs moduleId={5} />
 
       {/* Filters and Search */}
-        {loading ? (
-            // Loader
-            <TableSkeleton />
-          ) : (<div className="card mt-4">
+      {loading ? (
+        // Loader
+        <TableSkeleton />
+      ) : (<div className="card mt-4">
         <div className="p-6 border-b border-gray-200">
           <div className="flex flex-col sm:flex-row gap-3">
             <div className="flex-1 max-w-sm">
@@ -874,169 +1224,139 @@ const VendorJobManagement = () => {
         </div>
 
         {/* Jobs Table */}
-        <div className="table-container">
-          {jobs?.items?.length > 0 ? (
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
-                <tr>
-                  {[
-                    { key: "title", label: "Job " },
-                    { key: "location", label: "Location" },
-                    { key: "priorityName", label: "Priority" },
-                    { key: "statusName", label: "Status" },
-                    { key: "assignedTo", label: "Assigned To" },
-                    { key: "progress", label: "Progress" },
-                    { key: "dueDate", label: "Due Date" },
-                  ].map((col) => (
-                    <th
-                      key={col.key}
-                      onClick={() => handleSort(col.key)}
-                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer select-none"
-                    >
-                      <div className="flex items-center gap-1">
-                        {col.label}
-                        {sortColumn === col.key && (
-                          <span className="ml-1">
-                            {sortOrder === "asc" ? "▲" : "▼"}
+                {/* Jobs Card View */}
+        <div className="p-3 sm:p-4 bg-gray-50/50 dark:bg-gray-900/30">
+          {jobs?.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+              {jobs.map((job) => (
+                <div
+                  key={job.id}
+                  className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200/80 dark:border-gray-700/80 shadow-sm hover:shadow-md transition-all duration-200 p-4 flex flex-col justify-between"
+                >
+                  <div>
+                    {/* Top: ID, Title & Badges */}
+                    <div className="flex items-start justify-between gap-2 mb-2">
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-1.5 flex-wrap mb-1.5">
+                          <span className="text-xs font-mono font-bold px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">
+                            #{job.id}
                           </span>
-                        )}
-                      </div>
-                    </th>
-                  ))}
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Actions
-                  </th>
-                </tr>
-              </thead>
-
-              <tbody className="bg-white divide-y divide-gray-200">
-                {jobs?.items?.map((job) => (
-                  <tr
-                    key={job.id}
-                    className="hover:bg-gray-100 dark:hover:bg-gray-700"
-                  >
-                    <td className="px-6 py-4">
-                      <div>
-                        <div className="text-sm font-medium text-gray-900">
+                          {job.category && (
+                            <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300">
+                              {job.category}
+                            </span>
+                          )}
+                        </div>
+                        <h4 className="text-base font-semibold text-gray-900 dark:text-white line-clamp-1" title={job.title}>
                           {job.title}
-                        </div>
-                        <div className="text-xs text-gray-500 truncate max-w-xs">
-                          #{job.id} • {job.category}
-                        </div>
+                        </h4>
                       </div>
-                    </td>
-                    <td className="px-6 py-4">
-                      <div className="flex items-center text-sm text-gray-900 max-w-xs">
-                        <MapPin className="w-4 h-4 mr-1 text-gray-400" />
-                        <span className="truncate max-w-xs">
-                          {job.location}
-                        </span>
+                      <div className="flex flex-col items-end gap-1 shrink-0">
+                        {getStatusBadge(job.statusName)}
+                        {getPriorityBadge(job.priorityName)}
                       </div>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      {getPriorityBadge(job.priorityName)}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      {getStatusBadge(job.statusName)}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="text-sm text-gray-900">
-                        {job.teamName ? job.teamName
-                          : job.assignedUserName || "Not yet"}
-                      </div>
-                      {job.team && (
-                        <div className="text-xs text-gray-500">{job.team}</div>
-                      )}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="flex items-center">
-                        <div className="w-full bg-gray-200 rounded-full h-2 mr-2">
-                          <div
-                            className="bg-green-600 h-2 rounded-full"
-                            style={{ width: `${job.progress}%` }}
-                          />
-                        </div>
-                        <span className="text-xs text-gray-600">
-                          {job.progress}%
-                        </span>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="flex items-center text-sm text-gray-900">
-                       {job.dueDate ?
-                           <>
-                           <Calendar className="w-4 h-4 mr-1 text-gray-400" />
-                          {new Date(job.dueDate).toLocaleDateString()}</> :"N/A"}
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                      <div className="flex items-center space-x-2">
-                        <button
-                          onClick={() => handleViewJob(job)}
-                          className="text-blue-600 hover:text-blue-900"
-                        >
-                          <Eye className="w-4 h-4" />
-                        </button>
-                        {/* <button
-                          onClick={() => handleEditJob(job)}
-                          className="text-green-600 hover:text-green-900"
-                        >
-                          <Edit className="w-4 h-4" />
-                        </button> */}
-                        <button
-                          onClick={() => handleAddJobDocument(job, "document")}
-                          className="text-gray-600 hover:text-gray-900"
-                        >
-                          <Paperclip className="w-4 h-4" />
-                        </button>
+                    </div>
 
+                    {/* Location */}
+                    <div className="flex items-center text-xs text-gray-600 dark:text-gray-300 mt-2 mb-3">
+                      <MapPin className="w-3.5 h-3.5 text-gray-400 shrink-0 mr-1.5" />
+                      <span className="truncate">{job.location || "No location specified"}</span>
+                    </div>
+
+                    {/* Details Grid */}
+                    <div className="grid grid-cols-2 gap-2 text-xs bg-gray-50 dark:bg-gray-900/50 p-2.5 rounded-xl border border-gray-100 dark:border-gray-700/60 mb-3">
+                      <div>
+                        <span className="text-gray-400 block text-[10px] uppercase font-semibold tracking-wider">Assigned To</span>
+                        <span className="font-medium text-gray-800 dark:text-gray-200 truncate block mt-0.5">
+                          {job.teamName || job.assignedUserName || "Not yet"}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="text-gray-400 block text-[10px] uppercase font-semibold tracking-wider">Due Date</span>
+                        <span className="font-medium text-gray-800 dark:text-gray-200 truncate block mt-0.5 flex items-center">
+                          <Calendar className="w-3.5 h-3.5 mr-1 text-gray-400 shrink-0" />
+                          {job.dueDate ? new Date(job.dueDate).toLocaleDateString() : "N/A"}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Progress Bar */}
+                    <div className="mb-3">
+                      <div className="flex justify-between text-xs text-gray-500 mb-1">
+                        <span className="font-medium">Progress</span>
+                        <span className="font-semibold text-gray-700 dark:text-gray-300">{job.progress ?? 0}%</span>
+                      </div>
+                      <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-1.5 overflow-hidden">
+                        <div
+                          className="bg-green-600 h-1.5 rounded-full transition-all duration-300"
+                          style={{ width: `${job.progress === null ? 0 : job?.progress}%` }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Actions Footer */}
+                  <div className="pt-3 border-t border-gray-100 dark:border-gray-700/60 flex items-center justify-between gap-1.5 flex-wrap">
+                    <button
+                      onClick={() => handleViewJob(job)}
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-50 text-blue-600 hover:bg-blue-100 dark:bg-blue-900/30 dark:text-blue-300 transition"
+                      title="View Details"
+                    >
+                      <Eye className="w-3.5 h-3.5" />
+                      <span>View</span>
+                    </button>
+
+                    {isJobCompleted(job) && (
+                      <button
+                        onClick={() => handleOpenCompletionReport(job)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-600 hover:bg-emerald-100 dark:bg-emerald-900/30 dark:text-emerald-300 transition"
+                        title="Completion Report"
+                      >
+                        <FileDown className="w-3.5 h-3.5" />
+                        <span>Report</span>
+                      </button>
+                    )}
+
+                    <div className="flex items-center gap-1">
+                      <button
+                        onClick={() => handleAddJobDocument(job, "document")}
+                        className="p-1.5 rounded-xl text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700 transition"
+                        title="Documents"
+                      >
+                        <Paperclip className="w-4 h-4" />
+                      </button>
+
+                      <button
+                        onClick={() => { setShowModalNotes(true); setSelectedJob(job); }}
+                        className="p-1.5 rounded-xl text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-900/30 transition"
+                        title="Notes"
+                      >
+                        <FileText className="w-4 h-4" />
+                      </button>
+
+                      {job.teamName !== null && job.assignedUserName !== null && (
                         <button
-                          onClick={() => { setShowModalNotes(true); setSelectedJob(job) }}
-                          className="text-blue-600 hover:text-blue-900"
-                          title="Update Progress"
+                          onClick={() => {
+                            setIsOpenModel(true);
+                            setSelectedJob(job);
+                            setStatus(job?.status);
+                            setProgress(job?.progress === null ? 0 : job?.progress);
+                          }}
+                          className="p-1.5 rounded-xl text-amber-500 hover:bg-amber-50 dark:hover:bg-amber-900/30 transition"
+                          title="Change Status"
                         >
-                          <FileText className="w-4 h-4" />
-                        </button>
-                        {job.status === "inProgress" && (
-                          <>
-                            <button
-                              onClick={() =>
-                                handleStatusChange(job.id, "completed")
-                              }
-                              className="text-green-600 hover:text-green-900"
-                              title="Complete Job"
-                            >
-                              <CheckCircle className="w-4 h-4" />
-                            </button>
-                            <button
-                              onClick={() =>
-                                handleStatusChange(job.id, "assigned")
-                              }
-                              className="text-yellow-600 hover:text-yellow-900"
-                              title="Pause Job"
-                            >
-                              <Pause className="w-4 h-4" />
-                            </button>
-                          </>
-                        )}
-                        <button onClick={() => {
-                          setIsOpenModel(true); setSelectedJob(job); setStatus(job?.status);
-                          setProgress(job?.progress === null ? 0 : job?.progress)
-                        }} className="text-blue-500 hover:text-blue-900">
                           <AlertCircle className="w-4 h-4" />
                         </button>
-
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
           ) : (
-            // 🔹 Empty State
-            <div className="flex flex-col items-center justify-center py-10 text-gray-500">
-              <Users className="w-6 h-6 mb-2" />
-              <p className="text-sm">No jobs found</p>
+            <div className="flex flex-col items-center justify-center py-12 text-gray-500">
+              <Users className="w-8 h-8 mb-2 text-gray-400" />
+              <p className="text-sm font-medium">No jobs found</p>
             </div>
           )}
         </div>
@@ -1134,12 +1454,24 @@ const VendorJobManagement = () => {
                     ? "Update Job"
                     : "Documents"}
               </h3>
-              <button
-                onClick={() => setShowModal(false)}
-                className="text-gray-400 hover:text-gray-600 text-xl"
-              >
-                ×
-              </button>
+              <div className="flex items-center gap-2">
+                {modalType === "view" && isJobCompleted(selectedJob) && (
+                  <button
+                    onClick={() => handleOpenCompletionReport(selectedJob)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg shadow-sm transition"
+                    title="Export Job Completion Report"
+                  >
+                    <FileDown className="w-3.5 h-3.5" />
+                    <span>Export Completion Report</span>
+                  </button>
+                )}
+                <button
+                  onClick={() => setShowModal(false)}
+                  className="text-gray-400 hover:text-gray-600 text-xl"
+                >
+                  Ã—
+                </button>
+              </div>
             </div>
 
             {/* Body */}
@@ -1176,6 +1508,37 @@ const VendorJobManagement = () => {
                               {getStatusBadge(selectedJob.statusName)}
                             </div>
                             <div><strong>Notes:</strong> <FileText onClick={() => setShowModalNotes(true)} className="w-6 h-6 inline-block cursor-pointer text-blue-600 dark:text-blue-400" /></div>
+                            <div className="flex items-center gap-2 pt-2 border-t border-gray-100 dark:border-gray-700">
+                              <strong>BOQ Document:</strong>{" "}
+                              {boqTableRows.length > 0 ? (
+                                <div className="flex items-center gap-1.5">
+                                  <span className="px-2 py-0.5 text-[10px] font-semibold bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300 rounded-full">
+                                    {boqTableRows.length} Available
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleViewBoqDocument(boqTableRows[0])}
+                                    className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded shadow-sm transition"
+                                    title="View First BOQ Document"
+                                  >
+                                    <Eye className="w-3 h-3" />
+                                    <span>View</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleDownloadBoq(boqTableRows[0])}
+                                    className="p-1 text-emerald-600 hover:bg-emerald-50 rounded"
+                                    title="Download First BOQ Document"
+                                  >
+                                    <Download className="w-3.5 h-3.5" />
+                                  </button>
+                                </div>
+                              ) : (
+                                <span className="text-xs font-medium text-gray-400 bg-gray-100 dark:bg-gray-700 px-2 py-0.5 rounded">
+                                  Not available
+                                </span>
+                              )}
+                            </div>
 
                           </div>
                         </div>
@@ -1196,7 +1559,7 @@ const VendorJobManagement = () => {
                             </div>
                             <div>
                               <strong>Due Date:</strong>{" "}
-                              {selectedJob.dueDate ? new Date(selectedJob.dueDate).toLocaleDateString() :"N/A"}
+                              {selectedJob.dueDate ? new Date(selectedJob.dueDate).toLocaleDateString() : "N/A"}
                             </div>
                             <div>
                               <strong>Progress:</strong> {selectedJob.progress}%
@@ -1206,6 +1569,119 @@ const VendorJobManagement = () => {
                       </>
                     )}
                 </div>
+
+                {/* BOQ Documents Table Format */}
+                {modalType === "view" && (
+                  <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden shadow-sm">
+                    <div className="px-4 py-3 bg-gray-50 dark:bg-gray-750 border-b border-gray-200 dark:border-gray-700 flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-3">
+                        <div className="w-9 h-9 rounded-lg bg-blue-50 dark:bg-blue-900/40 border border-blue-200 dark:border-blue-800 flex items-center justify-center p-1.5 shadow-sm shrink-0">
+                          <img
+                            src={boqicon}
+                            alt="BOQ"
+                            className="w-full h-full object-contain"
+                          />
+                        </div>
+                        <div>
+                          <h4 className="font-semibold text-gray-900 dark:text-gray-100 text-sm flex items-center gap-2">
+                            BOQ Documents
+                            {boqTableRows.length > 0 ? (
+                              <span className="px-2 py-0.5 text-[10px] font-semibold bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300 rounded-full">
+                                {boqTableRows.length} Available
+                              </span>
+                            ) : (
+                              <span className="px-2 py-0.5 text-[10px] font-semibold bg-gray-200 text-gray-600 dark:bg-gray-700 dark:text-gray-300 rounded-full">
+                                Not available
+                              </span>
+                            )}
+                          </h4>
+                          <p className="text-xs text-gray-500 dark:text-gray-400">
+                            Bill of Quantities / Quotation Documents by Assigned Vendors
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {loadingAssignedVendorsBoq ? (
+                      <div className="p-6 text-center text-xs text-gray-500">
+                        <div className="inline-block animate-spin rounded-full h-5 w-5 border-2 border-blue-600 border-t-transparent mb-2"></div>
+                        <p>Loading BOQ documents...</p>
+                      </div>
+                    ) : boqTableRows.length > 0 ? (
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-left border-collapse text-xs">
+                          <thead className="bg-gray-50/80 dark:bg-gray-700/60 text-gray-700 dark:text-gray-300 font-semibold border-b border-gray-200 dark:border-gray-700">
+                            <tr>
+                              <th className="px-4 py-2.5">#</th>
+                              <th className="px-4 py-2.5">Vendor Name</th>
+                              <th className="px-4 py-2.5">BOQ Attachment Name</th>
+                              <th className="px-4 py-2.5">Status</th>
+                              <th className="px-4 py-2.5 text-center">Actions</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-gray-100 dark:divide-gray-700 text-gray-700 dark:text-gray-200">
+                            {boqTableRows.map((row, idx) => (
+                              <tr key={idx} className="hover:bg-gray-50/80 dark:hover:bg-gray-750 transition">
+                                <td className="px-4 py-3 font-medium text-gray-400">{idx + 1}</td>
+                                <td className="px-4 py-3 font-medium text-gray-900 dark:text-gray-100">
+                                  <div className="flex items-center gap-2">
+                                    <User className="w-3.5 h-3.5 text-gray-400 shrink-0" />
+                                    <span>{row.vendorName || "N/A"}</span>
+                                  </div>
+                                  {row.vendorEmail && (
+                                    <span className="text-[11px] text-gray-400 ml-5 block">{row.vendorEmail}</span>
+                                  )}
+                                </td>
+                                <td className="px-4 py-3">
+                                  <span
+                                    className="font-mono text-[11px] text-gray-700 dark:text-gray-200 bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded inline-block max-w-[320px] truncate"
+                                    title={row.attachmentName}
+                                  >
+                                    {row.attachmentName}
+                                  </span>
+                                </td>
+                                <td className="px-4 py-3">
+                                  <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300">
+                                    {row.status || "Quoted"}
+                                  </span>
+                                </td>
+                                <td className="px-4 py-3 text-center">
+                                  <div className="inline-flex items-center gap-1.5 justify-center">
+                                    <button
+                                      type="button"
+                                      onClick={() => handleViewBoqDocument(row)}
+                                      title="View BOQ Document"
+                                      className="p-1.5 text-blue-600 hover:text-white hover:bg-blue-600 rounded-md transition shadow-sm border border-blue-200 dark:border-blue-700"
+                                    >
+                                      <Eye className="w-3.5 h-3.5" />
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleDownloadBoq(row)}
+                                      title="Download BOQ Document"
+                                      className="p-1.5 text-emerald-600 hover:text-white hover:bg-emerald-600 rounded-md transition shadow-sm border border-emerald-200 dark:border-emerald-700"
+                                    >
+                                      <Download className="w-3.5 h-3.5" />
+                                    </button>
+                                  </div>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    ) : (
+                      <div className="p-6 text-center">
+                        <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400 mb-1">
+                          Not available
+                        </span>
+                        <p className="text-xs text-gray-400 mt-1">
+                          No BOQ documents attached by assigned vendors for this job.
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                )}
                 {(modalType === "view" || modalType === "edit") && (
                   <>
                     {/* Description */}
@@ -1641,7 +2117,7 @@ const VendorJobManagement = () => {
                 {/* Header */}
                 <div className="flex justify-between items-center px-6 py-4 border-b border-gray-200  rounded-t-2xl">
                   <div className="flex items-center gap-3">
-                    <span className="text-white text-2xl">📄</span>
+                    <span className="text-white text-2xl">ðŸ“„</span>
                     <div>
                       <h3 className="text-lg font-semibold">
                         Document Preview
@@ -1653,7 +2129,7 @@ const VendorJobManagement = () => {
                     onClick={() => setOpenDoc(false)}
                     className="text-white hover:bg-white/20 rounded-full p-2 transition-colors"
                   >
-                    ✕
+                    âœ•
                   </button>
                 </div>
 
@@ -1671,17 +2147,24 @@ const VendorJobManagement = () => {
                       title="PDF Preview"
                       className="w-full h-full"
                     />
-                  ) : /\.(doc|docx)$/i.test(currentDoc?.uri) ? (
+                  ) : /\.(doc|docx|xls|xlsx|csv)$/i.test(currentDoc?.uri) ? (
                     <iframe
                       src={`http://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(
                         currentDoc?.uri
                       )}`}
-                      title="Word Preview"
+                      title="Document Preview"
                       className="w-full h-full"
                     />
                   ) : (
-                    <div className="flex items-center justify-center h-full text-gray-500">
-                      ⚠️ Preview not available
+                    <div className="flex flex-col items-center justify-center h-full gap-3 text-gray-500">
+                      <p className="text-sm">âš ï¸ Direct preview is not supported for this file format.</p>
+                      <button
+                        type="button"
+                        onClick={() => void openOrDownloadDocument(currentDoc?.uri, currentDoc?.fileName)}
+                        className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700 transition"
+                      >
+                        Download / Open in New Tab
+                      </button>
                     </div>
                   )}
                 </div>
@@ -1695,7 +2178,7 @@ const VendorJobManagement = () => {
                     Close
                   </button>
                   <button
-                    onClick={() => window.open(currentDoc?.uri, "_blank")}
+                    onClick={() => void openOrDownloadDocument(currentDoc?.uri, currentDoc?.fileName)}
                     className="px-4 py-2 rounded-xl bg-blue-600 text-white hover:bg-blue-700 transition-colors"
                   >
                     Open in New Tab
@@ -1704,6 +2187,19 @@ const VendorJobManagement = () => {
               </div>
             </div>
           )}
+
+          {/* BOQ Extraction Modal */}
+          <BOQExtractionModal
+            isOpen={openBOQModal}
+            onClose={() => setOpenBOQModal(false)}
+            data={extractData}
+            isLoading={loadingExtractBoq}
+            onDownload={() => {
+              if (selectedBoqDoc) {
+                handleDownloadBoq(selectedBoqDoc);
+              }
+            }}
+          />
         </div>
       )}
       <>
@@ -1722,7 +2218,7 @@ const VendorJobManagement = () => {
                   className="text-gray-400 hover:text-gray-600 transition"
                   onClick={() => setIsOpenModel(false)}
                 >
-                  ✕
+                  âœ•
                 </button>
               </div>
 
@@ -1861,11 +2357,11 @@ const VendorJobManagement = () => {
                     return (
                       <div
                         key={note.id}
-                        className={`flex items-start ${isCurrentUser ? "justify-end" : "justify-start"} gap-2`} // ✅ added gap-2 for spacing
+                        className={`flex items-start ${isCurrentUser ? "justify-end" : "justify-start"} gap-2`} // âœ… added gap-2 for spacing
                       >
                         {!isCurrentUser && (
                           <div className="w-9 h-9 rounded-full bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center text-white font-semibold shadow-md">
-                            {note.addedByUserName?.charAt(0)?.toUpperCase()}
+                            {note?.addedByUserName?.charAt(0)?.toUpperCase() || ""}
                           </div>
                         )}
 
@@ -1934,7 +2430,7 @@ const VendorJobManagement = () => {
 
                         {isCurrentUser && !isEditing && (
                           <div className="w-9 h-9 rounded-full bg-gradient-to-br from-blue-600 to-blue-700 flex items-center justify-center text-white font-semibold shadow-md">
-                            {note.addedByUserName?.charAt(0)?.toUpperCase()}
+                            {note?.addedByUserName?.charAt(0)?.toUpperCase() || ""}
                           </div>
                         )}
                       </div>
@@ -1942,7 +2438,7 @@ const VendorJobManagement = () => {
                     );
                   })
                 ) : (
-                  <p className="text-gray-500 dark:text-gray-300 text-sm text-center py-6">No notes yet. Add one below ✨</p>
+                  <p className="text-gray-500 dark:text-gray-300 text-sm text-center py-6">No notes yet. Add one below âœ¨</p>
                 )}
                 <div ref={notesEndRef}></div>
               </div>
@@ -1996,7 +2492,7 @@ const VendorJobManagement = () => {
                 onClick={() => setShowModalAdd(false)}
                 className="text-gray-400 hover:text-gray-600 text-2xl"
               >
-                ×
+                Ã—
               </button>
             </div>
 
@@ -2312,8 +2808,18 @@ const VendorJobManagement = () => {
         </div>
       )}
 
+      {/* Job Completion Report Modal */}
+      <JobCompletionReportModal
+        open={showCompletionReportModal}
+        onClose={() => {
+          setShowCompletionReportModal(false);
+          setCompletionReportJob(null);
+        }}
+        job={completionReportJob}
+      />
     </div>
   );
 };
 
 export default VendorJobManagement;
+

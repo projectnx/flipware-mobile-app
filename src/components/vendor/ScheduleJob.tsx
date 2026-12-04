@@ -9,21 +9,29 @@ import "react-big-calendar/lib/css/react-big-calendar.css";
 import {
   Plus,
   Trash2,
-  Edit2,
+  CalendarClock,
   Search,
   CalendarDays,
   CheckCircle,
   Loader2,
   MapPin,
+  FileDown,
+  Eye,
+  ExternalLink,
 } from "lucide-react";
-import { apiService } from "../../services/api";
+import boqicon from "../../../public/boqicon.png";
+import { apiService, BASE_URL } from "../../services/api";
+import { openOrDownloadDocument } from "../../services/exportUtils";
 import { useAuth } from "../../contexts/AuthContext";
 import { showError, showSuccess } from "../../services/toast";
 import ViewLocationModal from "../Model/MapViewLocationModel";
+import JobCompletionReportModal from "../Model/JobCompletionReportModal";
+import { isJobCompleted } from "../../services/jobCompletionUtils";
 import { getLocalDateTime } from "../../services/utils";
 import TableSkeleton from "../../services/TableSkeleton";
 import CalendarSkeleton from "../../services/Calendar";
 import TabSkeleton from "../../services/TabSkeleton";
+import moment from "moment";
 
 const locales = { "en-US": enUS };
 
@@ -40,6 +48,7 @@ export default function ScheduleJobDashboard() {
   const [activeTab, setActiveTab] = useState("list");
   const [showModal, setShowModal] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [scheduleLoading, setScheduleLoading] = useState(true);
   const [totalCount, setTotalCount] = useState(0);
   const [editingJobId, setEditingJobId] = useState<number | null>(null);
   const [team, setTeam] = useState<any[]>([]);
@@ -51,6 +60,13 @@ export default function ScheduleJobDashboard() {
   const [statusFilter, setStatusFilter] = useState("");
   const [userRole, setUserRole] = useState<any>([]);
   const [status, setStatus] = useState([]);
+  const [completionReportJob, setCompletionReportJob] = useState<any>(null);
+  const [showCompletionReportModal, setShowCompletionReportModal] = useState(false);
+
+  const handleOpenCompletionReport = (job: any) => {
+    setCompletionReportJob(job);
+    setShowCompletionReportModal(true);
+  };
   const [userAvability, setUserAvability] = useState();
   const [teamAvability, setTeamAvability] = useState();
   const [isViewOpen, setIsViewOpen] = useState(false);
@@ -84,9 +100,50 @@ export default function ScheduleJobDashboard() {
   const [pageSize, setPageSize] = useState(5);
   const [sortColumn, setSortColumn] = useState("id");
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
+  const [detailsModalType, setDetailsModalType] = useState<
+    "job" | "client" | null
+  >(null);
+  const [detailsJob, setDetailsJob] = useState<any>(null);
 
   console.log(events);
   const [selectedJob, setSelectedJob] = useState();
+
+  const getBoqDocument = (job: any) => {
+    if (!job) return null;
+    const rawPath =
+      job.boqAttachment ||
+      job.boqDocument ||
+      job.boqFile ||
+      job.boq ||
+      job.BOQAttachment ||
+      job.boqDoc ||
+      job.quotation?.boqAttachment;
+
+    if (rawPath) {
+      const fileName =
+        job.boqAttachmentName ||
+        job.boqDocumentName ||
+        job.boqFileName ||
+        (typeof rawPath === "string" ? rawPath.split("/").pop() : "BOQ Document");
+      return {
+        filePath: typeof rawPath === "string" ? rawPath : rawPath?.filePath,
+        fileName: fileName || "BOQ Document",
+        docType: "BOQ Document",
+      };
+    }
+
+    if (Array.isArray(job.documents) && job.documents.length > 0) {
+      const docMatch = job.documents.find(
+        (d: any) =>
+          (d?.docType && String(d.docType).toLowerCase().includes("boq")) ||
+          (d?.fileName && String(d.fileName).toLowerCase().includes("boq")) ||
+          (d?.documentName && String(d.documentName).toLowerCase().includes("boq"))
+      );
+      if (docMatch) return docMatch;
+    }
+
+    return null;
+  };
   // Fetch job list
   const GetJobList = async ({
     Status,
@@ -154,7 +211,7 @@ export default function ScheduleJobDashboard() {
 
   const GetScheduleJobList = async () => {
     try {
-      setLoading(true);
+      setScheduleLoading(true);
 
       const filters: any = {};
 
@@ -196,13 +253,13 @@ export default function ScheduleJobDashboard() {
       );
 
       setTotalCount(response?.data?.totalCount || 0);
-      setLoading(false);
 
       return response;
     } catch (error: any) {
       console.error("Error fetching job list:", error.message || error);
-      setLoading(false);
       return null;
+    } finally {
+      setScheduleLoading(false);
     }
   };
 
@@ -355,24 +412,28 @@ export default function ScheduleJobDashboard() {
   };
 
   useEffect(() => {
+    if (!dropdownOpen || editingJobId) return;
+
     const delayDebounce = setTimeout(async () => {
-      if (jobDropdownSearch.trim()) {
+      const search = jobDropdownSearch.trim();
+
+      if (search) {
         try {
-          GetJobList(jobDropdownSearch);
+          GetJobList({ Search: search });
         } catch (err) {
           console.error("Job search failed:", err);
         }
       } else {
-        GetJobList(jobDropdownSearch);
-        setFormData({
-          ...formData,
+        GetJobList({});
+        setFormData((prev) => ({
+          ...prev,
           description: "",
-        });
+        }));
       }
     }, 400); // wait 400ms after typing
 
     return () => clearTimeout(delayDebounce);
-  }, [jobDropdownSearch]);
+  }, [jobDropdownSearch, dropdownOpen, editingJobId]);
 
   const GetUser = async () => {
     try {
@@ -425,7 +486,7 @@ export default function ScheduleJobDashboard() {
 
   useEffect(() => {
     GetScheduleJobList();
-  }, [statusFilter, priorityFilter]);
+  }, [statusFilter, priorityFilter, debouncedSearch]);
 
   const handleChange = (
     e: React.ChangeEvent<
@@ -453,6 +514,7 @@ export default function ScheduleJobDashboard() {
 
   const handleEdit = (job: any) => {
     setEditingJobId(job.id);
+    setDropdownOpen(false);
     setFormData({
       ...job,
       start: job.start ? getLocalDateTime(job.start) : "",
@@ -466,49 +528,42 @@ export default function ScheduleJobDashboard() {
     setShowModal(true);
   };
 
+  const openDetailsModal = (job: any, type: "job" | "client") => {
+    setDetailsJob(job);
+    setDetailsModalType(type);
+  };
+
+  const closeDetailsModal = () => {
+    setDetailsJob(null);
+    setDetailsModalType(null);
+  };
+
+  const formatScheduleDate = (value?: string | Date | null) =>
+    value ? moment.utc(value).local().format("DD MMM YYYY, hh:mm A") : "-";
+
   return (
     <div className=" space-y-6 bg-gray-50 dark:bg-gray-900 min-h-screen">
       {/* Header */}
-     <div className="bg-white dark:bg-gray-800 rounded-xl p-4 sm:p-0 shadow-sm sm:shadow-none">
-  <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-
-    {/* Title */}
-    <div>
-      <h1 className="text-lg sm:text-2xl font-semibold text-gray-900 dark:text-white">
-        Schedule Job
-      </h1>
-
-      <p className="text-xs sm:text-base text-gray-500 dark:text-gray-300 mt-1">
-        Manage system jobs and their schedule
-      </p>
-    </div>
-
-    {/* Action Button */}
-    <button
-      onClick={() => setShowModal(true)}
-      className="
-        w-full sm:w-auto
-        bg-blue-600 hover:bg-blue-700
-        text-white
-        px-5 py-2.5
-        rounded-xl
-        flex items-center justify-center
-        gap-2
-        shadow-md
-        active:scale-95
-        transition
-      "
-    >
-      <Plus className="w-4 h-4" />
-      <span className="font-medium">Schedule Job</span>
-    </button>
-
-  </div>
-</div>
-
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+            Schedule Job
+          </h1>
+          <p className="text-gray-600 dark:text-gray-300">
+            Manage system jobs and their schedule
+          </p>
+        </div>
+        <button
+          onClick={() => setShowModal(true)}
+          className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center"
+        >
+          <Plus className="w-4 h-4 mr-2" />
+          Schedule Job
+        </button>
+      </div>
 
       {/* Tabs */}
-   {loading ? <TabSkeleton/> :   <div className="flex border-b dark:border-gray-700">
+   {scheduleLoading ? <TabSkeleton/> :   <div className="flex border-b dark:border-gray-700">
         <button
           onClick={() => setActiveTab("list")}
           className={`px-4 py-2 font-medium ${
@@ -535,7 +590,7 @@ export default function ScheduleJobDashboard() {
       {activeTab === "list" ? (
         <>
           {" "}
-          {loading ? (
+          {scheduleLoading ? (
             // Loader
             <TableSkeleton />
           ) : (
@@ -631,10 +686,108 @@ export default function ScheduleJobDashboard() {
                   Number(selectedJob?.serviceRange * 1000) || 20000
                 }
               />
-              {/* 📋 Job Table */}
+              {/* 📋 Job List (Mobile Cards + Desktop Table) */}
               <div className="table-container">
                 {jobs.length > 0 ? (
-                  <table className="min-w-full divide-y divide-gray-200">
+                  <>
+                    <div className="block md:hidden divide-y divide-gray-200 dark:divide-gray-700">
+                      {jobs.map((job) => (
+                        <div key={job.id} className="p-4 space-y-2.5 bg-white dark:bg-gray-800">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <button
+                                type="button"
+                                onClick={() => openDetailsModal(job, "job")}
+                                className="text-left text-sm font-semibold text-blue-700 hover:underline dark:text-blue-300 leading-snug"
+                              >
+                                {job.title}
+                              </button>
+                              <p className="text-xs text-gray-500 mt-0.5">
+                                {job.categoryName || "General"} •{" "}
+                                <button
+                                  type="button"
+                                  onClick={() => openDetailsModal(job, "client")}
+                                  className="underline text-gray-700 dark:text-gray-300"
+                                >
+                                  {job?.clientName || "N/A"}
+                                </button>
+                              </p>
+                            </div>
+                            <div className="flex flex-col items-end gap-1 shrink-0">
+                              <span
+                                className={`px-2 py-0.5 text-[11px] font-semibold rounded-full ${
+                                  job.statusName === "Completed"
+                                    ? "bg-green-100 text-green-700"
+                                    : job.statusName === "InProgress"
+                                      ? "bg-yellow-100 text-yellow-700"
+                                      : job.statusName === "Cancelled"
+                                        ? "bg-red-100 text-red-700"
+                                        : job.statusName === "Assigned"
+                                          ? "bg-blue-100 text-blue-700"
+                                          : job.statusName === "Pending"
+                                            ? "bg-gray-100 text-gray-700"
+                                            : "bg-purple-100 text-purple-700"
+                                }`}
+                              >
+                                {job.statusName}
+                              </span>
+                              <span
+                                className={`px-2 py-0.5 text-[11px] font-semibold rounded-full ${
+                                  job.priorityName === "High"
+                                    ? "bg-red-100 text-red-700"
+                                    : job.priorityName === "Medium"
+                                      ? "bg-yellow-100 text-yellow-700"
+                                      : job.priorityName === "Low"
+                                        ? "bg-green-100 text-green-700"
+                                        : "bg-gray-100 text-gray-700"
+                                }`}
+                              >
+                                {job.priorityName}
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-1.5 text-xs text-gray-600 dark:text-gray-300">
+                            <MapPin
+                              onClick={() => {
+                                setIsViewOpen(true);
+                                setSelectedJob(job);
+                              }}
+                              className="w-3.5 h-3.5 text-blue-500 shrink-0 cursor-pointer"
+                            />
+                            <span className="truncate">{job?.location || "N/A"}</span>
+                          </div>
+
+                          <div className="grid grid-cols-2 gap-2 text-[11px] text-gray-500 dark:text-gray-400">
+                            <div>Start: {job?.startedAt ? formatScheduleDate(job.startedAt) : "-"}</div>
+                            <div>End: {job?.endDate ? formatScheduleDate(job.endDate) : "-"}</div>
+                          </div>
+
+                          <div className="flex items-center gap-2 pt-1">
+                            <button
+                              type="button"
+                              onClick={() => handleEdit(job)}
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-green-50 text-green-700 text-xs font-medium hover:bg-green-100"
+                            >
+                              <CalendarClock className="w-3.5 h-3.5" />
+                              Schedule
+                            </button>
+                            {isJobCompleted(job) && (
+                              <button
+                                type="button"
+                                onClick={() => handleOpenCompletionReport(job)}
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-medium hover:bg-emerald-100"
+                              >
+                                <FileDown className="w-3.5 h-3.5" />
+                                Completion Report
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="hidden md:block overflow-x-auto">
+                      <table className="min-w-full divide-y divide-gray-200">
                     <thead className="bg-gray-50 dark:bg-gray-700">
                       <tr>
                         {[
@@ -665,8 +818,15 @@ export default function ScheduleJobDashboard() {
                           key={job.id}
                           className="hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
                         >
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">
-                            {job.title}
+                          <td className="px-6 py-4 whitespace-nowrap text-sm">
+                            <button
+                              type="button"
+                              onClick={() => openDetailsModal(job, "job")}
+                              className="font-medium text-blue-700 hover:text-blue-900 hover:underline dark:text-blue-300 dark:hover:text-blue-200"
+                              title="View job details"
+                            >
+                              {job.title}
+                            </button>
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap">
                             {job.categoryName}
@@ -725,33 +885,50 @@ export default function ScheduleJobDashboard() {
                           </td>
 
                           <td className="px-6 py-4 whitespace-nowrap">
-                            {job?.clientName}
+                            <button
+                              type="button"
+                              onClick={() => openDetailsModal(job, "client")}
+                              className="font-medium text-gray-900 hover:text-blue-700 hover:underline dark:text-gray-100 dark:hover:text-blue-300"
+                              title="View client details"
+                            >
+                              {job?.clientName || "N/A"}
+                            </button>
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap">
-                            {new Date(job.start).toLocaleString()}
+                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                            {job?.startedAt
+                              ? formatScheduleDate(job.startedAt)
+                              : "-"}
                           </td>
-
-                          <td className="px-6 py-4 whitespace-nowrap">
-                            {new Date(job.end).toLocaleString()}
+                           
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                            {job?.endDate
+                              ? formatScheduleDate(job.endDate)
+                              : "-"}
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm font-medium flex gap-2">
+                          <td className="px-10 py-2 whitespace-nowrap text-sm font-medium flex items-center space-x-2">
                             <button
                               onClick={() => handleEdit(job)}
                               className="text-green-600 hover:text-green-800"
+                              title="Schedule job"
                             >
-                              <Edit2 className="w-4 h-4" />
+                              <CalendarClock className="w-4 h-4" />
                             </button>
-                            <button
-                              onClick={() => deleteJob(job.id)}
-                              className="text-red-600 hover:text-red-800"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
+                            {isJobCompleted(job) && (
+                              <button
+                                onClick={() => handleOpenCompletionReport(job)}
+                                className="text-emerald-600 hover:text-emerald-800 transition-colors p-0.5 rounded hover:bg-emerald-50 dark:hover:bg-emerald-900/30"
+                                title="Export Job Completion Report"
+                              >
+                                <FileDown className="w-4 h-4 text-emerald-600" />
+                              </button>
+                            )}
                           </td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
+                    </div>
+                  </>
                 ) : (
                   // Empty State
                   <div className="flex flex-col items-center justify-center py-10 text-gray-500">
@@ -843,7 +1020,7 @@ export default function ScheduleJobDashboard() {
       ) : (
         // 📆 Calendar View
         <>
-          {loading ? (
+          {scheduleLoading ? (
             // Loader
             <CalendarSkeleton />
           ) : (
@@ -968,7 +1145,7 @@ export default function ScheduleJobDashboard() {
                       : ""
                   }`}
                             >
-                              {view.charAt(0).toUpperCase() + view.slice(1)}
+                              {view ? view.charAt(0).toUpperCase() + view.slice(1) : ""}
                             </button>
                           ))}
                         </div>
@@ -995,29 +1172,200 @@ export default function ScheduleJobDashboard() {
         </>
       )}
 
+      {detailsModalType && detailsJob && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
+          <div className="w-full max-w-2xl rounded-lg bg-white shadow-xl dark:bg-gray-800">
+            <div className="flex items-center justify-between border-b px-6 py-4 dark:border-gray-700">
+              <div>
+                <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
+                  {detailsModalType === "job"
+                    ? "Job Details"
+                    : "Client Details"}
+                </h2>
+                <p className="text-sm text-gray-500 dark:text-gray-400">
+                  {detailsJob.jobNumber
+                    ? `#${detailsJob.jobNumber}`
+                    : detailsJob.title}
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                {detailsModalType === "job" && isJobCompleted(detailsJob) && (
+                  <button
+                    type="button"
+                    onClick={() => handleOpenCompletionReport(detailsJob)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg shadow-sm transition"
+                    title="Export Job Completion Report"
+                  >
+                    <FileDown className="w-3.5 h-3.5" />
+                    <span>Export Completion Report</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={closeDetailsModal}
+                  className="rounded-md px-2 py-1 text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-gray-700 dark:hover:text-gray-200"
+                  title="Close"
+                >
+                  x
+                </button>
+              </div>
+            </div>
+
+            <div className="max-h-[70vh] overflow-y-auto px-6 py-5">
+              {detailsModalType === "job" ? (
+                <div className="space-y-5">
+                  <div>
+                    <p className="text-sm font-medium text-gray-500">Title</p>
+                    <p className="mt-1 text-base font-semibold text-gray-900 dark:text-white">
+                      {detailsJob.title || "N/A"}
+                    </p>
+                  </div>
+
+                  <div>
+                    <p className="text-sm font-medium text-gray-500">
+                      Description
+                    </p>
+                    <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-gray-800 dark:text-gray-200">
+                      {detailsJob.description || "N/A"}
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div>
+                      <p className="text-sm font-medium text-gray-500">
+                        Category
+                      </p>
+                      <p className="mt-1 text-sm text-gray-900 dark:text-gray-100">
+                        {detailsJob.categoryName || "N/A"}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium text-gray-500">
+                        Priority
+                      </p>
+                      <p className="mt-1 text-sm text-gray-900 dark:text-gray-100">
+                        {detailsJob.priorityName || "N/A"}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium text-gray-500">
+                        Status
+                      </p>
+                      <p className="mt-1 text-sm text-gray-900 dark:text-gray-100">
+                        {detailsJob.statusName || "N/A"}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium text-gray-500">
+                        Location
+                      </p>
+                      <p className="mt-1 text-sm text-gray-900 dark:text-gray-100">
+                        {detailsJob.location || "N/A"}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium text-gray-500">
+                        Start
+                      </p>
+                      <p className="mt-1 text-sm text-gray-900 dark:text-gray-100">
+                        {formatScheduleDate(detailsJob.startedAt)}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium text-gray-500">End</p>
+                      <p className="mt-1 text-sm text-gray-900 dark:text-gray-100">
+                        {formatScheduleDate(detailsJob.endDate)}
+                      </p>
+                    </div>
+
+                    <div className="sm:col-span-2 pt-2 border-t dark:border-gray-700">
+                      <p className="text-sm font-medium text-gray-500">BOQ Document</p>
+                      {(() => {
+                        const boq = getBoqDocument(detailsJob);
+                        return boq ? (
+                          <div className="flex items-center gap-2 mt-1">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const rawPath = boq.filePath || boq;
+                                const url =
+                                  typeof rawPath === "string" && (rawPath.startsWith("http") || rawPath.startsWith("blob:"))
+                                    ? rawPath
+                                    : `${BASE_URL}/${rawPath}`;
+                                void openOrDownloadDocument(url, boq.fileName);
+                              }}
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-md shadow-sm transition"
+                              title="View / Open BOQ Document"
+                            >
+                              <img src={boqicon} alt="BOQ" className="w-3.5 h-3.5 object-contain" />
+                              <span>View BOQ</span>
+                              <ExternalLink className="w-3 h-3 ml-0.5" />
+                            </button>
+                          </div>
+                        ) : (
+                          <span className="text-xs text-gray-400 italic mt-1 block">
+                            Not available
+                          </span>
+                        );
+                      })()}
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div>
+                    <p className="text-sm font-medium text-gray-500">
+                      Client Name
+                    </p>
+                    <p className="mt-1 text-sm font-semibold text-gray-900 dark:text-gray-100">
+                      {detailsJob.clientName || "N/A"}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-sm font-medium text-gray-500">Phone</p>
+                    <p className="mt-1 text-sm text-gray-900 dark:text-gray-100">
+                      {detailsJob.clientPhone || detailsJob.phone || "N/A"}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-sm font-medium text-gray-500">Email</p>
+                    <p className="mt-1 text-sm text-gray-900 dark:text-gray-100">
+                      {detailsJob.clientEmail || detailsJob.email || "N/A"}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-sm font-medium text-gray-500">
+                      Location
+                    </p>
+                    <p className="mt-1 text-sm text-gray-900 dark:text-gray-100">
+                      {detailsJob.clientLocation ||
+                        detailsJob.location ||
+                        "N/A"}
+                    </p>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="flex justify-end border-t bg-gray-50 px-6 py-4 dark:border-gray-700 dark:bg-gray-900">
+              <button
+                type="button"
+                onClick={closeDetailsModal}
+                className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Schedule Job Modal */}
       {showModal && (
-<div className="fixed inset-0 z-50 bg-black/40 flex justify-center items-end sm:items-center">
-  <div
-    className="
-      bg-white dark:bg-gray-900
-      w-full sm:w-11/12 md:w-3/4 lg:w-2/3
-
-      min-h-[40vh]
-      max-h-[90vh]
-
-      overflow-y-auto
-
-      rounded-t-3xl sm:rounded-2xl
-      flex flex-col
-    "
-  >
-
-
-
-            {/* ===== Header (Fixed) ===== */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 rounded-t-2xl sticky top-0 bg-white z-10">
+        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
+          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl w-full max-w-4xl p-8 overflow-y-auto max-h-[90vh]">
             {/* Header */}
+            <div className="flex justify-between items-center mb-6 border-b pb-3">
               <h2 className="text-2xl font-semibold text-gray-800 dark:text-white">
                 {formData?.status === 6
                   ? "Schedule Job Detail"
@@ -1029,6 +1377,7 @@ export default function ScheduleJobDashboard() {
                 onClick={() => {
                   setShowModal(false);
                   setEditingJobId(null);
+                  setDropdownOpen(false);
                   setJobDropdownSearch("");
                   setFormData({
                     title: "",
@@ -1049,295 +1398,507 @@ export default function ScheduleJobDashboard() {
 
             {formData?.status === 6 ? (
               /* -------------------- DETAIL VIEW -------------------- */
-              <div className="space-y-5 px-1">
+              <div className="space-y-6">
+                <div>
+                  <p className="text-sm text-gray-500">Job Title</p>
+                  <p className="text-lg font-medium text-gray-900 dark:text-white">
+                    {formData.title}
+                  </p>
+                </div>
 
-  {/* JOB TITLE */}
-  <div className="bg-white dark:bg-gray-800 rounded-xl p-4 shadow-sm">
-    <p className="text-xs text-gray-500 mb-1">Job Title</p>
-    <p className="text-base sm:text-lg font-semibold text-gray-900 dark:text-white">
-      {formData.title}
-    </p>
-  </div>
+                <div>
+                  <p className="text-sm text-gray-500">Description</p>
+                  <p className="text-gray-800 dark:text-gray-300">
+                    {formData.description}
+                  </p>
+                </div>
 
-  {/* DESCRIPTION */}
-  <div className="bg-white dark:bg-gray-800 rounded-xl p-4 shadow-sm">
-    <p className="text-xs text-gray-500 mb-1">Description</p>
-    <p className="text-sm sm:text-base text-gray-800 dark:text-gray-300 leading-relaxed">
-      {formData.description || "—"}
-    </p>
-  </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {/* Show Assign Team only if teamLeadName exists */}
+                  {team.find((t) => t.id === formData.teamId)?.teamLeadName && (
+                    <div>
+                      <p className="text-sm text-gray-500">Assign Team</p>
+                      <p className="text-gray-800 dark:text-gray-300">
+                        {team.find((t) => t.id === formData.teamId)
+                          ?.teamLeadName || "—"}
+                      </p>
+                    </div>
+                  )}
 
-  {/* ASSIGNMENT */}
-  <div className="bg-white dark:bg-gray-800 rounded-xl p-4 shadow-sm">
-    <p className="text-sm font-semibold mb-3">Assignment</p>
+                  {/* Show Assign User only if assignedUserId exists */}
+                  {userData.find((u) => u.id === formData.assignedUserId) && (
+                    <div>
+                      <p className="text-sm text-gray-500">Assign User</p>
+                      <p className="text-gray-800 dark:text-gray-300">
+                        {`${
+                          userData.find((u) => u.id === formData.assignedUserId)
+                            .firstName
+                        } ${
+                          userData.find((u) => u.id === formData.assignedUserId)
+                            .lastName
+                        }`}
+                      </p>
+                    </div>
+                  )}
+                </div>
 
-    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-      {team.find((t) => t.id === formData.teamId)?.teamLeadName && (
-        <div>
-          <p className="text-xs text-gray-500">Team</p>
-          <p className="text-sm text-gray-800 dark:text-gray-300 font-medium">
-            {team.find((t) => t.id === formData.teamId)?.teamLeadName}
-          </p>
-        </div>
-      )}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                    <p className="text-sm text-gray-500">Start Time</p>
+                    <p className="text-gray-800 dark:text-gray-300">
+                      {new Date(formData.start).toLocaleString()}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-gray-500">End Time</p>
+                    <p className="text-gray-800 dark:text-gray-300">
+                      {new Date(formData.end).toLocaleString()}
+                    </p>
+                  </div>
+                </div>
 
-      {userData.find((u) => u.id === formData.assignedUserId) && (
-        <div>
-          <p className="text-xs text-gray-500">User</p>
-          <p className="text-sm text-gray-800 dark:text-gray-300 font-medium">
-            {
-              userData.find(
-                (u) => u.id === formData.assignedUserId
-              ).firstName
-            }{" "}
-            {
-              userData.find(
-                (u) => u.id === formData.assignedUserId
-              ).lastName
-            }
-          </p>
-        </div>
-      )}
-    </div>
-  </div>
+                <div>
+                  <p className="text-sm text-gray-500">Status</p>
+                  <span className="inline-block px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-700">
+                    Completed
+                  </span>
+                </div>
 
-  {/* TIME */}
-  <div className="bg-white dark:bg-gray-800 rounded-xl p-4 shadow-sm">
-    <p className="text-sm font-semibold mb-3">Schedule</p>
-
-    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-      <div>
-        <p className="text-xs text-gray-500">Start Time</p>
-        <p className="text-sm text-gray-800 dark:text-gray-300">
-          {new Date(formData.start).toLocaleString()}
-        </p>
-      </div>
-
-      <div>
-        <p className="text-xs text-gray-500">End Time</p>
-        <p className="text-sm text-gray-800 dark:text-gray-300">
-          {new Date(formData.end).toLocaleString()}
-        </p>
-      </div>
-    </div>
-  </div>
-
-  {/* STATUS */}
-  <div className="bg-white dark:bg-gray-800 rounded-xl p-4 shadow-sm flex items-center justify-between">
-    <p className="text-sm font-medium">Status</p>
-
-    <span className="px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-700">
-      Completed
-    </span>
-  </div>
-
-  {/* ACTION */}
-  <div className="pt-4 border-t flex justify-end">
-    <button
-      onClick={() => {
-        setShowModal(false);
-        setEditingJobId(null);
-      }}
-      className="px-6 py-3 rounded-xl bg-blue-600 text-white hover:bg-blue-700 w-full sm:w-auto"
-    >
-      Close
-    </button>
-  </div>
-
-</div>
-
+                <div className="flex justify-end pt-6 border-t">
+                  <button
+                    onClick={() => {
+                      setShowModal(false);
+                      setEditingJobId(null);
+                    }}
+                    className="px-5 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700"
+                  >
+                    Close
+                  </button>
+                </div>
+              </div>
             ) : (
               /* -------------------- FORM VIEW -------------------- */
-              <div className="h-[87vh]  flex flex-col">
+              <form onSubmit={handleSubmit} className="space-y-6">
+                {/* Job Selection */}
+                <div className="space-y-2">
+                  {/* Label */}
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                    {editingJobId ? "Job" : "Select Job"}
+                  </label>
 
-            <form onSubmit={handleSubmit} className=" flex-1 overflow-y-auto px-1 space-y-4 sm:space-y-6">
+                  <div className="relative">
+                    {/* Search Input */}
+                    <input
+                      type="text"
+                      placeholder="Search or select job..."
+                      value={jobDropdownSearch}
+                      disabled={editingJobId}
+                      onChange={(e) => {
+                        setJobDropdownSearch(e.target.value);
+                        setDropdownOpen(true);
+                      }}
+                      onFocus={() => setDropdownOpen(true)}
+                      className={`w-full p-3 pr-10 border rounded-lg transition-all duration-200 
+        ${
+          editingJobId
+            ? "bg-gray-100 text-gray-500 cursor-not-allowed dark:bg-gray-800 dark:text-gray-400 border-gray-300 dark:border-gray-700"
+            : "bg-white text-gray-900 dark:bg-gray-700 dark:text-white border-gray-300 dark:border-gray-600 focus:ring-2 focus:ring-blue-500"
+        }`}
+                    />
 
-  {/* ================= JOB CARD ================= */}
-  <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm">
-    <label className="text-sm font-semibold text-gray-800 dark:text-gray-200 mb-2 block flex-1 overflow-y-auto px-1 space-y-4 sm:space-y-6">
-      {editingJobId ? "Job" : "Select Job"}
-    </label>
+                    {/* Dropdown Icon */}
+                    <button
+                      type="button"
+                      disabled={editingJobId}
+                      onClick={() => setDropdownOpen((prev) => !prev)}
+                      className={`absolute right-3 top-1/2 -translate-y-1/2 transition-colors 
+        ${
+          editingJobId
+            ? "text-gray-400 cursor-not-allowed"
+            : "text-gray-500 hover:text-gray-700 dark:text-gray-300 dark:hover:text-white"
+        }`}
+                    >
+                      {dropdownOpen ? (
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          className="h-5 w-5"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M5 15l7-7 7 7"
+                          />
+                        </svg>
+                      ) : (
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          className="h-5 w-5"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M19 9l-7 7-7-7"
+                          />
+                        </svg>
+                      )}
+                    </button>
 
-    <div className="relative">
-      <input
-        type="text"
-        placeholder="Search job..."
-        value={jobDropdownSearch}
-        disabled={editingJobId}
-        onChange={(e) => {
-          setJobDropdownSearch(e.target.value);
-          setDropdownOpen(true);
-        }}
-        onFocus={() => setDropdownOpen(true)}
-        className="w-full px-4 py-3 rounded-xl border dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-blue-500"
-      />
+                    {/* Dropdown Menu */}
+                    {dropdownOpen && !editingJobId && jobOptions.length > 0 && (
+                      <div className="absolute z-10 w-full mt-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg max-h-60 overflow-y-auto shadow-xl animate-fadeIn">
+                        {jobOptions
+                          .filter(
+                            (job) =>
+                              (job.startedAt && !job.endDate) ||
+                              (job.startedAt === null &&
+                                job.endDate === null &&
+                                job.status === 5),
+                          )
+                          .map((job) => (
+                            <div
+                              key={job.id}
+                              onClick={() => {
+                                setFormData({
+                                  ...formData,
+                                  title: job.title,
+                                  description: job.description,
+                                  jobid: job.id,
+                                });
+                                setJobDropdownSearch(job.title);
+                                setDropdownOpen(false);
+                              }}
+                              className="flex items-start justify-between px-4 py-2 cursor-pointer hover:bg-blue-100 dark:hover:bg-blue-700 transition rounded-md"
+                            >
+                              {/* Job Info */}
+                              <div className="max-w-[600px]">
+                                <span className="font-medium text-gray-800 dark:text-gray-100 block">
+                                  {job.title}
+                                </span>
+                                <p className="text-sm text-gray-500 dark:text-gray-300 truncate">
+                                  {job.description}
+                                </p>
+                              </div>
 
-      {dropdownOpen && !editingJobId && (
-        <div className="absolute z-50 w-full mt-2 bg-white dark:bg-gray-800 rounded-xl border shadow max-h-56 overflow-y-auto">
-          {jobOptions.map((job) => (
-            <div
-              key={job.id}
-              onClick={() => {
-                setJobDropdownSearch(job.title);
-                setDropdownOpen(false);
-                setFormData({
-                  ...formData,
-                  title: job.title,
-                  description: job.description,
-                  jobid: job.id,
-                });
-              }}
-              className="px-4 py-3 border-b last:border-none hover:bg-blue-100 dark:hover:bg-blue-700 cursor-pointer"
-            >
-              <p className="font-medium">{job.title}</p>
-              <p className="text-xs text-gray-500 truncate">{job.description}</p>
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
-  </div>
+                              {/* Badge */}
+                              <span className="ml-3 px-2 py-1 text-xs font-semibold rounded-full bg-yellow-100 text-yellow-800 dark:bg-yellow-800 dark:text-yellow-100">
+                                In Processing
+                              </span>
+                            </div>
+                          ))}
 
-  {/* ================= DESCRIPTION CARD ================= */}
-  <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm">
-    <label className="text-sm font-semibold mb-2 block">Description</label>
-    <textarea
-      rows={4}
-      name="description"
-      value={formData.description}
-      onChange={handleChange}
-      disabled={editingJobId}
-      className="w-full px-4 py-3 rounded-xl border dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-blue-500"
-      placeholder="Write job description..."
-    />
-  </div>
+                        {/* No jobs available */}
+                        {jobOptions.filter(
+                          (job) =>
+                            (job.startedAt && !job.endDate) ||
+                            (job.startedAt === null && job.endDate === null),
+                        ).length === 0 && (
+                          <div className="px-4 py-3 text-sm text-gray-500 dark:text-gray-300 text-center">
+                            No jobs available to assign
+                          </div>
+                        )}
+                      </div>
+                    )}
 
-  {/* ================= ASSIGN SECTION ================= */}
-  <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm space-y-4">
+                    {/* No Results */}
+                    {dropdownOpen && jobSearch && jobOptions?.length === 0 && (
+                      <div className="absolute z-10 w-full mt-2 bg-white dark:bg-gray-700 border rounded-lg shadow px-3 py-2 text-gray-500 dark:text-gray-300 text-center">
+                        No jobs found
+                      </div>
+                    )}
+                  </div>
+                </div>
 
-    <h3 className="font-semibold text-gray-800 dark:text-gray-200">
-      Assignment
-    </h3>
+                {/* Description */}
+                <div className="space-y-2">
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                    Description
+                  </label>
+                  <textarea
+                    name="description"
+                    placeholder="Enter job description..."
+                    value={formData.description}
+                    disabled={editingJobId}
+                    onChange={handleChange}
+                    rows={3}
+                    className={`w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 transition-all duration-150
+    ${
+      editingJobId
+        ? "bg-gray-100 text-gray-500 cursor-not-allowed dark:bg-gray-800 dark:text-gray-400 border-gray-300 dark:border-gray-600"
+        : "bg-white text-gray-900 dark:bg-gray-700 dark:text-white border-gray-300 dark:border-gray-600"
+    }`}
+                  />
+                </div>
 
-    {/* TEAM */}
-    <div>
-      <label className="text-sm mb-1 block">Assign to Team</label>
-      <select
-        value={formData.teamId}
-        disabled={formData.assignedUserId !== 0}
-        onChange={(e) =>
-          setFormData({
-            ...formData,
-            teamId: Number(e.target.value),
-            assignedUserId: 0,
-          })
-        }
-        className="w-full px-4 py-3 rounded-xl border dark:bg-gray-700"
-      >
-        <option value={0}>Select Team</option>
-        {team?.map((t) => (
-          <option key={t.id} value={t.id}>
-            {t.name} - {t.teamLeadName}
-          </option>
-        ))}
-      </select>
+                {/* Assign to Team / User */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {/* Team */}
+                  <div className="space-y-2">
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                      Assign to Team
+                    </label>
+                    <div className="flex items-center gap-2">
+                      <select
+                        value={formData.teamId}
+                        disabled={formData.assignedUserId !== 0}
+                        onChange={(e) => {
+                          const teamId = Number(e.target.value);
+                          setFormData({
+                            ...formData,
+                            teamId,
+                            assignedUserId: 0,
+                          });
+                        }}
+                        className={`flex-1 p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 
+                    ${
+                      formData.assignedUserId !== 0
+                        ? "bg-gray-200 text-gray-500 dark:bg-gray-800 dark:text-gray-500 cursor-not-allowed"
+                        : "dark:bg-gray-700 dark:text-white"
+                    }`}
+                      >
+                        <option value={0}>Select Team</option>
+                        {Array.isArray(team) &&
+                          team.map((cat) => (
+                            <option key={cat.id} value={cat.id}>
+                              {cat.name} - {cat.teamLeadName}
+                            </option>
+                          ))}
+                      </select>
 
-      {formData.teamId > 0 && editingJobId === null && (
-        <button
-          type="button"
-          onClick={() => checkAvailability("team")}
-          className="w-full mt-2 py-3 rounded-xl bg-blue-600 text-white"
-        >
-          Check Team Availability
-        </button>
-      )}
-    </div>
+                      {formData.teamId > 0 && editingJobId === null && (
+                        <button
+                          type="button"
+                          onClick={() => checkAvailability("team")}
+                          disabled={loadingcheck.team}
+                          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-500 text-white hover:bg-blue-600 transition disabled:opacity-50"
+                          title="Check Team Availability"
+                        >
+                          {loadingcheck.team ? (
+                            <>
+                              <Loader2 className="w-5 h-5 animate-spin" />
+                              <span>Checking...</span>
+                            </>
+                          ) : (
+                            <>
+                              <CheckCircle className="w-5 h-5" />
+                              <span>Check Availability</span>
+                            </>
+                          )}
+                        </button>
+                      )}
+                    </div>
+                  </div>
 
-    {/* USER */}
-    <div>
-      <label className="text-sm mb-1 block">Assign to User</label>
-      <select
-        value={formData.assignedUserId}
-        disabled={formData.teamId !== 0}
-        onChange={(e) =>
-          setFormData({
-            ...formData,
-            assignedUserId: Number(e.target.value),
-            teamId: 0,
-          })
-        }
-        className="w-full px-4 py-3 rounded-xl border dark:bg-gray-700"
-      >
-        <option value={0}>Select User</option>
-        {userData?.map((u) => (
-          <option key={u.id} value={u.id}>
-            {u.firstName} {u.lastName}
-          </option>
-        ))}
-      </select>
+                  {/* User */}
+                  <div className="space-y-2">
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                      Assign to User
+                    </label>
+                    <div className="flex items-center gap-2">
+                      <select
+                        value={formData.assignedUserId}
+                        disabled={formData.teamId !== 0}
+                        onChange={(e) => {
+                          const userId = Number(e.target.value);
+                          setFormData({
+                            ...formData,
+                            assignedUserId: userId,
+                            teamId: 0,
+                          });
+                        }}
+                        className={`flex-1 p-3 border rounded-lg focus:ring-2 focus:ring-green-500 
+                    ${
+                      formData.teamId !== 0
+                        ? "bg-gray-200 text-gray-500 dark:bg-gray-800 dark:text-gray-500 cursor-not-allowed"
+                        : "dark:bg-gray-700 dark:text-white"
+                    }`}
+                      >
+                        <option value={0}>Select User</option>
+                        {Array.isArray(userData) &&
+                          userData.map((user) => (
+                            <option key={user.id} value={user.id}>
+                              {user.firstName} {user.lastName}
+                            </option>
+                          ))}
+                      </select>
 
-      {formData.assignedUserId > 0 && editingJobId === null && (
-        <button
-          type="button"
-          onClick={() => checkAvailability("user")}
-          className="w-full mt-2 py-3 rounded-xl bg-green-600 text-white"
-        >
-          Check User Availability
-        </button>
-      )}
-    </div>
-  </div>
+                      {formData.assignedUserId > 0 && editingJobId === null && (
+                        <button
+                          type="button"
+                          onClick={() => checkAvailability("user")}
+                          disabled={loadingcheck.user}
+                          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-green-500 text-white hover:bg-green-600 transition disabled:opacity-50"
+                          title="Check User Availability"
+                        >
+                          {loadingcheck.user ? (
+                            <>
+                              <Loader2 className="w-5 h-5 animate-spin" />
+                              <span>Checking...</span>
+                            </>
+                          ) : (
+                            <>
+                              <CheckCircle className="w-5 h-5" />
+                              <span>Check Availability</span>
+                            </>
+                          )}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
 
-  {/* ================= DATE ================= */}
-  <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm space-y-4">
-    <div>
-      <label className="text-sm mb-1 block">Start Time</label>
-      <input
-        type="datetime-local"
-        name="start"
-        value={formData.start}
-        onChange={handleChange}
-        className="w-full px-4 py-3 rounded-xl border dark:bg-gray-700"
-      />
-    </div>
+                {/* Date & Time */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="space-y-2">
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                      Start Time
+                    </label>
+                    <input
+                      type="datetime-local"
+                      name="start"
+                      value={formData.start}
+                      onChange={handleChange}
+                      required
+                      className="w-full p-3 border rounded-lg dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-blue-500"
+                    />
+                  </div>
 
-    <div>
-      <label className="text-sm mb-1 block">Estimated Hours</label>
-      <input
-        name="estimatedHours"
-        value={formData.estimatedHours}
-        onChange={handleChange}
-        className="w-full px-4 py-3 rounded-xl border dark:bg-gray-700"
-      />
-    </div>
-  </div>
+                  <div className="space-y-2">
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                      Estimated Hours
+                    </label>
+                    <input
+                      name="estimatedHours"
+                      value={formData.estimatedHours}
+                      onChange={handleChange}
+                      required
+                      className="w-full p-3 border rounded-lg dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-blue-500"
+                    />
+                  </div>
 
-  {/* ================= BOTTOM ACTION ================= */}
-  <div className="sticky bottom-0 bg-white dark:bg-gray-900 p-4 border-t flex gap-3">
-    <button
-      type="button"
-      onClick={() => setShowModal(false)}
-      className="flex-1 py-3 rounded-xl border"
-    >
-      Cancel
-    </button>
+                  {formData.endDate ? (
+                    <div className="space-y-2">
+                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                        End Time
+                      </label>
 
-    <button
-      type="submit"
-      disabled={isloading}
-      className="flex-1 py-3 rounded-xl bg-blue-600 text-white"
-    >
-      {isloading ? "Saving..." : "Save"}
-    </button>
-  </div>
+                      <div
+                        className="w-full p-3 border rounded-lg bg-gray-100 text-gray-500
+               dark:bg-gray-800 dark:text-gray-400 dark:border-gray-700
+               cursor-not-allowed select-none"
+                      >
+                        {formData.endDate
+                          ? new Date(formData.endDate)
+                              .toLocaleString("en-IN", {
+                                day: "2-digit",
+                                month: "2-digit",
+                                year: "numeric",
+                                hour: "2-digit",
+                                minute: "2-digit",
+                                hour12: true, // show AM/PM
+                              })
+                              .replace(",", "")
+                              .toUpperCase() // 👈 make AM/PM uppercase
+                          : "—"}
+                      </div>
+                    </div>
+                  ) : (
+                    ""
+                  )}
+                </div>
 
-</form>
-</div>
-
+                {/* Buttons */}
+                <div className="flex justify-end gap-4 pt-6 border-t">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowModal(false);
+                      setEditingJobId(null);
+                      setDropdownOpen(false);
+                      setJobDropdownSearch("");
+                      setFormData({
+                        title: "",
+                        description: "",
+                        category: "General",
+                        start: "",
+                        estimatedHours: "",
+                        end: "",
+                        assignedUserId: 0,
+                        teamId: 0,
+                      });
+                    }}
+                    disabled={isloading}
+                    className="px-5 py-2 border rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={
+                      isloading ||
+                      userAvability?.data?.isAvailable === false ||
+                      teamAvability?.data?.isAvailable === false
+                    }
+                    className={`px-5 py-2 rounded-lg shadow font-medium transition flex items-center justify-center gap-2
+    ${
+      isloading ||
+      userAvability?.data?.isAvailable === false ||
+      teamAvability?.data?.isAvailable === false
+        ? "bg-gray-300 text-gray-500 cursor-not-allowed"
+        : "bg-blue-600 text-white hover:bg-blue-700"
+    }`}
+                  >
+                    {isloading ? (
+                      <>
+                        <svg
+                          className="animate-spin h-5 w-5 text-white"
+                          xmlns="http://www.w3.org/2000/svg"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                        >
+                          <circle
+                            className="opacity-25"
+                            cx="12"
+                            cy="12"
+                            r="10"
+                            stroke="currentColor"
+                            strokeWidth="4"
+                          ></circle>
+                          <path
+                            className="opacity-75"
+                            fill="currentColor"
+                            d="M4 12a8 8 0 018-8v4l3-3-3-3v4a8 8 0 000 16v-4l3 3-3 3v-4a8 8 0 01-8-8z"
+                          ></path>
+                        </svg>
+                        <span>Saving...</span>
+                      </>
+                    ) : (
+                      "Save"
+                    )}
+                  </button>
+                </div>
+              </form>
             )}
           </div>
         </div>
       )}
+
+      {/* Job Completion Report Modal */}
+      <JobCompletionReportModal
+        open={showCompletionReportModal}
+        onClose={() => {
+          setShowCompletionReportModal(false);
+          setCompletionReportJob(null);
+        }}
+        job={completionReportJob}
+      />
     </div>
   );
 }

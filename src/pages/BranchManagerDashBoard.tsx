@@ -91,6 +91,8 @@ import VendorSettings from "../components/vendor/VendorSettings";
 import BranchManagement from "../components/admin/BranchManagement";
 import Header from "../components/layout/Header";
 import Sidebar from "../components/layout/Sidebar";
+import BottomNavigation from "../components/layout/BottomNavigation";
+import LocationWiseJobsMap from "../components/dashboard/LocationWiseJobsMap";
 
 const locales = { "en-US": enUS };
 
@@ -324,6 +326,8 @@ const BranchManagerDashBoard = () => {
           ))}
         </div>
 
+        <LocationWiseJobsMap />
+
         {/* Charts Section */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-4">
           {/* Job Status Chart */}
@@ -541,7 +545,41 @@ const BranchManagerDashBoard = () => {
               </Link>
             </div>
           </div>
-          <div className="overflow-x-auto">
+          <div className="block md:hidden divide-y divide-gray-100">
+            {jobOptions?.slice(0, 5).map((job) => (
+              <div key={job.id} className="p-4 space-y-2">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="text-sm font-semibold text-gray-900 leading-snug">
+                      {job.title}
+                    </div>
+                    <div className="text-xs text-gray-500 mt-0.5">
+                      Job #{job.id}
+                    </div>
+                  </div>
+                  <div className="flex flex-col items-end gap-1 shrink-0">
+                    {getStatusBadge(job.statusName)}
+                    {getPriorityBadge(job.priorityName)}
+                  </div>
+                </div>
+                <div className="flex items-center justify-between gap-2 text-xs text-gray-600">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsViewOpen(true);
+                      setSelectedJob(job);
+                    }}
+                    className="flex items-center gap-1.5 min-w-0 text-left"
+                  >
+                    <MapPin className="w-3.5 h-3.5 text-blue-500 shrink-0" />
+                    <span className="truncate">{job.location || "N/A"}</span>
+                  </button>
+                  <span className="shrink-0 text-gray-500">{job.technician || "N/A"}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="hidden md:block overflow-x-auto">
             <table className="min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-50">
                 <tr>
@@ -682,16 +720,17 @@ const BranchManagerDashBoard = () => {
         </div>
       )}
 
+      <BottomNavigation role={user?.userRoleName || "SuperAdmin"} />
       {/* Sidebar */}
-      <Sidebar />
+      <Sidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
 
       {/* Main content */}
       <div className="flex-1 min-w-0">
         {/* Top bar */}
-        <Header />
+        <Header sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
 
         {/* Page content */}
-        <main className="p-4 lg:p-6 min-w-0 bg-gray-50 dark:bg-gray-900 custom:bg-custom-background min-h-screen">
+        <main className="p-3 sm:p-4 lg:p-6 pb-28 lg:pb-6 min-w-0 overflow-x-hidden bg-gray-50 dark:bg-gray-900 custom:bg-custom-background min-h-screen">
           <Routes>
             <Route path="/" element={<DashboardHome />} />
             <Route path="/jobs" element={<JobManagement />} />
@@ -700,7 +739,7 @@ const BranchManagerDashBoard = () => {
             <Route path="/settings" element={<VendorSettings />} />
           </Routes>
         </main>
-        <PrivateFooter />
+        {/* <PrivateFooter /> */}
       </div>
     </div>
   );

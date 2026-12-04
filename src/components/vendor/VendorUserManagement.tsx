@@ -63,6 +63,7 @@ const UserManagement = () => {
   const [showCategoryDropdown, setShowCategoryDropdown] = useState(false);
   const [categorySearch, setCategorySearch] = useState("");
   const [SkillLevel, setLevel] = useState([])
+  const [loadingButton, setLoadingModelButton] = useState(false);
 
   const [formData, setFormData] = useState({
     firstName: "",
@@ -89,28 +90,33 @@ const UserManagement = () => {
   const userSchema = Yup.object().shape({
     ProfileImage: Yup.mixed()
       .required("Profile image is required")
-      .test("fileOrUrl", "Invalid image format or URL", (value) => {
+      .test("fileOrUrl", "Invalid image format", (value) => {
         if (!value) return false;
 
-        // ✅ Case 1: Existing uploaded image (string URL or relative path)
+        // ✅ Case 1: Existing image path / URL (string)
         if (typeof value === "string") {
-          // Allow full URLs or relative paths ending with image extensions
-          return /\.(jpg|jpeg|png|gif|webp|bmp)$/i.test(value);
+          // allow query params too
+          return /\.(jpg|jpeg|png|gif|webp|bmp)(\?.*)?$/i.test(value);
         }
 
-        // ✅ Case 2: Newly uploaded file (object)
+        // ✅ Case 2: New upload (File)
         if (value instanceof File) {
-          return value.type.startsWith("image/");
+          return value.type?.startsWith("image/");
         }
 
         return false;
       })
       .test("fileSize", "File size must be less than 2MB", (value) => {
-        // Skip size check for existing URL or relative path
+        // ✅ Skip size check for existing image string
+        if (!value) return false;
         if (typeof value === "string") return true;
 
-        // Only check size for new uploaded files
-        return value && value.size <= 2 * 1024 * 1024;
+        // ✅ Only validate size for File
+        if (value instanceof File) {
+          return value.size <= 2 * 1024 * 1024;
+        }
+
+        return false;
       }),
 
     firstName: Yup.string().trim().required("First Name is required"),
@@ -137,11 +143,16 @@ const UserManagement = () => {
 
 
     serviceCategories: Yup.array()
-      .transform((value) => (Array.isArray(value) ? value : [])) // ensure array
-      .of(Yup.number())
+      .transform((value) => (Array.isArray(value) ? value : []))
+      .of(
+        Yup.object().shape({
+          id: Yup.number().required(),
+          // optional fields (agar ho to)
+          name: Yup.string().nullable()
+        })
+      )
       .min(1, "At least one category is required")
       .required("Category is required"),
-
 
     // ---------- Skills ----------
     skills: Yup.array()
@@ -356,7 +367,7 @@ const UserManagement = () => {
         userRoleId: data.userRoleId || 0,
         userType: data.userType || 1,
         vendorId: data.vendorId || 0,
-        serviceCategories: data.categories?.length ? [data.categories[0].id] : [],
+        serviceCategories: data.categories || [],
         ProfileImage: data?.profileImage,
         skills: data.skills || [],
         status: data.status,
@@ -388,67 +399,14 @@ const UserManagement = () => {
     }
   };
 
-  const GetSkillLevelList = async () => {
+  const handleProfileSubmit = async (user) => {
 
     try {
-      const response = await apiService.getSkillLevels();
-      setLevel(response);
-      return response;
-    } catch (error) {
-      console.error("Error fetching user list:", error.message || error);
-      return null;
-    }
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-
-    try {
-      await userSchema.validate(formData, { abortEarly: false });
-
       const fd = new FormData();
-
       // append all simple fields
-      fd.append("firstName", formData.firstName);
-      fd.append("lastName", formData.lastName);
-      fd.append("email", formData.email);
-      fd.append("phone", formData.phone);
-      fd.append("password", formData.password);
-      fd.append("userRoleId", formData?.userRoleId);
-      fd.append("userType", 3);
-      fd.append("vendorId", String(user?.vendorId || 0));
-      // fd.append("tenantId", formData.status);
-      fd.append("status", formData.status);
-
-      // arrays (convert to JSON for backend)
-      formData.serviceCategories.forEach((catId) => {
-        fd.append("serviceCategories", String(catId));
-      });
-
-      if (formData?.skills?.length) {
-        const skillsPayload = formData.skills.map((skill) => ({
-          id: Number(skill.id),
-          skillName: skill.skillName,
-          level: Number(skill.level),
-          levelName: skill.levelName,
-        }));
-
-        fd.append("skills", JSON.stringify(skillsPayload));
-      }
-
-      // file
-      if (formData.ProfileImage) {
-        fd.append("ProfileImage", formData.ProfileImage);
-      }
-
-      if (selectedUser?.id) {
-        await apiService.updateUser(selectedUser.id, fd);
-        showSuccess("User updated successfully!");
-      } else {
-        await apiService.createUser(fd);
-        showSuccess("User created successfully!");
-      }
+      fd.append("ProfileImage", formData.ProfileImage);
+      // fetch latest user details
+      const response = await apiService.UserProfileCreate(fd, user?.id);
 
       setShowModal(false);
       GetUserList();
@@ -466,7 +424,128 @@ const UserManagement = () => {
         status: "",
         ProfileImage: ''
       })
+      setSkills([])
       setErrors({});
+      setLoadingModelButton(false)
+    } catch (error) {
+      console.error("Failed to fetch user details:", error);
+      // alert("Error loading user details. Please try again.");
+    } finally {
+      setLoadingModelButton(false);   // ✅ stop loader
+    }
+  };
+
+  const GetSkillLevelList = async () => {
+
+    try {
+      const response = await apiService.getSkillLevels();
+      setLevel(response);
+      return response;
+    } catch (error) {
+      console.error("Error fetching user list:", error.message || error);
+      return null;
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+
+
+    try {
+      await userSchema.validate(formData, { abortEarly: false });
+
+      setLoadingModelButton(true);
+      const payload = {
+        firstName: formData.firstName,
+        lastName: formData.lastName,
+        email: formData.email,
+        phone: formData.phone,
+        password: formData.password,
+
+        userRoleId: Number(formData?.userRoleId || 0),
+        userType: 3,
+
+        vendorId: Number(user?.vendorId || 0),
+
+
+        status: Number(formData.status || 0),
+
+        // array
+        serviceCategories: (formData.serviceCategories || []).map((cat) =>
+          Number(cat.id)
+        ),
+
+        // array of objects
+        skills: (formData?.skills || []).map((skill) => ({
+          id: Number(skill.id),
+          skillName: skill.skillName,
+          level: Number(skill.level),
+          levelName: skill.levelName,
+        })),
+      };
+
+      if (selectedUser?.id) {
+        
+
+        const res = await apiService.updateUser(selectedUser?.id, payload);
+
+        if (res?.isSuccess && formData.ProfileImage instanceof File) {
+
+          handleProfileSubmit(res?.data)
+
+        } else {
+          setShowModal(false);
+          GetUserList();
+          setFormData({
+            firstName: "",
+            lastName: "",
+            email: "",
+            phone: "",
+            password: "password123",
+            userRoleId: 0,
+            userType: 0,
+            vendorId: 0,
+            serviceCategories: [],
+            skills: [],   // ✅ Always an array
+            status: "",
+            ProfileImage: ''
+          })
+          setSkills([])
+          setErrors({});
+          setLoadingModelButton(false)
+        }
+      } else {
+        const res = await apiService.createUser(payload);
+        if (res?.isSuccess && formData.ProfileImage instanceof File) {
+
+          handleProfileSubmit(res?.data)
+
+        } else {
+          setShowModal(false);
+          GetUserList();
+          setFormData({
+            firstName: "",
+            lastName: "",
+            email: "",
+            phone: "",
+            password: "password123",
+            userRoleId: 0,
+            userType: 0,
+            vendorId: 0,
+            serviceCategories: [],
+            skills: [],   // ✅ Always an array
+            status: "",
+            ProfileImage: ''
+          })
+          setSkills([])
+          setErrors({});
+          setLoadingModelButton(false)
+        }
+        showSuccess("User created successfully!");
+      }
+
+
     } catch (err: any) {
       if (err.inner) {
         const validationErrors: Record<string, string> = {};
@@ -478,7 +557,7 @@ const UserManagement = () => {
         showError(err?.response?.data?.message || "Failed to save user");
       }
     } finally {
-      setLoading(false);
+      setLoadingModelButton(false)
     }
   };
 
@@ -539,8 +618,13 @@ const UserManagement = () => {
 
 
   const GetSkillList = async () => {
+    
     try {
-      const response = await apiService.getSkillBycategoryId(formData.serviceCategories);
+      const categoryIds = (formData.serviceCategories || []).map((cat) =>
+        Number(cat.id)
+      );
+
+      const response = await apiService.getSkillBycategoryId(categoryIds);
       console.log("User List:", response?.data);
       setSkills(response?.data);
       return response;
@@ -610,7 +694,7 @@ const UserManagement = () => {
 
   const GetUserRoleList = async () => {
     try {
-      const response = await apiService.getUserRolesVendor();
+      const response = await apiService.getUserRoles(9);
       console.log("User ROle List:", response);
       setUserRole(response);
       return response;
@@ -664,315 +748,410 @@ const UserManagement = () => {
   }, [formData]);
   console.log("errors", errors)
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="bg-white rounded-xl p-4 sm:p-0 shadow-sm sm:shadow-none">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-
-          {/* Title Section */}
-          <div className="space-y-1">
-            <h1 className="text-lg sm:text-2xl font-semibold text-gray-900">
-              Staff Management
-            </h1>
-            <p className="text-xs sm:text-base text-gray-500">
-              Manage system staffs and their permissions
-            </p>
-          </div>
-
-          {/* Action Button */}
-          <button
-            onClick={handleAddUser}
-            className="
-        w-full sm:w-auto
-        bg-blue-600 hover:bg-blue-700
-        text-white
-        px-5 py-2.5
-        rounded-xl
-        flex items-center justify-center
-        gap-2
-        shadow-md
-        active:scale-95
-        transition
-      "
-          >
-            <Plus className="w-4 h-4" />
-            <span className="font-medium">Add Staff</span>
-          </button>
-
+    <div className="w-full ">
+      {/* ================= HEADER (APK STYLE) ================= */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-xl sm:text-2xl font-semibold text-gray-900 dark:text-white">
+            Staff Management
+          </h1>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+            Manage system staffs and their permissions
+          </p>
         </div>
+
+        <button
+          onClick={handleAddUser}
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-semibold shadow-sm active:scale-[0.99] transition"
+        >
+          <Plus className="w-4 h-4" />
+          Add Staff
+        </button>
       </div>
 
-
-
+      {/* ================= MODULE STATS ================= */}
       <ModuleStatsTabs moduleId={3} />
 
-      {/* Filters and Search */}
+      {/* ================= FILTERS + LIST ================= */}
       {loading ? (
-        // Loader
         <TableSkeleton />
-      ) : (<div className="card">
-        <div className="p-6 border-b border-gray-200">
-          <div className="flex flex-col sm:flex-row gap-3">
-            <div className="flex-1 max-w-sm">
+      ) : (
+        <div className="rounded-3xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-950 shadow-sm overflow-hidden">
+          {/* ================= FILTER BAR ================= */}
+          <div className="p-4 border-b border-gray-200 dark:border-gray-800">
+            <div className="flex flex-col gap-3">
+              {/* Search */}
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                 <input
                   type="text"
-                  placeholder="Search users..."
+                  placeholder="Search staff..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 dark:text-white dark:bg-gray-700 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+                  className="
+                  w-full pl-11 pr-4 py-2.5 rounded-2xl
+                  bg-gray-50 dark:bg-gray-900
+                  border border-gray-200 dark:border-gray-800
+                  text-sm text-gray-900 dark:text-white
+                  placeholder:text-gray-400
+                  focus:outline-none focus:ring-2 focus:ring-blue-500/40
+                "
                 />
               </div>
-            </div>
-            <div className="flex flex-wrap gap-2 items-center">
-              <select
-                value={roleFilter}
-                onChange={(e) => setRoleFilter(e.target.value)}
-                className="px-3 py-2 border dark:text-white dark:bg-gray-700 border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm min-w-[120px]"
-              >
-                <option value="all">All Roles</option>
-                {userRole?.map((role) => {
-                  return (
+
+              {/* Filters Row */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <select
+                  value={roleFilter}
+                  onChange={(e) => setRoleFilter(e.target.value)}
+                  className="
+                  w-full px-3 py-2.5 rounded-2xl
+                  bg-gray-50 dark:bg-gray-900
+                  border border-gray-200 dark:border-gray-800
+                  text-sm text-gray-900 dark:text-white
+                  focus:outline-none focus:ring-2 focus:ring-blue-500/40
+                "
+                >
+                  <option value="all">All Roles</option>
+                  {userRole?.map((role) => (
                     <option key={role.id} value={role.id}>
                       {role.name}
                     </option>
-                  )
-                }
+                  ))}
+                </select>
 
-
-                )}
-              </select>
-              <select
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
-                className="px-3 py-2 border dark:text-white dark:bg-gray-700 border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm min-w-[120px]"
-              >
-                <option value="all">All Status</option>
-                {status?.map((role) => {
-                  return (
-                    <option key={role.id} value={role.id}>
-                      {role.name}
+                <select
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value)}
+                  className="
+                  w-full px-3 py-2.5 rounded-2xl
+                  bg-gray-50 dark:bg-gray-900
+                  border border-gray-200 dark:border-gray-800
+                  text-sm text-gray-900 dark:text-white
+                  focus:outline-none focus:ring-2 focus:ring-blue-500/40
+                "
+                >
+                  <option value="all">All Status</option>
+                  {status?.map((st) => (
+                    <option key={st.id} value={st.id}>
+                      {st.name}
                     </option>
-                  )
-                }
+                  ))}
+                </select>
 
-
-                )}
-              </select>
-              <button className="px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-medium transition-colors text-sm flex items-center">
-                <Download className="w-4 h-4 mr-2" />
-                Export
-              </button>
+                <button
+                  className="
+                  w-full inline-flex items-center justify-center gap-2
+                  px-4 py-2.5 rounded-2xl
+                  bg-gray-100 hover:bg-gray-200
+                  dark:bg-gray-900 dark:hover:bg-gray-800
+                  border border-gray-200 dark:border-gray-800
+                  text-sm font-semibold text-gray-700 dark:text-gray-200
+                  transition active:scale-[0.99]
+                "
+                >
+                  <Download className="w-4 h-4" />
+                  Export
+                </button>
+              </div>
             </div>
           </div>
-        </div>
 
-        {/* Users Table */}
-        <div className="table-container">
+          {/* ================= LIST ================= */}
           {users?.items?.length > 0 ? (
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
-                <tr>
-                  {[
-                    { key: "firstName", label: "Staff" },
-                    { key: "userRoleName", label: "Role" },
-                    { key: "vendorName", label: "Vendor" },
-                    { key: "statusName", label: "Status" },
-                    { key: "jobsCompleted", label: "Jobs Completed" },
-                    { key: "lastLoginAt", label: "Last Login" },
-                  ].map((col) => (
-                    <th
-                      key={col.key}
-                      className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer select-none"
-                      onClick={() => handleSort(col.key)}
-                    >
-                      {col.label}
-                      {sortColumn === col.key && (
-                        <span className="ml-1">
-                          {sortOrder === "asc" ? "▲" : "▼"}
-                        </span>
-                      )}
-                    </th>
-                  ))}
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Actions
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
-                {users?.items && users?.items?.map((user) => (
-                  <tr
-                    key={user.id}
-                    className="hover:bg-gray-100 dark:hover:bg-gray-700"
-                  >
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="flex items-center">
-                        <div className="w-10 h-10 rounded-full overflow-hidden flex items-center justify-center border border-gray-300 bg-blue-100 text-blue-600 font-medium">
-                          {user.profileImage ? (
-                            <img
-                              src={
-                                `${BASE_URL}/${user.profileImage}`
-                              }
-                              alt="Profile"
-                              className="w-full h-full object-cover"
-                            />
-                          ) : (
-                            <span className="text-sm font-semibold uppercase">
-                              {user?.firstName?.charAt(0)}
-                              {user?.lastName?.charAt(0)}
+            <>
+              {/* ================= DESKTOP TABLE ================= */}
+              <div className="hidden md:block overflow-x-auto">
+                <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-800">
+                  <thead className="bg-gray-50 dark:bg-gray-900">
+                    <tr>
+                      {[
+                        { key: "firstName", label: "Staff" },
+                        { key: "userRoleName", label: "Role" },
+                        { key: "vendorName", label: "Vendor" },
+                        { key: "statusName", label: "Status" },
+                        { key: "jobsCompleted", label: "Jobs Completed" },
+                        { key: "lastLoginAt", label: "Last Login" },
+                      ].map((col) => (
+                        <th
+                          key={col.key}
+                          className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider cursor-pointer select-none"
+                          onClick={() => handleSort(col.key)}
+                        >
+                          {col.label}
+                          {sortColumn === col.key && (
+                            <span className="ml-1">
+                              {sortOrder === "asc" ? "▲" : "▼"}
                             </span>
                           )}
+                        </th>
+                      ))}
+                      <th className="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                        Actions
+                      </th>
+                    </tr>
+                  </thead>
+
+                  <tbody className="bg-white dark:bg-gray-950 divide-y divide-gray-200 dark:divide-gray-800">
+                    {users?.items?.map((user) => (
+                      <tr
+                        key={user.id}
+                        className="hover:bg-gray-50 dark:hover:bg-gray-900 transition"
+                      >
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 rounded-2xl overflow-hidden flex items-center justify-center border border-gray-200 dark:border-gray-800 bg-blue-50 text-blue-600 font-semibold">
+                              {user.profileImage ? (
+                                <img
+                                  src={`${BASE_URL}/${user.profileImage}`}
+                                  alt="Profile"
+                                  className="w-full h-full object-cover"
+                                />
+                              ) : (
+                                <span className="text-sm uppercase">
+                                  {user?.firstName?.charAt(0)}
+                                  {user?.lastName?.charAt(0)}
+                                </span>
+                              )}
+                            </div>
+
+                            <div className="min-w-0">
+                              <div className="text-sm font-semibold text-gray-900 dark:text-white truncate">
+                                {user.firstName} {user.lastName}
+                              </div>
+                              <div className="text-xs text-gray-500 flex items-center truncate max-w-xs">
+                                <Mail className="w-3 h-3 mr-1" />
+                                {user.email}
+                              </div>
+                            </div>
+                          </div>
+                        </td>
+
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          {getRoleBadge(user.userRoleName)}
+                        </td>
+
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-200">
+                          {user.vendorName}
+                        </td>
+
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          {getStatusBadge(user?.statusName)}
+                        </td>
+
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-200">
+                          {user.completedJobs}
+                        </td>
+
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          {user.lastLoginAt
+                            ? new Date(user.lastLoginAt).toLocaleDateString()
+                            : "N/A"}
+                        </td>
+
+                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                          <div className="flex items-center gap-2">
+                            <button
+                              onClick={() => handleViewUser(user)}
+                              className="w-9 h-9 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 flex items-center justify-center"
+                            >
+                              <Eye className="w-4 h-4" />
+                            </button>
+
+                            <button
+                              onClick={() => handleEditUser(user)}
+                              className="w-9 h-9 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 flex items-center justify-center"
+                            >
+                              <Edit className="w-4 h-4" />
+                            </button>
+
+                            {/* <button
+                            onClick={() => handleDeleteUser(user.id)}
+                            className="w-9 h-9 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 flex items-center justify-center"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button> */}
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* ================= MOBILE CARD LIST (APK STYLE) ================= */}
+              <div className="md:hidden px-3 py-3 space-y-3">
+                {users?.items?.map((user) => (
+                  <div
+                    key={user.id}
+                    className="
+        rounded-2xl border border-gray-200 dark:border-gray-800
+        bg-white dark:bg-gray-950
+        shadow-sm overflow-hidden
+      "
+                  >
+                    {/* TOP ROW */}
+                    <div className="p-4 flex items-start gap-3">
+                      {/* Avatar */}
+                      <div className="w-11 h-11 rounded-2xl overflow-hidden flex items-center justify-center bg-blue-50 border border-gray-200 dark:border-gray-800 shrink-0">
+                        {user.profileImage ? (
+                          <img
+                            src={`${BASE_URL}/${user.profileImage}`}
+                            alt="Profile"
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <span className="text-sm font-bold text-blue-700 uppercase">
+                            {user?.firstName?.charAt(0)}
+                            {user?.lastName?.charAt(0)}
+                          </span>
+                        )}
+                      </div>
+
+                      {/* Info */}
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <p className="text-sm font-semibold text-gray-900 dark:text-white truncate">
+                              {user.firstName} {user.lastName}
+                            </p>
+
+                            <p className="text-xs text-gray-500 dark:text-gray-400 truncate mt-0.5 flex items-center gap-1">
+                              <Mail className="w-3.5 h-3.5" />
+                              {user.email}
+                            </p>
+                          </div>
+
+                          {/* Actions (ICON ONLY) */}
+                          <div className="flex items-center gap-2 shrink-0">
+                            <button
+                              onClick={() => handleViewUser(user)}
+                              className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-gray-900 hover:bg-blue-100 dark:hover:bg-gray-800 flex items-center justify-center text-blue-700 dark:text-blue-400 transition"
+                            >
+                              <Eye className="w-4 h-4" />
+                            </button>
+
+                            <button
+                              onClick={() => handleEditUser(user)}
+                              className="w-9 h-9 rounded-xl bg-gray-100 dark:bg-gray-900 hover:bg-gray-200 dark:hover:bg-gray-800 flex items-center justify-center text-gray-700 dark:text-gray-200 transition"
+                            >
+                              <Edit className="w-4 h-4" />
+                            </button>
+                          </div>
                         </div>
-                        <div className="ml-4">
-                          <div className="text-sm font-medium text-gray-900">
-                            {user.firstName} {user.lastName}
-                          </div>
-                          <div className="text-sm text-gray-500 flex items-center truncate max-w-xs">
-                            <Mail className="w-3 h-3 mr-1" />
-                            {user.email}
-                          </div>
+
+                        {/* Badges */}
+                        <div className="mt-2 flex flex-wrap gap-2">
+                          {getRoleBadge(user.userRoleName)}
+                          {getStatusBadge(user?.statusName)}
                         </div>
                       </div>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      {getRoleBadge(user.userRoleName)}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                      {user.vendorName}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      {getStatusBadge(user?.statusName)}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                      {user.completedJobs}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {user.lastLoginAt ? new Date(user.lastLoginAt).toLocaleDateString() : " N/A"}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                      <div className="flex items-center space-x-2">
-                        <button
-                          onClick={() => handleViewUser(user)}
-                          className="text-blue-600 hover:text-blue-900"
-                        >
-                          <Eye className="w-4 h-4" />
-                        </button>
-                        <button
-                          onClick={() => handleEditUser(user)}
-                          className="text-blue-600 hover:text-blue-900"
-                        >
-                          <Edit className="w-4 h-4" />
-                        </button>
-                        <button
-                          onClick={() => handleDeleteUser(user.id)}
-                          className="text-red-600 hover:text-red-900"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
+                    </div>
+
+                    {/* DIVIDER */}
+                    <div className="h-px bg-gray-100 dark:bg-gray-800" />
+
+                    {/* BOTTOM MINI STATS (APK STYLE) */}
+                    <div className="px-4 py-3 grid grid-cols-2 gap-3 text-xs">
+                      <div className="flex items-center justify-between rounded-xl bg-gray-50 dark:bg-gray-900 px-3 py-2">
+                        <span className="text-gray-500">Jobs</span>
+                        <span className="font-semibold text-gray-900 dark:text-white">
+                          {user.completedJobs}
+                        </span>
                       </div>
-                    </td>
-                  </tr>
+
+                      <div className="flex items-center justify-between rounded-xl bg-gray-50 dark:bg-gray-900 px-3 py-2">
+                        <span className="text-gray-500">Last Login</span>
+                        <span className="font-semibold text-gray-900 dark:text-white">
+                          {user.lastLoginAt
+                            ? new Date(user.lastLoginAt).toLocaleDateString()
+                            : "N/A"}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
                 ))}
-              </tbody>
-            </table>) : (
-            // 🔹 Empty State
-            <div className="flex flex-col items-center justify-center py-10 text-gray-500">
+              </div>
+
+
+              {/* ================= PAGINATION ================= */}
+              <div className="px-4 py-4 border-t border-gray-200 dark:border-gray-800 flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between bg-white dark:bg-gray-950">
+                <p className="text-xs text-gray-600 dark:text-gray-400">
+                  Showing{" "}
+                  <span className="font-semibold">
+                    {(pageNumber - 1) * pageSize + 1}
+                  </span>{" "}
+                  to{" "}
+                  <span className="font-semibold">
+                    {Math.min(pageNumber * pageSize, totalCount)}
+                  </span>{" "}
+                  of <span className="font-semibold">{totalCount}</span> results
+                </p>
+
+                <div className="flex items-center justify-between gap-2">
+                  <button
+                    onClick={() => setPageNumber((prev) => Math.max(prev - 1, 1))}
+                    disabled={pageNumber === 1}
+                    className="px-4 py-2 rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-950 text-sm font-semibold text-gray-700 dark:text-gray-200 disabled:opacity-50"
+                  >
+                    Prev
+                  </button>
+
+                  <button
+                    onClick={() =>
+                      setPageNumber((prev) =>
+                        prev < Math.ceil(totalCount / pageSize) ? prev + 1 : prev
+                      )
+                    }
+                    disabled={pageNumber >= Math.ceil(totalCount / pageSize)}
+                    className="px-4 py-2 rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-950 text-sm font-semibold text-gray-700 dark:text-gray-200 disabled:opacity-50"
+                  >
+                    Next
+                  </button>
+
+                  <select
+                    value={pageSize}
+                    onChange={(e) => {
+                      setPageNumber(1);
+                      setPageSize(Number(e.target.value));
+                    }}
+                    className="px-3 py-2 rounded-2xl border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900 text-sm text-gray-900 dark:text-white"
+                  >
+                    <option value={5}>5 / page</option>
+                    <option value={10}>10 / page</option>
+                    <option value={20}>20 / page</option>
+                  </select>
+                </div>
+              </div>
+            </>
+          ) : (
+            <div className="py-14 flex flex-col items-center justify-center text-gray-500">
               <Users className="w-6 h-6 mb-2" />
-              <p className="text-sm">No Sttaf found</p>
+              <p className="text-sm font-medium">No Staff found</p>
             </div>
           )}
         </div>
-        <div className="flex items-center justify-between border-t border-gray-200 bg-white px-4 py-3 sm:px-6">
-          {/* Left side: Showing entries */}
-          <div className="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between">
-            <p className="text-sm text-gray-700">
-              Showing <span className="font-medium">{(pageNumber - 1) * pageSize + 1}</span>
-              {" "}to <span className="font-medium">
-                {Math.min(pageNumber * pageSize, totalCount)}
-              </span>{" "}of <span className="font-medium">{totalCount}</span> results
-            </p>
-          </div>
+      )}
 
-          {/* Right side: Pagination Controls */}
-          <div className="flex items-center space-x-2">
-            <button
-              onClick={() => setPageNumber((prev) => Math.max(prev - 1, 1))}
-              disabled={pageNumber === 1}
-              className="inline-flex items-center px-3 py-1 rounded-md border text-sm font-medium 
-                  border-gray-300 bg-white text-gray-500 hover:bg-gray-50 disabled:opacity-50"
-            >
-              Prev
-            </button>
-
-            {/* Page numbers */}
-            {Array.from({ length: Math.ceil(totalCount / pageSize) }, (_, i) => i + 1)
-              .slice(
-                Math.max(0, pageNumber - 3), // show few pages before current
-                pageNumber + 2 // show few pages after current
-              )
-              .map((num) => (
-                <button
-                  key={num}
-                  onClick={() => setPageNumber(num)}
-                  className={`px-3 py-1 rounded-md text-sm font-medium ${pageNumber === num
-                    ? "bg-blue-600 text-white"
-                    : "bg-white border border-gray-300 text-gray-700 hover:bg-gray-50"
-                    }`}
-                >
-                  {num}
-                </button>
-              ))}
-
-            <button
-              onClick={() =>
-                setPageNumber((prev) =>
-                  prev < Math.ceil(totalCount / pageSize) ? prev + 1 : prev
-                )
-              }
-              disabled={pageNumber >= Math.ceil(totalCount / pageSize)}
-              className="inline-flex items-center px-3 py-1 rounded-md border text-sm font-medium 
-                  border-gray-300 bg-white text-gray-500 hover:bg-gray-50 disabled:opacity-50"
-            >
-              Next
-            </button>
-          </div>
-
-          {/* Page size dropdown */}
-          <div>
-            <select
-              value={pageSize}
-              onChange={(e) => {
-                setPageNumber(1);
-                setPageSize(Number(e.target.value));
-              }}
-              className="ml-3 px-3 py-2 border rounded-md text-sm  dark:text-white dark:bg-gray-700"
-            >
-              <option value={5}>5 / page</option>
-              <option value={10}>10 / page</option>
-              <option value={20}>20 / page</option>
-            </select>
-          </div>
-        </div>
-      </div>)}
-
-      {/* User Modal */}
+      {/* ================= MODAL (APK STYLE) ================= */}
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-          <div className="bg-white rounded-2xl shadow-2xl w-11/12 md:w-3/4 lg:w-2/3 max-h-[90vh] flex flex-col">
-
-            {/* ===== Header (Fixed) ===== */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 rounded-t-2xl sticky top-0 bg-white z-10">
-              <h3 className="text-xl font-semibold text-gray-900">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-sm sm:items-center sm:px-3">
+          <div className="bg-white dark:bg-gray-950 rounded-3xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden border border-gray-200 dark:border-gray-800">
+            {/* Header */}
+            <div className="flex items-center justify-between px-5 py-4 border-b border-gray-200 dark:border-gray-800">
+              <h3 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-white">
                 {modalType === "add"
                   ? "Add New Staff"
                   : modalType === "edit"
                     ? "Edit Staff"
                     : "Staff Details"}
               </h3>
+
               <button
                 onClick={() => {
-                  setShowModal(false), setErrors({}), setFormData({
+                  setShowModal(false);
+                  setErrors({});
+                  setFormData({
                     firstName: "",
                     lastName: "",
                     email: "",
@@ -982,378 +1161,471 @@ const UserManagement = () => {
                     userType: 0,
                     vendorId: 0,
                     serviceCategories: [],
-                    skills: [],   // ✅ Always an array
+                    skills: [],
                     status: "",
-                    ProfileImage: ''
-                  })
+                    ProfileImage: "",
+                  });
                 }}
-                className="text-gray-400 hover:text-gray-600 text-2xl"
+                className="w-10 h-10 rounded-2xl hover:bg-gray-100 dark:hover:bg-gray-900 flex items-center justify-center text-gray-500"
               >
-                ×
+                ✕
               </button>
             </div>
 
-            {/* ===== Body (Scrollable) ===== */}
-            <div className="p-6 overflow-y-auto flex-1 space-y-6">
+            {/* Body */}
+            <div className="flex-1 overflow-y-auto p-5">
               {loadingModel && (
-                <div className="absolute inset-0 bg-white/40 backdrop-blur-sm flex flex-col items-center justify-center rounded-2xl z-20">
-                  <div className="animate-spin rounded-full h-12 w-12 border-4 border-blue-500 border-t-transparent"></div>
-                  <p className="mt-3 text-gray-700 text-sm font-medium">Loading staff details...</p>
+                <div className="absolute inset-0 bg-white/60 dark:bg-gray-950/60 backdrop-blur-sm flex flex-col items-center justify-center z-20">
+                  <div className="animate-spin rounded-full h-10 w-10 border-4 border-blue-500 border-t-transparent"></div>
+                  <p className="mt-3 text-gray-700 dark:text-gray-200 text-sm font-semibold">
+                    Loading staff details...
+                  </p>
                 </div>
               )}
 
+              {/* ===== VIEW ===== */}
               {modalType === "view" ? (
-                <div className="space-y-4">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700">
-                        Name
-                      </label>
-                      <p className="mt-1 text-sm text-gray-900">
+                <div className="">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="rounded-2xl bg-gray-50 dark:bg-gray-900 p-4 border border-gray-200 dark:border-gray-800">
+                      <p className="text-xs text-gray-500">Name</p>
+                      <p className="mt-1 text-sm font-semibold text-gray-900 dark:text-white">
                         {selectedUser?.firstName} {selectedUser?.lastName}
                       </p>
                     </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700">
-                        Email
-                      </label>
-                      <p className="mt-1 text-sm text-gray-900">
+
+                    <div className="rounded-2xl bg-gray-50 dark:bg-gray-900 p-4 border border-gray-200 dark:border-gray-800">
+                      <p className="text-xs text-gray-500">Email</p>
+                      <p className="mt-1 text-sm font-semibold text-gray-900 dark:text-white truncate">
                         {selectedUser?.email}
                       </p>
                     </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700">
-                        Phone
-                      </label>
-                      <p className="mt-1 text-sm text-gray-900">
+
+                    <div className="rounded-2xl bg-gray-50 dark:bg-gray-900 p-4 border border-gray-200 dark:border-gray-800">
+                      <p className="text-xs text-gray-500">Phone</p>
+                      <p className="mt-1 text-sm font-semibold text-gray-900 dark:text-white">
                         {selectedUser?.phone}
                       </p>
                     </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700">
-                        Role
-                      </label>
-                      <div className="mt-1">
-                        {getRoleBadge(selectedUser?.userRoleName)}
-                      </div>
+
+                    <div className="rounded-2xl bg-gray-50 dark:bg-gray-900 p-4 border border-gray-200 dark:border-gray-800">
+                      <p className="text-xs text-gray-500">Role</p>
+                      <div className="mt-2">{getRoleBadge(selectedUser?.userRoleName)}</div>
                     </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700">
-                        Vendor
-                      </label>
-                      <p className="mt-1 text-sm text-gray-900">
+
+                    <div className="rounded-2xl bg-gray-50 dark:bg-gray-900 p-4 border border-gray-200 dark:border-gray-800">
+                      <p className="text-xs text-gray-500">Vendor</p>
+                      <p className="mt-1 text-sm font-semibold text-gray-900 dark:text-white">
                         {selectedUser?.vendorName}
                       </p>
                     </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700">
-                        Status
-                      </label>
-                      <div className="mt-1">
-                        {getStatusBadge(selectedUser?.statusName)}
-                      </div>
+
+                    <div className="rounded-2xl bg-gray-50 dark:bg-gray-900 p-4 border border-gray-200 dark:border-gray-800">
+                      <p className="text-xs text-gray-500">Status</p>
+                      <div className="mt-2">{getStatusBadge(selectedUser?.statusName)}</div>
                     </div>
                   </div>
                 </div>
               ) : (
-                <form onSubmit={handleSubmit} className="space-y-4">
-                  <div className="flex flex-col items-center relative">
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Profile Image</label>
+                /* ===== ADD / EDIT FORM ===== */
+                <form onSubmit={handleSubmit} className="space-y-5">
+                  {/* Profile Image */}
+                  <div className="flex flex-col items-center">
+                    <p className="text-sm font-semibold text-gray-800 dark:text-gray-200">
+                      Profile Image
+                    </p>
 
-                    {/* Circular preview */}
-                    <div className="w-24 h-24 relative">
+                    <div className="mt-3 w-24 h-24 relative">
                       {formData.ProfileImage ? (
                         <img
                           src={
-                            formData.ProfileImage
-                              ? formData.ProfileImage instanceof File
-                                ? URL.createObjectURL(formData.ProfileImage) // File object
-                                : `${BASE_URL}/${formData.ProfileImage}` // existing URL string
-                              : "/https://static.vecteezy.com/system/resources/thumbnails/001/840/618/small/picture-profile-icon-male-icon-human-or-people-sign-and-symbol-free-vector.jpg" // fallback placeholder
+                            formData.ProfileImage instanceof File
+                              ? URL.createObjectURL(formData.ProfileImage)
+                              : `${BASE_URL}/${formData.ProfileImage}`
                           }
                           alt="Profile Preview"
-                          className="w-full h-full object-cover rounded-full border border-gray-300"
+                          className="w-full h-full object-cover rounded-3xl border border-gray-200 dark:border-gray-800"
                         />
                       ) : (
-                        <div className="w-full h-full bg-gray-200 dark:bg-gray-600 rounded-full flex items-center justify-center text-gray-500">
+                        <div className="w-full h-full rounded-3xl border border-gray-200 dark:border-gray-800 bg-gray-100 dark:bg-gray-900 flex items-center justify-center text-gray-500 text-xs">
                           No Image
                         </div>
                       )}
 
-                      {/* Pencil icon overlay at top-right */}
                       <label
                         htmlFor="profileImage"
-                        className="absolute top-0 right-0 bg-white dark:bg-gray-700 p-1 rounded-full cursor-pointer border border-gray-300 hover:bg-gray-100 dark:hover:bg-gray-600 -translate-x-1/4 translate-y-1/4"
+                        className="absolute -top-2 -right-2 w-9 h-9 rounded-2xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 shadow-sm flex items-center justify-center cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800"
                       >
-                        <PencilIcon className="w-4 h-4 text-gray-700 dark:text-white" />
+                        <PencilIcon className="w-4 h-4 text-gray-700 dark:text-gray-200" />
                       </label>
                     </div>
 
-                    {/* Hidden file input */}
                     <input
                       id="profileImage"
                       type="file"
                       accept="image/*"
                       onChange={(e) => {
                         if (e.target.files && e.target.files[0]) {
-                          setFormData({ ...formData, ProfileImage: e.target.files[0] });
+                          setFormData({
+                            ...formData,
+                            ProfileImage: e.target.files[0],
+                          });
+                          setErrors((prev) => ({ ...prev, ProfileImage: "" }));
                         }
                       }}
                       className="hidden"
                     />
+
+                    {errors.ProfileImage && (
+                      <p className="text-red-500 text-xs mt-2">
+                        {errors.ProfileImage}
+                      </p>
+                    )}
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-
-
+                  {/* Inputs */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {/* First Name */}
                     <div>
-
-                      <label className="block text-sm font-medium text-gray-700">First Name</label>
+                      <label className="block text-xs font-semibold text-gray-600 dark:text-gray-300">
+                        First Name
+                      </label>
                       <input
                         type="text"
                         value={formData.firstName}
                         onChange={async (e) => {
                           const value = e.target.value;
                           setFormData({ ...formData, firstName: value });
+
                           try {
-                            await userSchema.validateAt("firstName", { ...formData, firstName: value });
+                            await userSchema.validateAt("firstName", {
+                              ...formData,
+                              firstName: value,
+                            });
                             setErrors((prev) => ({ ...prev, firstName: "" }));
-                          } catch (err: any) {
-                            setErrors((prev) => ({ ...prev, firstName: err.message }));
+                          } catch (err) {
+                            setErrors((prev) => ({
+                              ...prev,
+                              firstName: err.message,
+                            }));
                           }
                         }}
-                        className={`mt-1 block w-full border rounded-md px-3 py-2 dark:text-white dark:bg-gray-900 ${errors.firstName ? "border-red-500" : "border-gray-300 dark:text-white dark:bg-gray-900"
+                        className={`mt-1 w-full px-3 py-2.5 rounded-2xl border bg-gray-50 dark:bg-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/40 ${errors.firstName
+                            ? "border-red-500"
+                            : "border-gray-200 dark:border-gray-800"
                           }`}
                       />
-                      {errors.firstName && <p className="text-red-500 text-sm">{errors.firstName}</p>}
+                      {errors.firstName && (
+                        <p className="text-red-500 text-xs mt-1">
+                          {errors.firstName}
+                        </p>
+                      )}
                     </div>
 
                     {/* Last Name */}
                     <div>
-                      <label className="block text-sm font-medium text-gray-700">Last Name</label>
+                      <label className="block text-xs font-semibold text-gray-600 dark:text-gray-300">
+                        Last Name
+                      </label>
                       <input
                         type="text"
                         value={formData.lastName}
                         onChange={async (e) => {
                           const value = e.target.value;
                           setFormData({ ...formData, lastName: value });
+
                           try {
-                            await userSchema.validateAt("lastName", { ...formData, lastName: value });
+                            await userSchema.validateAt("lastName", {
+                              ...formData,
+                              lastName: value,
+                            });
                             setErrors((prev) => ({ ...prev, lastName: "" }));
-                          } catch (err: any) {
-                            setErrors((prev) => ({ ...prev, lastName: err.message }));
+                          } catch (err) {
+                            setErrors((prev) => ({
+                              ...prev,
+                              lastName: err.message,
+                            }));
                           }
                         }}
-                        className={`mt-1 block w-full border rounded-md px-3 py-2 dark:text-white dark:bg-gray-900 ${errors.lastName ? "border-red-500" : "border-gray-300 dark:text-white dark:bg-gray-900"
+                        className={`mt-1 w-full px-3 py-2.5 rounded-2xl border bg-gray-50 dark:bg-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/40 ${errors.lastName
+                            ? "border-red-500"
+                            : "border-gray-200 dark:border-gray-800"
                           }`}
                       />
-                      {errors.lastName && <p className="text-red-500 text-sm">{errors.lastName}</p>}
+                      {errors.lastName && (
+                        <p className="text-red-500 text-xs mt-1">
+                          {errors.lastName}
+                        </p>
+                      )}
                     </div>
 
                     {/* Email */}
                     <div>
-                      <label className="block text-sm font-medium text-gray-700">Email</label>
+                      <label className="block text-xs font-semibold text-gray-600 dark:text-gray-300">
+                        Email
+                      </label>
                       <input
                         type="email"
                         value={formData.email}
                         onChange={async (e) => {
                           const value = e.target.value;
                           setFormData({ ...formData, email: value });
+
                           try {
-                            await userSchema.validateAt("email", { ...formData, email: value });
+                            await userSchema.validateAt("email", {
+                              ...formData,
+                              email: value,
+                            });
                             setErrors((prev) => ({ ...prev, email: "" }));
-                          } catch (err: any) {
-                            setErrors((prev) => ({ ...prev, email: err.message }));
+                          } catch (err) {
+                            setErrors((prev) => ({
+                              ...prev,
+                              email: err.message,
+                            }));
                           }
                         }}
-                        className={`mt-1 block w-full border rounded-md px-3 py-2 dark:text-white dark:bg-gray-900 ${errors.email ? "border-red-500" : "border-gray-300 dark:text-white dark:bg-gray-900"
+                        className={`mt-1 w-full px-3 py-2.5 rounded-2xl border bg-gray-50 dark:bg-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/40 ${errors.email
+                            ? "border-red-500"
+                            : "border-gray-200 dark:border-gray-800"
                           }`}
                       />
-                      {errors.email && <p className="text-red-500 text-sm">{errors.email}</p>}
+                      {errors.email && (
+                        <p className="text-red-500 text-xs mt-1">{errors.email}</p>
+                      )}
                     </div>
 
                     {/* Phone */}
                     <div>
-                      <label className="block text-sm font-medium text-gray-700">Phone</label>
+                      <label className="block text-xs font-semibold text-gray-600 dark:text-gray-300">
+                        Phone
+                      </label>
                       <input
                         type="tel"
                         value={formData.phone}
                         onChange={async (e) => {
                           const value = e.target.value;
                           setFormData({ ...formData, phone: value });
+
                           try {
-                            await userSchema.validateAt("phone", { ...formData, phone: value });
+                            await userSchema.validateAt("phone", {
+                              ...formData,
+                              phone: value,
+                            });
                             setErrors((prev) => ({ ...prev, phone: "" }));
-                          } catch (err: any) {
-                            setErrors((prev) => ({ ...prev, phone: err.message }));
+                          } catch (err) {
+                            setErrors((prev) => ({
+                              ...prev,
+                              phone: err.message,
+                            }));
                           }
                         }}
-                        className={`mt-1 block w-full border rounded-md px-3 py-2 dark:text-white dark:bg-gray-900 ${errors.phone ? "border-red-500" : "border-gray-300 dark:text-white dark:bg-gray-900"
+                        className={`mt-1 w-full px-3 py-2.5 rounded-2xl border bg-gray-50 dark:bg-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/40 ${errors.phone
+                            ? "border-red-500"
+                            : "border-gray-200 dark:border-gray-800"
                           }`}
                       />
-                      {errors.phone && <p className="text-red-500 text-sm">{errors.phone}</p>}
+                      {errors.phone && (
+                        <p className="text-red-500 text-xs mt-1">{errors.phone}</p>
+                      )}
                     </div>
 
                     {/* Role */}
                     <div>
-                      <label className="block text-sm font-medium text-gray-700">Role</label>
+                      <label className="block text-xs font-semibold text-gray-600 dark:text-gray-300">
+                        Role
+                      </label>
                       <select
                         value={formData.userRoleId}
                         onChange={async (e) => {
                           const value = Number(e.target.value);
                           setFormData({ ...formData, userRoleId: value });
+
                           try {
-                            await userSchema.validateAt("userRoleId", { ...formData, userRoleId: value });
+                            await userSchema.validateAt("userRoleId", {
+                              ...formData,
+                              userRoleId: value,
+                            });
                             setErrors((prev) => ({ ...prev, userRoleId: "" }));
-                          } catch (err: any) {
-                            setErrors((prev) => ({ ...prev, userRoleId: err.message }));
+                          } catch (err) {
+                            setErrors((prev) => ({
+                              ...prev,
+                              userRoleId: err.message,
+                            }));
                           }
                         }}
-                        className={`mt-1 block w-full border rounded-md px-3 py-2 dark:text-white dark:bg-gray-900 ${errors.userRoleId ? "border-red-500" : "border-gray-300 dark:text-white dark:bg-gray-900 "
+                        className={`mt-1 w-full px-3 py-2.5 rounded-2xl border bg-gray-50 dark:bg-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/40 ${errors.userRoleId
+                            ? "border-red-500"
+                            : "border-gray-200 dark:border-gray-800"
                           }`}
                       >
                         <option value={0}>Select Role</option>
-                        {userRole?.map((role: any) => (
+                        {userRole?.map((role) => (
                           <option key={role.id} value={role.id}>
                             {role.name}
                           </option>
                         ))}
                       </select>
-                      {errors.userRoleId && <p className="text-red-500 text-sm">{errors.userRoleId}</p>}
+                      {errors.userRoleId && (
+                        <p className="text-red-500 text-xs mt-1">
+                          {errors.userRoleId}
+                        </p>
+                      )}
                     </div>
 
                     {/* Status */}
-                    {modalType !== "edit" ? <div>
-                      <label className="block text-sm font-medium text-gray-700">Status</label>
-                      <select
-                        value={formData.status}
-                        onChange={async (e) => {
-                          const value = e.target.value;
-                          setFormData({ ...formData, status: value });
-                          try {
-                            await userSchema.validateAt("status", { ...formData, status: value });
-                            setErrors((prev) => ({ ...prev, status: "" }));
-                          } catch (err: any) {
-                            setErrors((prev) => ({ ...prev, status: err.message }));
-                          }
-                        }}
-                        className={`mt-1 block w-full border rounded-md px-3 py-2 dark:text-white dark:bg-gray-900 ${errors.status ? "border-red-500" : "border-gray-300 dark:text-white dark:bg-gray-900"
-                          }`}
-                      >
-                        <option value={0}>
-                          select
-                        </option>{status?.map((role) => {
-                          return (
+                    {modalType !== "edit" && (
+                      <div>
+                        <label className="block text-xs font-semibold text-gray-600 dark:text-gray-300">
+                          Status
+                        </label>
+                        <select
+                          value={formData.status}
+                          onChange={async (e) => {
+                            const value = e.target.value;
+                            setFormData({ ...formData, status: value });
 
-                            <option key={role.id} value={role.id}>
-                              {role.name}
+                            try {
+                              await userSchema.validateAt("status", {
+                                ...formData,
+                                status: value,
+                              });
+                              setErrors((prev) => ({ ...prev, status: "" }));
+                            } catch (err) {
+                              setErrors((prev) => ({
+                                ...prev,
+                                status: err.message,
+                              }));
+                            }
+                          }}
+                          className={`mt-1 w-full px-3 py-2.5 rounded-2xl border bg-gray-50 dark:bg-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/40 ${errors.status
+                              ? "border-red-500"
+                              : "border-gray-200 dark:border-gray-800"
+                            }`}
+                        >
+                          <option value={0}>Select</option>
+                          {status?.map((st) => (
+                            <option key={st.id} value={st.id}>
+                              {st.name}
                             </option>
-                          )
-                        }
-
-
+                          ))}
+                        </select>
+                        {errors.status && (
+                          <p className="text-red-500 text-xs mt-1">
+                            {errors.status}
+                          </p>
                         )}
-                      </select>
-                      {errors.status && <p className="text-red-500 text-sm">{errors.status}</p>}
-                    </div> : ""}
+                      </div>
+                    )}
 
-                    {/* Category */}
-                    <div className="">
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                    {/* Category (UI only improved) */}
+                    <div className="sm:col-span-2">
+                      <label className="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-2">
                         Category
                       </label>
 
-                      {/* DROPDOWN WRAPPER */}
                       <div className="relative">
                         <button
                           type="button"
-                          onClick={() => setShowCategoryDropdown(!showCategoryDropdown)}
-                          className="w-full flex justify-between items-center border p-2 rounded-md bg-white dark:bg-gray-700 dark:text-white"
+                          onClick={() =>
+                            setShowCategoryDropdown(!showCategoryDropdown)
+                          }
+                          className="
+                          w-full flex items-center justify-between
+                          px-4 py-3 rounded-2xl
+                          bg-gray-50 dark:bg-gray-900
+                          border border-gray-200 dark:border-gray-800
+                          text-sm font-medium text-gray-800 dark:text-white
+                        "
                         >
                           <span>
                             {formData.serviceCategories?.length
                               ? `${formData.serviceCategories.length} selected`
                               : "Select Categories"}
                           </span>
-                          <svg
-                            className="w-4 h-4"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                          >
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"
-                              d="M19 9l-7 7-7-7" />
-                          </svg>
+                          {/* <ChevronDown className="w-4 h-4 text-gray-500" /> */}
                         </button>
 
                         {showCategoryDropdown && (
-                          <div className="absolute z-50 mt-2 w-full bg-white dark:bg-gray-700 border rounded-lg shadow-lg p-3 max-h-72 overflow-y-auto">
+                          <div className="absolute z-50 mt-2 w-full rounded-3xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-950 shadow-xl overflow-hidden">
+                            <div className="p-3 border-b border-gray-200 dark:border-gray-800">
+                              <input
+                                type="text"
+                                placeholder="Search category..."
+                                value={categorySearch}
+                                onChange={(e) =>
+                                  setCategorySearch(e.target.value)
+                                }
+                                className="w-full px-3 py-2 rounded-2xl border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900 text-sm dark:text-white"
+                              />
+                            </div>
 
-                            {/* SEARCH BOX */}
-                            <input
-                              type="text"
-                              placeholder="Search..."
-                              value={categorySearch}
-                              onChange={(e) => setCategorySearch(e.target.value)}
-                              className="w-full mb-2 px-2 py-1 rounded border dark:bg-gray-600 dark:text-white"
-                            />
+                            <div className="max-h-64 overflow-y-auto p-3 space-y-2">
+                              {categories
+                                .filter((c) =>
+                                  c.name
+                                    .toLowerCase()
+                                    .includes(categorySearch.toLowerCase())
+                                )
+                                .map((cat) => {
+                                  const checked =
+                                    formData.serviceCategories?.includes(
+                                      Number(cat.id)
+                                    );
 
-                            {/* FILTERED CHECKBOXES */}
-                            {categories
-                              .filter((c) =>
-                                c.name.toLowerCase().includes(categorySearch.toLowerCase())
-                              )
-                              .map((cat) => {
-                                const checked = formData.serviceCategories?.includes(Number(cat.id));
+                                  return (
+                                    <label
+                                      key={cat.id}
+                                      className="flex items-center gap-3 p-2 rounded-2xl hover:bg-gray-50 dark:hover:bg-gray-900 cursor-pointer"
+                                    >
+                                      <input
+                                        type="checkbox"
+                                        checked={checked}
+                                        onChange={() => {
+                                          const catId = Number(cat.id);
 
-                                return (
-                                  <label key={cat.id} className="flex items-center gap-2 py-1 cursor-pointer">
-                                    <input
-                                      type="checkbox"
-                                      checked={checked}
-                                      onChange={() => {
-                                        const catId = Number(cat.id);
+                                          const currentCategories = Array.isArray(
+                                            formData.serviceCategories
+                                          )
+                                            ? formData.serviceCategories
+                                            : [];
 
-                                        const currentCategories = Array.isArray(formData.serviceCategories)
-                                          ? formData.serviceCategories
-                                          : [];
+                                          const updated = checked
+                                            ? currentCategories.filter(
+                                              (x) => x !== catId
+                                            )
+                                            : [...currentCategories, catId];
 
-                                        const updated = checked
-                                          ? currentCategories.filter((x) => x !== catId)
-                                          : [...currentCategories, catId];
+                                          setFormData((prev) => ({
+                                            ...prev,
+                                            serviceCategories: updated,
+                                          }));
 
-                                        setFormData((prev) => ({
-                                          ...prev,
-                                          serviceCategories: updated
-                                        }));
-                                        setErrors((prev) => ({ ...prev, serviceCategories: "" }));
-
-                                      }}
-
-                                      className="h-4 w-4"
-                                    />
-                                    <span>{cat.name}</span>
-                                  </label>
-                                );
-                              })}
-
-
+                                          setErrors((prev) => ({
+                                            ...prev,
+                                            serviceCategories: "",
+                                          }));
+                                        }}
+                                        className="h-4 w-4"
+                                      />
+                                      <span className="text-sm text-gray-800 dark:text-gray-200">
+                                        {cat.name}
+                                      </span>
+                                    </label>
+                                  );
+                                })}
+                            </div>
                           </div>
                         )}
-
-
                       </div>
 
-                      {/* SELECTED TAGS */}
                       {formData.serviceCategories?.length > 0 && (
-                        <div className="mt-2 flex flex-wrap gap-2">
+                        <div className="mt-3 flex flex-wrap gap-2">
                           {formData.serviceCategories.map((id) => {
                             const cat = categories.find((c) => c.id === id);
                             return (
                               <span
                                 key={id}
-                                className="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-xs"
+                                className="px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold border border-blue-100"
                               >
                                 {cat?.name}
                               </span>
@@ -1361,130 +1633,158 @@ const UserManagement = () => {
                           })}
                         </div>
                       )}
+
                       {errors.serviceCategories && (
-                        <p className="text-red-500 text-xs mt-1">
+                        <p className="text-red-500 text-xs mt-2">
                           {errors.serviceCategories}
                         </p>
                       )}
                     </div>
                   </div>
-                  {/* Skills */}
-                  {skills && skills?.length > 0 ? <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Skills</label>
-                    <div className="flex flex-wrap gap-3">
 
-                      {skills?.map((skill) => {
-                        // Find if this skill is selected; do NOT use fallback object
-                        const selected = (formData.skills ?? []).find(
-                          (s) => Number(s.id) === Number(skill.id)
-                        );
+                  {/* Skills (UI improved only) */}
+                  {skills && skills?.length > 0 && (
+                    <div>
+                      <label className="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-2">
+                        Skills
+                      </label>
 
+                      <div className="flex flex-col gap-3">
+                        {skills?.map((skill) => {
+                          const selected = (formData.skills ?? []).find(
+                            (s) => Number(s.id) === Number(skill.id)
+                          );
 
-                        return (
-                          <div
-                            key={`${skill?.id}-${formData.skills?.length || 0}`}
-                            className="flex flex-col sm:flex-row items-start sm:items-center gap-2 border rounded-lg px-3 py-2 dark:bg-gray-700 dark:text-white"
-                          >
-                            <label className="flex items-center gap-2">
-                              <input
-                                type="checkbox"
-                                checked={selected}
-                                onChange={(e) => {
-                                  if (e.target.checked) {
-                                    setFormData((prev) => ({
-                                      ...prev,
-                                      skills: [
-                                        ...(prev.skills || []),
-                                        { id: skill.id, skillName: skill.name, level: 0, levelName: "" },
-                                      ],
-                                    }));
-                                  } else {
-                                    setFormData((prev) => ({
-                                      ...prev,
-                                      skills: (prev.skills || []).filter((s) => Number(s.id) !== Number(skill.id)),
-                                    }));
-                                  }
-                                  setErrors((prev) => ({ ...prev, skills: "" }));
-
-                                }}
-                              />
-                              <span>{skill.name}</span>
-                            </label>
-
-                            {/* Render select ONLY if skill is actually selected */}
-                            {selected && (
-                              <select
-                                value={selected.level ?? ""}
-                                onChange={(e) => {
-                                  const selectedLevelId = Number(e.target.value);
-
-                                  const updatedSkills = (formData.skills || []).map((s) =>
-                                    Number(s.id) === Number(skill.id)
-                                      ? {
-                                        ...s,
-                                        level: selectedLevelId,
-                                        levelName:
-                                          SkillLevel.find((lvl) => lvl.id === selectedLevelId)?.name ||
-                                          "",
+                          return (
+                            <div
+                              key={`${skill?.id}-${formData.skills?.length || 0}`}
+                              className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900 p-3"
+                            >
+                              <div className="flex items-center justify-between gap-3">
+                                <label className="flex items-center gap-2 text-sm font-medium text-gray-800 dark:text-gray-200">
+                                  <input
+                                    type="checkbox"
+                                    checked={selected}
+                                    onChange={(e) => {
+                                      if (e.target.checked) {
+                                        setFormData((prev) => ({
+                                          ...prev,
+                                          skills: [
+                                            ...(prev.skills || []),
+                                            {
+                                              id: skill.id,
+                                              skillName: skill.name,
+                                              level: 0,
+                                              levelName: "",
+                                            },
+                                          ],
+                                        }));
+                                      } else {
+                                        setFormData((prev) => ({
+                                          ...prev,
+                                          skills: (prev.skills || []).filter(
+                                            (s) =>
+                                              Number(s.id) !== Number(skill.id)
+                                          ),
+                                        }));
                                       }
-                                      : s
-                                  );
 
-                                  setFormData({ ...formData, skills: updatedSkills });
-                                }}
-                                className="border border-gray-300 rounded-md px-2 py-1 dark:bg-gray-700 dark:text-white"
-                              >
-                                <option value="">Level</option>
+                                      setErrors((prev) => ({
+                                        ...prev,
+                                        skills: "",
+                                      }));
+                                    }}
+                                  />
+                                  <span>{skill.name}</span>
+                                </label>
 
-                                {SkillLevel.map((level) => (
-                                  <option key={level.id} value={level.id}>
-                                    {level.name}
-                                  </option>
-                                ))}
-                              </select>
-                            )}
+                                {selected && (
+                                  <select
+                                    value={selected.level ?? ""}
+                                    onChange={(e) => {
+                                      const selectedLevelId = Number(
+                                        e.target.value
+                                      );
 
-                          </div>
-                        );
-                      })}
+                                      const updatedSkills = (
+                                        formData.skills || []
+                                      ).map((s) =>
+                                        Number(s.id) === Number(skill.id)
+                                          ? {
+                                            ...s,
+                                            level: selectedLevelId,
+                                            levelName:
+                                              SkillLevel.find(
+                                                (lvl) =>
+                                                  lvl.id === selectedLevelId
+                                              )?.name || "",
+                                          }
+                                          : s
+                                      );
+
+                                      setFormData({
+                                        ...formData,
+                                        skills: updatedSkills,
+                                      });
+                                    }}
+                                    className="px-3 py-2 rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-950 text-sm dark:text-white"
+                                  >
+                                    <option value="">Level</option>
+                                    {SkillLevel.map((level) => (
+                                      <option key={level.id} value={level.id}>
+                                        {level.name}
+                                      </option>
+                                    ))}
+                                  </select>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+
                       {errors.skills && (
                         <p className="text-red-500 text-xs mt-2">
                           {errors.skills}
                         </p>
                       )}
-
                     </div>
-                  </div> : ""}
+                  )}
 
-                  <div className="flex justify-end space-x-3 pt-4">
+                  {/* Footer */}
+                  <div className="flex flex-col sm:flex-row gap-3 sm:justify-end pt-2">
                     <button
                       type="button"
                       onClick={() => {
-                        setShowModal(false), setErrors({}),
-                          setFormData({
-                            firstName: "",
-                            lastName: "",
-                            email: "",
-                            phone: "",
-                            password: "password123",
-                            userRoleId: 0,
-                            userType: 0,
-                            vendorId: 0,
-                            serviceCategories: [],
-                            skills: [],   // ✅ Always an array
-                            status: "",
-                            ProfileImage: ''
-                          })
-                      }
-                      }
-                      className="px-4 py-2 border rounded-md"
-                      disabled={loading} // prevent closing while loading if you want
+                        setShowModal(false);
+                        setErrors({});
+                        setFormData({
+                          firstName: "",
+                          lastName: "",
+                          email: "",
+                          phone: "",
+                          password: "password123",
+                          userRoleId: 0,
+                          userType: 0,
+                          vendorId: 0,
+                          serviceCategories: [],
+                          skills: [],
+                          status: "",
+                          ProfileImage: "",
+                        });
+                      }}
+                      className="w-full sm:w-auto px-4 py-2.5 rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-950 text-sm font-semibold text-gray-700 dark:text-gray-200"
+                      disabled={loading}
                     >
                       Cancel
                     </button>
+
                     <button
                       type="submit"
-                      className={`px-4 py-2 rounded-md text-white ${loading ? "bg-blue-400 cursor-not-allowed" : "bg-blue-600 hover:bg-blue-700"}`}
+                      className={`w-full sm:w-auto px-4 py-2.5 rounded-2xl text-sm font-semibold text-white transition ${loading
+                          ? "bg-blue-400 cursor-not-allowed"
+                          : "bg-blue-600 hover:bg-blue-700"
+                        }`}
                       disabled={loading}
                     >
                       {loading
@@ -1494,12 +1794,7 @@ const UserManagement = () => {
                           : "Update Staff"}
                     </button>
                   </div>
-
-                  {/* Skills - can also add inline validate if schema has it */}
-
                 </form>
-
-
               )}
             </div>
           </div>
@@ -1507,6 +1802,7 @@ const UserManagement = () => {
       )}
     </div>
   );
+
 };
 
 export default UserManagement;

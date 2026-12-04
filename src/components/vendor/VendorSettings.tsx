@@ -194,13 +194,22 @@ const VendorSettings = () => {
   const location = useLocation();
   const { user } = useAuth();
 
-  const tabs = [
+  const allTabs = [
     { id: "profile", name: "Profile", icon: User },
     { id: "display", name: "Display Setting", icon: MonitorCheck },
     { id: "company", name: "Company", icon: Building2 },
     { id: "notifications", name: "Notifications", icon: Bell },
     { id: "security", name: "Security", icon: Shield },
   ];
+
+  const isAdminSettingsRole =
+    user?.userRoleName === "SuperAdmin" ||
+    user?.userRoleName === "TenantAdmin" ||
+    Boolean(user?.SuperAdminMode);
+
+  const tabs = isAdminSettingsRole
+    ? allTabs
+    : allTabs.filter((t) => t.id === "profile" || t.id === "security");
 
   const [displayData, setDisplayData] = useState({
     display_name: "",
@@ -305,10 +314,12 @@ const VendorSettings = () => {
 
   useEffect(() => {
     userDetailbyId();
-    CompanyDetailbyId();
-    GetCategroiesList();
-    DisplaySettingByuserId();
-  }, []);
+    if (isAdminSettingsRole) {
+      CompanyDetailbyId();
+      GetCategroiesList();
+      DisplaySettingByuserId();
+    }
+  }, [isAdminSettingsRole]);
 
   const [companyData, setCompanyData] = useState({
     name: "",
@@ -483,10 +494,17 @@ const VendorSettings = () => {
   };
 
   useEffect(() => {
-    if (location.state?.isEditable) {
-      setActiveTab(location.state?.isEditable);
+    const requestedTab = location.state?.isEditable;
+    if (requestedTab) {
+      if (isAdminSettingsRole || requestedTab === "profile" || requestedTab === "security") {
+        setActiveTab(requestedTab);
+      } else {
+        setActiveTab("profile");
+      }
+    } else if (!isAdminSettingsRole && activeTab !== "profile" && activeTab !== "security") {
+      setActiveTab("profile");
     }
-  }, [location.state?.isEditable]);
+  }, [location.state?.isEditable, isAdminSettingsRole]);
 
   const handleSecuritySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -1766,14 +1784,14 @@ const VendorSettings = () => {
 
 
         {/* Tab Content */}
-        <div className="p-6">
+        <div className="p-4 sm:p-6">
           {activeTab === "profile" &&
             (profileLoading ? <ProfileTabSkeleton /> : renderProfileTab())}
-          {activeTab === "company" &&
+          {isAdminSettingsRole && activeTab === "company" &&
             (companyLoading ? <CompanyTabSkeleton /> : renderCompanyTab())}
-          {activeTab === "display" &&
+          {isAdminSettingsRole && activeTab === "display" &&
             (loading ? <DisplayTabSkeleton /> : renderDisplaySettingTab())}
-          {activeTab === "notifications" &&
+          {isAdminSettingsRole && activeTab === "notifications" &&
             (notificationLoading ? (
               <NotificationTabSkeleton />
             ) : (

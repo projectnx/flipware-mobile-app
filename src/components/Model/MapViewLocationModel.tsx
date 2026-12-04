@@ -64,22 +64,25 @@ export default function ViewLocationModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 flex items-center justify-center bg-black/50 z-[9999]">
+    <div className="fixed inset-0 z-[9999] flex items-end justify-center bg-black/50 backdrop-blur-sm sm:items-center sm:p-4">
       <div
-        className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl h-screen md:h-[85%] 
-        relative flex flex-col overflow-hidden transition-all"
+        className="relative flex h-[92dvh] w-full max-w-4xl flex-col overflow-hidden rounded-t-[28px] bg-white shadow-2xl transition-all dark:bg-gray-950 sm:h-[85vh] sm:rounded-3xl"
       >
         {/* Header */}
-        <div className="flex justify-between items-center p-4 border-b">
-          <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
+        <div className="border-b border-gray-100 bg-white px-4 pb-3 pt-2 dark:border-gray-800 dark:bg-gray-950 sm:p-4">
+          <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-gray-300 dark:bg-gray-700 sm:hidden" />
+          <div className="flex items-center justify-between">
+          <h2 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
             <MapPin className="h-5 w-5 text-blue-600" /> View Location
           </h2>
           <button
             onClick={onClose}
-            className="text-gray-500 hover:text-gray-800"
+            aria-label="Close location view"
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-200"
           >
             <X className="h-6 w-6" />
           </button>
+          </div>
         </div>
 
         {/* Map */}

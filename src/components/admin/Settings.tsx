@@ -134,12 +134,21 @@ const AdminSettings = () => {
       </div>
     );
   };
-  const tabs = [
+  const allTabs = [
     { id: "profile", name: "Profile", icon: User },
     { id: "display", name: "Display Setting", icon: MonitorCheck },
     // { id: 'notifications', name: 'Notifications', icon: Bell },
     { id: "security", name: "Security", icon: Shield },
   ];
+
+  const isAdminSettingsRole =
+    user?.userRoleName === "SuperAdmin" ||
+    user?.userRoleName === "TenantAdmin" ||
+    Boolean(user?.SuperAdminMode);
+
+  const tabs = isAdminSettingsRole
+    ? allTabs
+    : allTabs.filter((t) => t.id === "profile" || t.id === "security");
 
   const [profileData, setProfileData] = useState({
     firstName: "",
@@ -310,15 +319,24 @@ const AdminSettings = () => {
   };
 
   useEffect(() => {
-    if (location.state?.isEditable) {
-      setActiveTab(location.state?.isEditable);
+    const requestedTab = location.state?.isEditable;
+    if (requestedTab) {
+      if (isAdminSettingsRole || requestedTab === "profile" || requestedTab === "security") {
+        setActiveTab(requestedTab);
+      } else {
+        setActiveTab("profile");
+      }
+    } else if (!isAdminSettingsRole && activeTab !== "profile" && activeTab !== "security") {
+      setActiveTab("profile");
     }
-  }, [location.state?.isEditable]);
+  }, [location.state?.isEditable, isAdminSettingsRole]);
 
   useEffect(() => {
     userDetailbyId();
-    DisplaySettingByuserId();
-  }, []);
+    if (isAdminSettingsRole) {
+      DisplaySettingByuserId();
+    }
+  }, [isAdminSettingsRole]);
 
   const handleSecuritySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -1150,7 +1168,7 @@ const AdminSettings = () => {
         {activeTab === "profile" &&
           (loadingProfile ? <ProfileTabSkeleton /> : renderProfileTab())}
 
-        {activeTab === "display" &&
+        {isAdminSettingsRole && activeTab === "display" &&
           (loading ? <DisplaySettingSkeleton /> : renderDisplaySettingTab())}
 
         {activeTab === "security" &&

@@ -439,254 +439,222 @@ const TeamManagement = () => {
   //     return matchesSearch && matchesStatus;
   //   });
   // }, [teamsData, searchTerm, statusFilter]);
-  return (
-    <div className="">
-      {/* Header */}
-     <div className="bg-white rounded-xl p-4 sm:p-0 shadow-sm sm:shadow-none">
-  <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+ return (
+     <div className="w-full ">
 
-    {/* Title */}
-    <div className="space-y-1">
-      <h1 className="text-lg sm:text-2xl font-semibold text-gray-900">
+    {/* ===== Mobile Header ===== */}
+    {/* ================= HEADER (APK STYLE) ================= */}
+
+  <div className=" flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+
+    {/* Title Section */}
+    <div>
+      <h1 className="text-xl sm:text-2xl font-semibold text-gray-900 dark:text-white">
         Team Management
       </h1>
-      <p className="text-xs sm:text-base text-gray-500">
-        Manage field teams and their assignments
+      <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+        Manage field teams & assignments
       </p>
     </div>
 
     {/* Action Button */}
     <button
       onClick={handleAddTeam}
-      className="
-        w-full sm:w-auto
-        bg-blue-600 hover:bg-blue-700
-        text-white
-        px-5 py-2.5
-        rounded-xl
-        flex items-center justify-center
-        gap-2
-        shadow-md
-        active:scale-95
-        transition
-      "
+      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-semibold shadow-sm active:scale-[0.99] transition"
     >
       <Plus className="w-4 h-4" />
-      <span className="font-medium">Create Team</span>
+      Add Team
     </button>
 
   </div>
-</div>
 
 
+    {/* ===== Module Tabs ===== */}
     
       <ModuleStatsTabs moduleId={4} />
+    
 
-      {/* Filters and Search */}
-       {loading ? (
-            // Loader
-            <TableSkeleton />
-          ) : ( <div className="bg-white rounded-xl shadow-sm border border-gray-200 mt-4">
-        <div className="p-6 border-b border-gray-200">
-          <div className="flex flex-col sm:flex-row gap-3">
-            <div className="flex-1 max-w-sm">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
-                <input
-                  type="text"
-                  placeholder="Search teams..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 dark:text-white dark:bg-gray-700 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+    {/* ===== Search + Filters (Mobile Card) ===== */}
+    <div className="mt-4">
+      <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 space-y-3">
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+          <input
+            type="text"
+            placeholder="Search teams..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          />
+        </div>
+
+        <div className="flex gap-2">
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            className="flex-1 px-3 py-3 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500"
+          >
+            <option value="all">All Status</option>
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+            <option value="on_break">On Break</option>
+          </select>
+
+          <button className="px-4 py-3 border border-gray-200 rounded-xl flex items-center justify-center text-sm font-medium text-gray-700 active:scale-95 transition">
+            <Download className="w-4 h-4 mr-2" />
+            Export
+          </button>
+        </div>
+      </div>
+    </div>
+
+    {/* ===== Teams List ===== */}
+   <div className="px-3 py-4 space-y-4">
+  {loading ? (
+    <TableSkeleton />
+  ) : teamsData?.items?.length > 0 ? (
+    teamsData.items.map((team) => (
+      <div
+        key={team.id}
+        className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-950 shadow-sm overflow-hidden"
+      >
+        {/* ================= TOP SECTION ================= */}
+        <div className="p-4 space-y-3">
+
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-gray-900 dark:text-white truncate">
+                {team?.name}
+              </p>
+              <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
+                Supplier: {team?.vendorName || "N/A"}
+              </p>
+            </div>
+
+            <div className="shrink-0">
+              {getStatusBadge(team?.statusName)}
+            </div>
+          </div>
+
+          {/* Team Lead */}
+          <div className="flex items-center gap-3 pt-2">
+            <div className="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 overflow-hidden flex items-center justify-center">
+              {team?.profileImage ? (
+                <img
+                  src={`${BASE_URL}/${team.profileImage}`}
+                  alt="Profile"
+                  className="w-full h-full object-cover"
                 />
-              </div>
+              ) : (
+                <span className="text-sm font-bold text-blue-600 uppercase">
+                  {team?.teamLeadName?.charAt(0)}
+                </span>
+              )}
             </div>
-            <div className="flex flex-wrap gap-2 items-center">
-              <select
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
-                className="px-3 py-2 border dark:text-white dark:bg-gray-700 border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm min-w-[120px]"
-              >
-                <option value="all">All Status</option>
-                <option value="active">Active</option>
-                <option value="inactive">Inactive</option>
-                <option value="on_break">On Break</option>
-              </select>
-              {/* <button className="px-3 py-2 border border-gray-300 rounded-lg : flex items-center text-sm">
-                <Filter className="w-4 h-4 mr-2" />
-                Filter
-              </button> */}
-              <button className="px-3 py-2 border border-gray-300 rounded-lg h flex items-center text-sm">
-                <Download className="w-4 h-4 mr-2" />
-                Export
-              </button>
+
+            <div className="min-w-0">
+              <p className="text-sm font-medium text-gray-900 dark:text-white truncate">
+                {team?.teamLeadName || "N/A"}
+              </p>
+              <p className="text-xs text-gray-500 dark:text-gray-400">
+                Team Lead
+              </p>
             </div>
           </div>
         </div>
 
-        {/* Teams Table */}
-        <div className="overflow-x-auto">
-          { teamsData?.items?.length > 0 ? (
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
-                <tr>
-                  {[
-                    { key: "Name", label: "Team" },
-                    { key: "vendorName", label: "Supplier" },
-                    { key: "teamLeadName", label: "Team Lead" },
-                    { key: "memberCount", label: "Members", sortable: false },
-                    { key: "statusName", label: "Status" },
-                    { key: "ActiveJobs", label: "Active Jobs" },
-                    { key: "Rating", label: "Rating" },
-                    { key: "Actions", label: "Actions", sortable: false },
-                  ].map((col) => (
-                    <th
-                      key={col.key}
-                      onClick={() => col.sortable !== false && handleSort(col.key)}
-                      className={`px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider ${col.sortable !== false ? "cursor-pointer" : ""
-                        }`}
-                    >
-                      {col.label}
-                      {col.sortable !== false && sortColumn === col.key && (
-                        <span className="ml-1">{sortOrder === "asc" ? "▲" : "▼"}</span>
-                      )}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
-                {teamsData?.items?.map((team) => (
-                  <tr
-                    key={team.id}
-                    className="hover:bg-gray-100 dark:hover:bg-gray-700"
-                  >
-                    <td className="px-6 py-4">
-                      <div>
-                        <div className="text-sm font-medium text-gray-900">
-                          {team?.name}
-                        </div>
-                       
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                      {team?.vendorName
-                      }
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="flex items-center">
-                        <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center overflow-hidden mr-3">
-                                                 {team?.profileImage ? (
-                                                   <img
-                                                     src={`${BASE_URL}/${team.profileImage}`}
-                                                     alt="Profile"
-                                                     className="w-full h-full object-cover"
-                                                   />
-                                                 ) : (
-                                                   <span className="text-xs font-semibold text-blue-600 uppercase">
-                                                     {team?.teamLeadName?.charAt(0)}
-                                                     {team?.lastName?.charAt(0)}
-                                                   </span>
-                                                 )}
-                                               </div>
-                        <div className="text-sm text-gray-900">
-                          {team?.teamLeadName
-                          }
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="flex items-center">
-                        <Users className="w-4 h-4 mr-1 text-gray-400" />
-                        <span className="text-sm text-gray-900">
-                          {team?.memberCount}
-                        </span>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      {getStatusBadge(team?.statusName)}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                      {team?.activeJobs|| "N/A"}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                      {team?.rating|| 0}/5.0
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                      <div className="flex items-center space-x-2">
-                        <button
-                          onClick={() => handleViewTeam(team)}
-                          className="text-blue-600 hover:text-blue-900"
-                        >
-                          <Eye className="w-4 h-4" />
-                        </button>
-                        <button
-                          onClick={() => handleEditTeam(team)}
-                          className="text-green-600 hover:text-green-900"
-                        >
-                          <Edit className="w-4 h-4" />
-                        </button>
-                        <button
-                          onClick={() => handleDeleteTeam(team.id)}
-                          className="text-red-600 hover:text-red-900"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                        {/* <button className="text-gray-400 hover:text-gray-600">
-                          <MoreHorizontal className="w-4 h-4" />
-                        </button> */}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>) : (
-            // 🔹 Empty State
-            <div className="flex flex-col items-center justify-center py-10 text-gray-500">
-              <Users className="w-6 h-6 mb-2" />
-              <p className="text-sm">No teams found</p>
-            </div>
-          )}
-        </div>
-        <div className="flex items-center justify-between border-t border-gray-200 bg-white px-4 py-3 sm:px-6">
-          {/* Left side: Showing entries */}
-          <div className="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between">
-            <p className="text-sm text-gray-700">
-              Showing <span className="font-medium">{(pageNumber - 1) * pageSize + 1}</span>
-              {" "}to <span className="font-medium">
-                {Math.min(pageNumber * pageSize, totalCount)}
-              </span>{" "}of <span className="font-medium">{totalCount}</span> results
-            </p>
+        <div className="h-px bg-gray-100 dark:bg-gray-800" />
+
+        {/* ================= STATS ================= */}
+        <div className="px-4 py-4 grid grid-cols-3 gap-3 text-xs">
+          <div className="flex flex-col items-center justify-center rounded-xl bg-gray-50 dark:bg-gray-900 px-3 py-3">
+            <span className="text-gray-500">Members</span>
+            <span className="font-semibold text-gray-900 dark:text-white mt-1">
+              {team?.memberCount || 0}
+            </span>
           </div>
 
-          {/* Right side: Pagination Controls */}
-          <div className="flex items-center space-x-2">
+          <div className="flex flex-col items-center justify-center rounded-xl bg-gray-50 dark:bg-gray-900 px-3 py-3">
+            <span className="text-gray-500">Active Jobs</span>
+            <span className="font-semibold text-gray-900 dark:text-white mt-1">
+              {team?.activeJobs || 0}
+            </span>
+          </div>
+
+          <div className="flex flex-col items-center justify-center rounded-xl bg-gray-50 dark:bg-gray-900 px-3 py-3">
+            <span className="text-gray-500">Rating</span>
+            <span className="font-semibold text-gray-900 dark:text-white mt-1">
+              ⭐ {team?.rating || 0}/5
+            </span>
+          </div>
+        </div>
+
+        <div className="h-px bg-gray-100 dark:bg-gray-800" />
+
+        {/* ================= ACTIONS ================= */}
+        <div className="px-4 py-3 flex items-center gap-2">
+
+          <button
+            onClick={() => handleViewTeam(team)}
+            className="flex-1 py-2.5 rounded-xl bg-blue-50 dark:bg-gray-900 hover:bg-blue-100 dark:hover:bg-gray-800 text-blue-700 dark:text-blue-400 text-sm font-semibold transition flex items-center justify-center gap-2"
+          >
+            <Eye className="w-4 h-4" />
+            View
+          </button>
+
+          <button
+            onClick={() => handleEditTeam(team)}
+            className="flex-1 py-2.5 rounded-xl bg-green-600 hover:bg-green-700 text-white text-sm font-semibold transition flex items-center justify-center gap-2"
+          >
+            <Edit className="w-4 h-4" />
+            Edit
+          </button>
+
+          <button
+            onClick={() => handleDeleteTeam(team.id)}
+            className="w-11 h-11 rounded-xl bg-red-50 dark:bg-gray-900 hover:bg-red-100 dark:hover:bg-gray-800 text-red-600 dark:text-red-400 border border-red-200 dark:border-gray-800 flex items-center justify-center transition"
+          >
+            <Trash2 className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+    ))
+  ) : (
+    <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-950 shadow-sm p-14 flex flex-col items-center text-gray-500">
+      <Users className="w-7 h-7 mb-2" />
+      <p className="text-sm font-medium">No teams found</p>
+      <p className="text-xs text-gray-400 mt-1">
+        Try changing filters or search.
+      </p>
+    </div>
+  )}
+</div>
+
+    {/* ===== Pagination (Mobile Style) ===== */}
+    {!loading && totalCount > 0 && (
+      <div className="px-4 mt-6">
+        <div className="bg-white border border-gray-200 rounded-2xl shadow-sm p-4 space-y-3">
+          <p className="text-xs text-gray-500">
+            Showing{" "}
+            <span className="font-semibold text-gray-800">
+              {(pageNumber - 1) * pageSize + 1}
+            </span>{" "}
+            -{" "}
+            <span className="font-semibold text-gray-800">
+              {Math.min(pageNumber * pageSize, totalCount)}
+            </span>{" "}
+            of{" "}
+            <span className="font-semibold text-gray-800">{totalCount}</span>
+          </p>
+
+          <div className="flex items-center justify-between gap-2">
             <button
               onClick={() => setPageNumber((prev) => Math.max(prev - 1, 1))}
               disabled={pageNumber === 1}
-              className="inline-flex items-center px-3 py-1 rounded-md border text-sm font-medium 
-                 border-gray-300 bg-white text-gray-500 hover:bg-gray-50 disabled:opacity-50"
+              className="flex-1 py-2.5 rounded-xl border border-gray-200 text-sm font-medium text-gray-700 disabled:opacity-50"
             >
               Prev
             </button>
-
-            {/* Page numbers */}
-            {Array.from({ length: Math.ceil(totalCount / pageSize) }, (_, i) => i + 1)
-              .slice(
-                Math.max(0, pageNumber - 3), // show few pages before current
-                pageNumber + 2 // show few pages after current
-              )
-              .map((num) => (
-                <button
-                  key={num}
-                  onClick={() => setPageNumber(num)}
-                  className={`px-3 py-1 rounded-md text-sm font-medium ${pageNumber === num
-                    ? "bg-blue-600 text-white"
-                    : "bg-white border border-gray-300 text-gray-700 hover:bg-gray-50"
-                    }`}
-                >
-                  {num}
-                </button>
-              ))}
 
             <button
               onClick={() =>
@@ -695,88 +663,72 @@ const TeamManagement = () => {
                 )
               }
               disabled={pageNumber >= Math.ceil(totalCount / pageSize)}
-              className="inline-flex items-center px-3 py-1 rounded-md border text-sm font-medium 
-                 border-gray-300 bg-white text-gray-500 hover:bg-gray-50 disabled:opacity-50"
+              className="flex-1 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-medium disabled:opacity-50"
             >
               Next
             </button>
           </div>
 
-          {/* Page size dropdown */}
-          <div>
-            <select
-              value={pageSize}
-              onChange={(e) => {
-                setPageNumber(1);
-                setPageSize(Number(e.target.value));
-              }}
-              className="ml-3 px-3 py-2 border rounded-md text-sm  dark:text-white dark:bg-gray-700"
+          <select
+            value={pageSize}
+            onChange={(e) => {
+              setPageNumber(1);
+              setPageSize(Number(e.target.value));
+            }}
+            className="w-full px-3 py-3 border border-gray-200 rounded-xl text-sm"
+          >
+            <option value={5}>5 / page</option>
+            <option value={10}>10 / page</option>
+            <option value={20}>20 / page</option>
+          </select>
+        </div>
+      </div>
+    )}
+
+    {/* ===== Floating Create Button (APK Style) ===== */}
+    <button
+      onClick={handleAddTeam}
+      className="fixed bottom-[calc(5.75rem+env(safe-area-inset-bottom))] right-4 lg:bottom-6 lg:right-6 w-13 h-13 p-3.5 rounded-2xl bg-blue-600 text-white shadow-xl flex items-center justify-center active:scale-95 transition z-40"
+    >
+      <Plus className="w-6 h-6" />
+    </button>
+
+    {/* ===== Delete Modal (same logic) ===== */}
+    {openModal && deleteTeamId !== null && (
+      <div className="fixed inset-0 bg-black/50 flex items-end sm:items-center justify-center z-50">
+        <div className="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl shadow-lg p-6">
+          <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
+            🗑️ Delete Team
+          </h2>
+          <p className="mt-3 text-sm text-gray-600">
+            Are you sure you want to delete this team? This action cannot be undone.
+          </p>
+
+          <div className="mt-6 flex gap-3">
+            <button
+              onClick={() => setOpenModal(false)}
+              disabled={loading}
+              className="flex-1 py-3 rounded-xl bg-gray-100 text-gray-700 font-medium disabled:opacity-50"
             >
-              <option value={5}>5 / page</option>
-              <option value={10}>10 / page</option>
-              <option value={20}>20 / page</option>
-            </select>
+              Cancel
+            </button>
+
+            <button
+              onClick={handleDelete}
+              disabled={loading}
+              className="flex-1 py-3 rounded-xl bg-red-600 text-white font-medium flex items-center justify-center gap-2 disabled:opacity-50"
+            >
+              {loading ? "Deleting..." : "Delete"}
+            </button>
           </div>
         </div>
-      </div>)}
+      </div>
+    )}
 
-      {openModal && deleteTeamId !== null && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-2xl shadow-lg p-6 w-full max-w-md">
-            <h2 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
-              🗑️ Delete Team
-            </h2>
-            <p className="mt-4 text-gray-600">
-              Are you sure you want to delete this team? This action cannot be undone.
-            </p>
-
-            <div className="mt-6 flex justify-end gap-3">
-              <button
-                onClick={() => setOpenModal(false)}
-                disabled={loading}
-                className="px-4 py-2 rounded-lg bg-gray-200 text-gray-700 hover:bg-gray-300 transition disabled:opacity-50"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleDelete}
-                disabled={loading}
-                className="px-4 py-2 rounded-lg bg-red-600 text-white hover:bg-red-700 flex items-center gap-2 transition disabled:opacity-50"
-              >
-                {loading && (
-                  <svg
-                    className="animate-spin h-4 w-4 text-white"
-                    xmlns="http://www.w3.org/2000/svg"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                  >
-                    <circle
-                      className="opacity-25"
-                      cx="12"
-                      cy="12"
-                      r="10"
-                      stroke="currentColor"
-                      strokeWidth="4"
-                    />
-                    <path
-                      className="opacity-75"
-                      fill="currentColor"
-                      d="M4 12a8 8 0 018-8v4l3-3-3-3v4a12 12 0 00-12 12h4z"
-                    />
-                  </svg>
-                )}
-                {loading ? "Deleting..." : "Delete"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Team Modal */}
-      {showModal && (
-        <div className="fixed inset-0 bg-gray-600 bg-opacity-50 flex items-start justify-center overflow-y-auto z-50">
-          <div className="relative top-20 w-11/12 md:w-3/4 lg:w-1/2 bg-white rounded-md shadow-lg border flex flex-col max-h-[85vh]">
-
+    {/* ===== Team Modal (Bottom Sheet style) ===== */}
+     {showModal && (
+<div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-sm sm:items-center sm:px-3">
+          <div className="bg-white dark:bg-gray-950 rounded-3xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden border border-gray-200 dark:border-gray-800">  
             {/* ===== Header (Fixed) ===== */}
             <div className="flex items-center justify-between px-6 py-4 border-b sticky top-0 bg-white z-10">
               <h3 className="text-lg font-medium text-gray-900">
@@ -1168,8 +1120,9 @@ const TeamManagement = () => {
         </div>
 
       )}
-    </div>
-  );
+  </div>
+);
+
 };
 
 export default TeamManagement;
