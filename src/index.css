@@ -377,13 +377,23 @@
 }
 
 /* Native Mobile Screen & Safe-Area Support (Android & iOS) */
-html,
-body {
-  overflow-x: hidden;
-  overscroll-behavior-y: contain;
-  -webkit-tap-highlight-color: transparent;
+html {
+  overflow-x: clip;
   -webkit-text-size-adjust: 100%;
-  touch-action: manipulation;
+}
+
+body {
+  overflow-x: clip;
+  overflow-y: visible;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: pan-y pinch-zoom;
+}
+
+.app-shell,
+main,
+main.overflow-x-hidden {
+  overflow-x: clip !important;
+  overflow-y: visible;
 }
 
 @supports (min-height: 100dvh) {
@@ -398,14 +408,22 @@ body {
   padding-right: env(safe-area-inset-right, 0px);
 }
 
-.is-ios body,
-.is-android body {
+.overflow-y-auto {
   -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  overscroll-behavior-y: contain;
 }
 
-.is-native .overflow-y-auto,
-.is-native .overflow-x-auto {
+.table-container,
+.overflow-x-auto {
   -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
+  overscroll-behavior-x: contain;
+}
+
+.recharts-wrapper,
+.recharts-surface {
+  touch-action: pan-y !important;
 }
 
 .pb-safe-nav {

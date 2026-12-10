@@ -141,7 +141,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
     <div className="mx-4 sm:mx-5 h-px bg-gradient-to-r from-transparent via-gray-300 dark:via-gray-700 to-transparent" />
 
     {/* ================= MENU ================= */}
-    <nav className="flex-1 overflow-y-auto px-2 sm:px-3 py-2 scrollbar-thin scrollbar-thumb-gray-300 dark:scrollbar-thumb-gray-700">
+    <nav className="flex-1 min-h-0 overflow-y-auto px-2 sm:px-3 py-2 scrollbar-thin scrollbar-thumb-gray-300 dark:scrollbar-thumb-gray-700">
       {/* Section Title */}
      
 

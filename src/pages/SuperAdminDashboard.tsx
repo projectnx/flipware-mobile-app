@@ -1326,7 +1326,7 @@ const SuperAdminDashboard = () => {
           className="
         px-3 sm:px-4 lg:px-6
         pt-4
-        pb-28 lg:pb-6
+        pb-safe-nav lg:pb-6
         min-h-[calc(100vh-56px)]
       "
         >

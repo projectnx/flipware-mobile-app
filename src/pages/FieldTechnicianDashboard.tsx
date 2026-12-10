@@ -765,7 +765,7 @@ const FieldTechnicianDashboard = () => {
                     </button>
                 </div>
 
-                <nav className="flex-1 px-4 py-4 space-y-1 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300">
+                <nav className="flex-1 min-h-0 px-4 py-4 space-y-1 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300">
                     {menus?.map((item) => {
                         const isActive =
                             location.pathname === item.href ||
