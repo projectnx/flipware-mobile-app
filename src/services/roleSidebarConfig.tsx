@@ -20,6 +20,7 @@ import {
   Monitor,
   Receipt,
   Settings,
+  ShieldCheck,
   Smartphone,
   Sparkles,
   Truck,
@@ -35,6 +36,7 @@ export const roleSidebarConfig: Record<string, any[]> = {
     { name: "BO Office", href: "http://pms-bo.flipware.org/admin", icon: Building2 },
     // { name: "My Account", href: "/admin/settings", icon: UserCircle },
     { name: "Suppliers", href: "/admin/vendors", icon: Truck },
+    { name: "Tenants", href: "/admin/tenants", icon: ShieldCheck },
     { name: "Customer", href: "/admin/customers", icon: UserCircle },
     { name: "Staff", href: "/admin/users", icon: Users },
     // { name: "Team", href: "/admin/teams", icon: Users },
@@ -81,6 +83,7 @@ export const roleSidebarConfig: Record<string, any[]> = {
 
     // { name: "My Account", href: "/admin/settings", icon: UserCircle },
     { name: "Suppliers", href: "/admin/vendors", icon: Truck },
+    { name: "Tenants", href: "/admin/tenants", icon: ShieldCheck },
     { name: "Customer", href: "/admin/customers", icon: UserCircle },
     { name: "Staff", href: "/admin/users", icon: Users },
     // { name: "Team", href: "/admin/teams", icon: Users },

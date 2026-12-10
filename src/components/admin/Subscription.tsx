@@ -27,10 +27,12 @@ import {
   ModuleUsageSummary,
   SubscriptionModuleUsage,
 } from "../../types/subscriptionAddon";
+import { isSubscriptionBypassType } from "../../types/tenantSettings";
 
 export default function UpgradePlan() {
   const { user, logout } = useAuth();
   const tenantId = (user as any)?.tenantId;
+  const isSubscriptionBypass = isSubscriptionBypassType((user as any)?.tenantType);
 
   // Navigation / Tabs
   const [activeTab, setActiveTab] = useState<"plans" | "addons" | "features">("plans");
@@ -241,11 +243,12 @@ export default function UpgradePlan() {
   };
 
   useEffect(() => {
+    if (isSubscriptionBypass) return;
     getPlans();
     getCurrentPlan();
     getModulesList();
     getSettingModuleTypesList();
-  }, []);
+  }, [isSubscriptionBypass]);
 
   const handleUpgrade = async () => {
     try {
@@ -357,6 +360,10 @@ export default function UpgradePlan() {
       setLoadingHistory(false);
     }
   };
+
+  if (isSubscriptionBypass) {
+    return null;
+  }
 
   return (
     <div className="container-responsive py-8">

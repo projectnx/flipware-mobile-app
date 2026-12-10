@@ -66,6 +66,7 @@ import {
 import Logo from "../components/Logo";
 import ThemeToggle from "../components/ThemeToggle";
 import VendorManagement from "../components/admin/VendorManagement";
+import TenantManagement from "../components/admin/TenantManagement";
 import UserManagement from "../components/admin/UserManagement";
 import JobManagement from "../components/admin/JobManagement";
 import TeamManagement from "../components/admin/TeamManagement";
@@ -87,6 +88,7 @@ import { apiService, BASE_URL } from "../services/api";
 import ProducManagment from "../components/admin/ProducManagment";
 import ScheduleJobDashboard from "../components/admin/ScheduleJob";
 import { getLocalDateTime, getUserAddons, isModuleActive } from "../services/utils";
+import { isSubscriptionBypassType } from "../types/tenantSettings";
 import DashboardPage from "../components/admin/JobDashboard";
 import ProjectsPage from "../components/admin/ProjectManagment";
 import PhasesPage from "../components/admin/PhasesPage";
@@ -142,6 +144,7 @@ const SuperAdminDashboard = () => {
   const existingUser = JSON.parse(sessionStorage.getItem("userData")) || {};
   const currentUser = user || existingUser;
   const isSuperAdmin = currentUser?.SuperAdminMode || currentUser?.userRoleName === "SuperAdmin";
+  const isSubscriptionBypassed = isSuperAdmin || isSubscriptionBypassType(currentUser?.tenantType);
   const addons = getUserAddons(currentUser);
   const hasProjectAddon = isSuperAdmin || isModuleActive(addons, 2);
   const hasSlaAddon = isSuperAdmin || isModuleActive(addons, 13);
@@ -1328,19 +1331,35 @@ const SuperAdminDashboard = () => {
       "
         >
           <Routes>
-            <Route path="/" element={<DashboardPage />} />
+            <Route
+              path="/"
+              element={hasProjectAddon ? <DashboardPage /> : <DashboardHome />}
+            />
             <Route path="/project-dashboard" element={<DashboardPage />} />
             <Route path="/myadmin" element={<DashboardHome />} />
             <Route path="/vendors" element={<VendorManagement />} />
-            {/* <Route path="/subscription" element={<SubscriptionUI />} /> */}
+            <Route
+              path="/tenants"
+              element={isSuperAdmin ? <TenantManagement /> : <Navigate to="/admin" replace />}
+            />
+            <Route
+              path="/tenants/:tenantId"
+              element={isSuperAdmin ? <TenantManagement /> : <Navigate to="/admin" replace />}
+            />
             <Route path="/users" element={<UserManagement />} />
             <Route path="/client" element={<ClientManagement />} />
             <Route path="/quotation" element={<QuotationsManagement />} />
             <Route path="/products" element={<ProducManagment />} />
             <Route path="/schedule" element={<ScheduleJobDashboard />} />
             <Route path="/day-planner" element={<DayPlannerPage />} />
-            <Route path="/projects" element={<ProjectsPage />} />
-            <Route path="/phases" element={<PhasesPage />} />
+            <Route
+              path="/projects"
+              element={hasProjectAddon ? <ProjectsPage /> : <Navigate to="/admin" replace />}
+            />
+            <Route
+              path="/phases"
+              element={hasProjectAddon ? <PhasesPage /> : <Navigate to="/admin" replace />}
+            />
             <Route path="/customers" element={<CustomerManagment />} />
             <Route path="/asset-tracking" element={<AssetTracking />} />
             <Route path="/jobs" element={<JobManagement />} />
@@ -1349,7 +1368,10 @@ const SuperAdminDashboard = () => {
             {/* <Route path="/edr" element={<EDRManagement />} /> */}
             <Route path="/teams" element={<TeamManagement />} />
             <Route path="/master-data" element={<MasterData />} />
-            <Route path="/sla" element={<SLAManagement />} />
+            <Route
+              path="/sla"
+              element={hasSlaAddon ? <SLAManagement /> : <Navigate to="/admin" replace />}
+            />
             <Route path="/global-search" element={<GlobalSearchResults />} />
             <Route path="/ai-assistant" element={<AiAssistantPage />} />
             <Route path="/ai-billing" element={<AiBillingPage />} />
@@ -1357,9 +1379,21 @@ const SuperAdminDashboard = () => {
             <Route path="/branches" element={<BranchManagement />} />
             <Route path="/logs" element={<SystemLogs />} />
             <Route path="/reports" element={<ReportSection />} />
-            <Route path="/project-reports" element={<ProjectReports />} />
+            <Route
+              path="/project-reports"
+              element={hasProjectAddon ? <ProjectReports /> : <Navigate to="/admin" replace />}
+            />
             <Route path="/settings" element={<AdminSettings />} />
-            <Route path="/subscription" element={<UpgradePlan />} />
+            <Route
+              path="/subscription"
+              element={
+                isSubscriptionBypassed ? (
+                  <Navigate to="/admin" replace />
+                ) : (
+                  <UpgradePlan />
+                )
+              }
+            />
 
             <Route path="/invoices" element={<InvoiceManagement />} />
 

@@ -6,13 +6,44 @@ import ThemeToggle from "../ThemeToggle";
 import { BASE_URL } from "../../services/api";
 import logo2 from "../../../public/logo2.png";
 import CountryCurrencySelector from "../../services/currencyButton";
+import { getUserAddons, isModuleActive } from "../../services/utils";
+import { isSubscriptionBypassType } from "../../types/tenantSettings";
 
 const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
   const location = useLocation();
   const { user } = useAuth();
   const existingUser = JSON.parse(sessionStorage.getItem("userData")) || {};
+  const currentUser = user || existingUser;
 
-  const menus = roleSidebarConfig[user?.userRoleName] || [];
+  const rawMenus = roleSidebarConfig[currentUser?.userRoleName] || [];
+  const addons: any[] = getUserAddons(currentUser);
+  const isSuperAdmin =
+    currentUser?.SuperAdminMode || currentUser?.userRoleName === "SuperAdmin";
+  const isSubscriptionBypassed = isSubscriptionBypassType(currentUser?.tenantType);
+
+  const menus = rawMenus.filter((item) => {
+    if (item.NotVisible) return false;
+
+    // Never show subscription screens for Owner (1) or Partner (3) tenants
+    if (isSubscriptionBypassed) {
+      const isSubscriptionMenu =
+        item.href === "/admin/subscription" ||
+        item.href?.toLowerCase().includes("/subscription") ||
+        item.name?.toLowerCase().trim() === "subscriptions" ||
+        item.name?.toLowerCase().trim() === "subscription";
+      if (isSubscriptionMenu) return false;
+    }
+
+    if (item.href === "/admin/tenants" && !isSuperAdmin) return false;
+
+    if (isSuperAdmin) return true;
+
+    if (item.moduleType) {
+      return isModuleActive(addons, item.moduleType);
+    }
+
+    return true;
+  });
 
   const getInitial = () =>
     existingUser?.firstName?.charAt(0)?.toUpperCase() || "U";
