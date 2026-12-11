@@ -56,5 +56,14 @@ export const clearAuthSession = async () => {
   await Promise.all([
     mobileStorage.remove(AUTH_TOKEN_KEY),
     mobileStorage.remove(USER_DATA_KEY),
+    mobileStorage.remove("token"),
   ]);
+  try {
+    localStorage.removeItem("CapacitorStorage.authToken");
+    localStorage.removeItem("CapacitorStorage.userData");
+    localStorage.removeItem("CapacitorStorage.token");
+    sessionStorage.removeItem("expiryWarningDismissed");
+  } catch {
+    // ignore storage access issues
+  }
 };

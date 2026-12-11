@@ -6,6 +6,23 @@ import { clearAuthSession, getAuthSession, saveAuthSession } from "../services/m
 import { deviceService } from "../services/deviceService";
 import type { TechnicianDevice } from "../types/device";
 import { isSubscriptionBypassType, normalizeTenantType } from "../types/tenantSettings";
+import { onSessionExpired } from "../services/sessionExpiry";
+
+const isJwtExpired = (token: string): boolean => {
+  try {
+    const parts = token.split(".");
+    if (parts.length !== 3) return false;
+    const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    const padded = base64 + "=".repeat((4 - (base64.length % 4)) % 4);
+    const payload = JSON.parse(atob(padded));
+    if (typeof payload?.exp === "number") {
+      return Date.now() >= payload.exp * 1000;
+    }
+    return false;
+  } catch {
+    return false;
+  }
+};
 
 export interface DeviceChallengeState {
   type: "initial-register" | "different-device" | "inactive" | "pending";
@@ -132,14 +149,26 @@ const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
         const { token, userData } = await getAuthSession();
 
         if (token && userData) {
+          if (isJwtExpired(token)) {
+            await clearAuthSession();
+            if (isMounted) {
+              setUser(null);
+            }
+            return;
+          }
           const parsedUser = JSON.parse(userData);
           if (isMounted) {
             setUser(parsedUser);
           }
           await saveAuthSession(token, parsedUser);
+        } else {
+          await clearAuthSession();
         }
       } catch (error) {
         await clearAuthSession();
+        if (isMounted) {
+          setUser(null);
+        }
       } finally {
         if (isMounted) {
           setIsLoading(false);
@@ -149,8 +178,15 @@ const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
 
     restoreSession();
 
+    const unsubscribeExpired = onSessionExpired(() => {
+      if (isMounted) {
+        setUser(null);
+      }
+    });
+
     return () => {
       isMounted = false;
+      unsubscribeExpired();
     };
   }, []);
 
