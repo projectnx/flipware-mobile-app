@@ -6,6 +6,13 @@ import type { DeviceInfoPayload, TechnicianDevice } from "../types/device";
 import type { JobCompletionReportPayload, JobCompletionReportCustomDataResponse } from "../types/jobCompletionReport";
 import type { AiChatResponse, AiConversation, AiMessage, AiTenantSettings, AiUsage } from "../types/aiChat";
 import type { AiPlan, AiSubscription, AiBillingCheckoutResponse, AiWallet, AiLedgerEntry, AiBillingUsageEntry, AiRateCard } from "../types/aiBilling";
+import {
+  isSubscriptionBypassType,
+  type CreatePilotTenantPayload,
+  type TenantSettingsReadData,
+  type UpdateTenantSettingPayload,
+  type UpdateTenantSettingResult,
+} from "../types/tenantSettings";
 
 export const BASE_URL = 'https://flipware-api-app-fwdwadcugedfffby.southafricanorth-01.azurewebsites.net'
 export const PayStack = 'pk_test_803e85209844cd703842a9f6fef3b7d8ef5153df'
@@ -107,10 +114,17 @@ class ApiService {
           break;
 
         case 403:
-          errorMessage =
-            data?.message ||
-            data?.error ||
-            "Access denied by account or device policy.";
+          if (data?.code === "TENANT_ACCESS_EXPIRED") {
+            errorMessage =
+              data?.message ||
+              data?.error ||
+              "Tenant access window has expired. Please contact a Super Admin.";
+          } else {
+            errorMessage =
+              data?.message ||
+              data?.error ||
+              "Access denied by account or device policy.";
+          }
           break;
 
         case 404:
@@ -130,9 +144,16 @@ class ApiService {
           break;
 
         case 500:
-          errorMessage =
-            data?.message ||
-            "Server error. Our technical team will fix it soon.";
+          if (data?.code === "TENANT_SETTING_INTEGRITY_ERROR") {
+            errorMessage =
+              data?.message ||
+              data?.error ||
+              "Tenant setting integrity error detected. Please contact support.";
+          } else {
+            errorMessage =
+              data?.message ||
+              "Server error. Our technical team will fix it soon.";
+          }
           break;
 
         case 502:
@@ -170,6 +191,8 @@ class ApiService {
 
       const error: any = new Error(errorMessage);
       error.response = data;
+      error.data = data;
+      error.code = data?.code;
       error.status = response.status;
       error.statusCode = response.status;
       error.isDeviceChallenge = isDeviceChallenge;
@@ -3235,7 +3258,18 @@ class ApiService {
       }
     );
     const warning = response.headers.get("X-Subscription-Warning");
-    if (warning) {
+    let isBypassedTenant = false;
+    try {
+      const rawUser = localStorage.getItem("userData");
+      if (rawUser) {
+        isBypassedTenant = isSubscriptionBypassType(JSON.parse(rawUser)?.tenantType);
+      }
+    } catch {
+      isBypassedTenant = false;
+    }
+    if (isBypassedTenant) {
+      localStorage.removeItem("subscriptionWarning");
+    } else if (warning) {
       localStorage.setItem("subscriptionWarning", warning);
     }
 
@@ -3260,10 +3294,70 @@ class ApiService {
     return this.handleResponse(response);
   }
 
+  async createPilotTenant(
+    data: CreatePilotTenantPayload,
+  ): Promise<{ isSuccess?: boolean; message?: string; data?: any; statusCode?: number }> {
+    const response = await fetch(`${API_BASE_URL}/tenants/pilot`, {
+      method: "POST",
+      headers: this.getAuthHeaders(),
+      body: JSON.stringify(data),
+    });
+    return this.handleResponse(response);
+  }
+
   async getTenants() {
     const response = await fetch(`${API_BASE_URL}/tenants`, {
       headers: this.getAuthHeaders()
     });
+    return this.handleResponse(response);
+  }
+
+  async getPaginatedTenants(filter: any = {}) {
+    const params = this.buildQueryParams(filter);
+    const url = params
+      ? `${API_BASE_URL}/tenants/list?${params}`
+      : `${API_BASE_URL}/tenants/list`;
+    const response = await fetch(url, {
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  async getTenantById(tenantId: number | string) {
+    const response = await fetch(`${API_BASE_URL}/tenants/${tenantId}`, {
+      headers: this.getAuthHeaders(),
+    });
+    return this.handleResponse(response);
+  }
+
+  async getTenantSettings(
+    tenantId: number | string,
+  ): Promise<{ isSuccess?: boolean; message?: string; data?: TenantSettingsReadData; statusCode?: number }> {
+    const response = await fetch(
+      `${API_BASE_URL}/superadmin/tenants/${tenantId}/settings`,
+      {
+        headers: this.getAuthHeaders(),
+      },
+    );
+    return this.handleResponse(response);
+  }
+
+  async updateTenantSettings(
+    tenantId: number | string,
+    payload: UpdateTenantSettingPayload,
+  ): Promise<{ isSuccess?: boolean; message?: string; data?: UpdateTenantSettingResult; statusCode?: number }> {
+    const sanitizedPayload: UpdateTenantSettingPayload = {
+      tenantType: payload.tenantType,
+      usageLimitDays: payload.usageLimitDays,
+    };
+    const response = await fetch(
+      `${API_BASE_URL}/superadmin/tenants/${tenantId}/settings`,
+      {
+        method: "PUT",
+        headers: this.getAuthHeaders(),
+        body: JSON.stringify(sanitizedPayload),
+      },
+    );
     return this.handleResponse(response);
   }
 

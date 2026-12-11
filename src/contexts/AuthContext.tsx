@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { clearAuthSession, getAuthSession, saveAuthSession } from "../services/mobileStorage";
 import { deviceService } from "../services/deviceService";
 import type { TechnicianDevice } from "../types/device";
+import { isSubscriptionBypassType, normalizeTenantType } from "../types/tenantSettings";
 
 export interface DeviceChallengeState {
   type: "initial-register" | "different-device" | "inactive" | "pending";
@@ -49,11 +50,14 @@ interface User {
   displayDarkLogoUrl?: string;
   token?: string;
   tenantId?: string;
+  tenantType?: number | null;
+  expiryDate?: string | null;
   preferredLanguage?: string;
   userTypeName?: string;
   SuperAdminMode?: boolean;
   planDaysLeft?: any;
   isPlanActive?: any;
+  customerAddonSubscriptions?: any[];
   [key: string]: any;
 }
 
@@ -98,6 +102,7 @@ export const roleRoutes: Record<string, string> = {
   Customer: "/customer",
   BranchAdmin: "/branch-Admin",
   BranchManager: "/branch-Manager",
+  ProjectManager: "/project-manager/projects",
 };
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
@@ -150,6 +155,11 @@ const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   }, []);
 
   const completeLoginSession = async (token: string, u: any): Promise<boolean> => {
+    const resolvedTenantType = normalizeTenantType(u?.tenantType);
+    const isBypassTenant =
+      u?.userRoleName === "SuperAdmin" ||
+      isSubscriptionBypassType(resolvedTenantType);
+
     const userData: User = {
       id: u.id,
       email: u.email,
@@ -176,12 +186,22 @@ const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       displayDarkLogoUrl: u?.displayDarkLogoUrl,
       token: token,
       tenantId: u?.tenantId,
+      tenantType: resolvedTenantType,
+      expiryDate: u?.expiryDate ?? null,
       preferredLanguage: u?.preferredLanguage,
       userTypeName: u?.userTypeName,
       SuperAdminMode: u.userRoleName === "SuperAdmin",
-      planDaysLeft: u.userRoleName === "SuperAdmin" ? true : u?.planDaysLeft,
-      isPlanActive: u.userRoleName === "SuperAdmin" ? 1000000 : u?.isPlanActive,
+      planDaysLeft: isBypassTenant ? true : u?.planDaysLeft,
+      isPlanActive: isBypassTenant ? 1000000 : u?.isPlanActive,
+      customerAddonSubscriptions: u?.customerAddonSubscriptions || [],
     };
+
+    if (isSubscriptionBypassType(resolvedTenantType)) {
+      localStorage.removeItem("subscriptionWarning");
+    }
+    try {
+      sessionStorage.removeItem("expiryWarningDismissed");
+    } catch {}
 
     setUser(userData);
     await saveAuthSession(token, userData);
@@ -466,7 +486,12 @@ const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       return false;
     }
 
-    const { token, user } = response.data;
+    const { token, user: rawUser } = response.data;
+    const user = {
+      ...(rawUser || {}),
+      tenantType: rawUser?.tenantType ?? response.data?.tenantType,
+      expiryDate: rawUser?.expiryDate ?? response.data?.expiryDate ?? null,
+    };
     await saveAuthSession(token, user);
 
     if (response.data?.requiresDeviceRegistration) {
@@ -592,6 +617,9 @@ const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   const logout = () => {
     setUser(null);
     clearAuthSession();
+    try {
+      sessionStorage.removeItem("expiryWarningDismissed");
+    } catch {}
     Navigate("/login");
   };
 
