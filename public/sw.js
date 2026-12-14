@@ -1,4 +1,4 @@
-const CACHE_NAME = "flipware-ops-pwa-v1";
+const CACHE_NAME = "flipware-ops-pwa-v2";
 const APP_SHELL_URLS = [
   "/",
   "/index.html",
