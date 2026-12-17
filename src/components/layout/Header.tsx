@@ -23,8 +23,9 @@ import CountryCurrencySelector from "../../services/currencyButton";
 import { apiService, BASE_URL } from "../../services/api";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { roleRoutes, useAuth } from "../../contexts/AuthContext";
+import { useAuth } from "../../contexts/AuthContext";
 import { getLocalDateTime } from "../../services/utils";
+import { resolveNotificationTarget } from "../../services/notificationNavigation";
 import { roleSidebarConfig } from "../../services/roleSidebarConfig";
 
 const Header = ({
@@ -85,46 +86,31 @@ const Header = ({
     setActiveTab(tab);
   };
 
-  const getNotificationTargetRoute = () => {
-    const role = user?.userRoleName || "";
-    if (role === "SuperAdmin" || role === "TenantAdmin") return "/admin/client";
-    if (role === "VendorAdmin") return "/vendor/client";
-    if (role === "CallCenterSupport") return "/call-center-support/client";
-    if (role === "BranchAdmin") return "/branch-Admin/jobs";
-    if (role === "BranchManager") return "/branch-Manager/jobs";
-    if (role === "FieldTechnician") return "/technician/jobs";
-    if (role === "Client") return "/client/jobs";
-    if (role === "Customer") return "/customer/jobs";
-    if (role === "Supervisor") return "/supervisor/jobs";
-    if (role === "Auditor") return "/auditor/jobs";
-    if (role === "ProjectManager") return "/project-manager/projects";
-    return roleRoutes[role] || "/vendor/jobs";
-  };
+  const getNotificationTargetRoute = (note?: any) =>
+    resolveNotificationTarget(note, user?.userRoleName || "", user);
 
-  const handleNotificationClick = async (note) => {
-    if (!note?.isRead) {
+  const handleNotificationClick = async (note: any) => {
+    const target = getNotificationTargetRoute(note);
+
+    setMobileNotificationOpen(false);
+    setOpen(false);
+
+    if (note?.id && !note?.isRead) {
+      setNotification((prev: any[]) =>
+        prev.map((item) =>
+          item?.id === note.id ? { ...item, isRead: true } : item,
+        ),
+      );
       try {
-        const res = await apiService.MarkNotificationRead(note.id);
-
-        if (res?.isSuccess) {
-          setMobileNotificationOpen(false);
-          setOpen(false);
-
-          navigate(getNotificationTargetRoute(), {
-            state: { jobId: note?.jobId ? note?.jobId : note.referenceId },
-          });
-        }
+        await apiService.MarkNotificationRead(note.id);
       } catch (error) {
-        console.error("Read failed");
+        console.error("Failed to mark notification as read:", error);
       }
-    } else {
-      setMobileNotificationOpen(false);
-      setOpen(false);
-
-      navigate(getNotificationTargetRoute(), {
-        state: { jobId: note?.jobId ? note?.jobId : note.referenceId },
-      });
     }
+
+    navigate(target.path, {
+      state: target.state,
+    });
   };
 
   useEffect(() => {
@@ -159,7 +145,7 @@ const Header = ({
     const targetPath =
       role === "SuperAdmin" || role === "TenantAdmin"
         ? "/admin/global-search"
-        : getNotificationTargetRoute();
+        : getNotificationTargetRoute().path;
 
     navigate(targetPath, {
       state: {

@@ -509,3 +509,97 @@ main.overflow-x-hidden {
   }
 }
 
+/* Global Leaflet Map Containment: keep map panes/controls below Sidebar, Header & Modals */
+.leaflet-container {
+  isolation: isolate !important;
+  z-index: 0 !important;
+}
+
+.leaflet-control-geosearch.leaflet-geosearch-bar {
+  max-width: calc(100vw - 5.25rem) !important;
+}
+
+.leaflet-control-geosearch.leaflet-geosearch-bar form {
+  border-radius: 12px !important;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12) !important;
+}
+
+.leaflet-control-geosearch.leaflet-geosearch-bar form input {
+  height: 36px !important;
+  font-size: 13px !important;
+  color: #0f172a !important;
+}
+
+/* Modern Desktop Calendar (.rbc-*) styling */
+.rbc-calendar {
+  font-family: inherit;
+}
+
+.rbc-month-view,
+.rbc-time-view,
+.rbc-agenda-view table.rbc-agenda-table {
+  border-radius: 14px !important;
+  border-color: #e5e7eb !important;
+  overflow: hidden;
+}
+
+.dark .rbc-month-view,
+.dark .rbc-time-view,
+.dark .rbc-agenda-view table.rbc-agenda-table {
+  border-color: #374151 !important;
+}
+
+.rbc-header {
+  padding: 8px 6px !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #6b7280 !important;
+  border-color: #e5e7eb !important;
+  background-color: #f9fafb;
+}
+
+.dark .rbc-header {
+  color: #9ca3af !important;
+  border-color: #374151 !important;
+  background-color: #1f2937;
+}
+
+.rbc-day-bg + .rbc-day-bg,
+.rbc-month-row + .rbc-month-row {
+  border-color: #f1f5f9 !important;
+}
+
+.dark .rbc-day-bg + .rbc-day-bg,
+.dark .rbc-month-row + .rbc-month-row {
+  border-color: #374151 !important;
+}
+
+.rbc-off-range-bg {
+  background-color: #f8fafc !important;
+}
+
+.dark .rbc-off-range-bg {
+  background-color: #111827 !important;
+}
+
+.rbc-today {
+  background-color: rgba(59, 130, 246, 0.08) !important;
+}
+
+.rbc-date-cell {
+  padding: 4px 8px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+}
+
+.rbc-show-more {
+  color: #2563eb !important;
+  font-weight: 600 !important;
+  font-size: 11.5px !important;
+}
+
+
+

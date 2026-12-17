@@ -59,7 +59,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
  <>
   {/* ================= MOBILE OVERLAY ================= */}
   {sidebarOpen && (
-    <div className="fixed inset-0 z-40 lg:hidden">
+    <div className="fixed inset-0 z-[60] lg:hidden">
       <div
         className="absolute inset-0 bg-black/50 backdrop-blur-sm transition-opacity duration-300"
         onClick={() => setSidebarOpen(false)}
@@ -70,7 +70,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
   {/* ================= SIDEBAR ================= */}
   <aside
     className={`
-      fixed inset-y-0 left-0 z-50
+      fixed inset-y-0 left-0 z-[70] lg:z-40
       w-[84%] max-w-[320px]
       lg:w-72
       flex flex-col

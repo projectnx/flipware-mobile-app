@@ -1,12 +1,12 @@
 import { useState, useEffect } from "react";
 import moment from "moment";
-import { Calendar, dateFnsLocalizer } from "react-big-calendar";
+import { dateFnsLocalizer } from "react-big-calendar";
+import MobileScheduleCalendar from "../ui/MobileScheduleCalendar";
 import format from "date-fns/format";
 import parse from "date-fns/parse";
 import startOfWeek from "date-fns/startOfWeek";
 import getDay from "date-fns/getDay";
 import enUS from "date-fns/locale/en-US";
-import "react-big-calendar/lib/css/react-big-calendar.css";
 import {
   Plus,
   Trash2,
@@ -1016,83 +1016,18 @@ export default function ScheduleJobDashboard() {
             {loading ? (
               <CalendarSkeleton />
             ) : (
-              <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
-                <div className="overflow-x-auto">
-                  <div className="rounded-2xl border border-gray-200 dark:border-gray-700 overflow-hidden min-w-[580px] md:min-w-0">
-                    <Calendar
-                      localizer={localizer}
-                      events={jobs.map((job) => ({
-                        ...job,
-                        title: `${job.title}`,
-                      }))}
-                      startAccessor="start"
-                      endAccessor="end"
-                      style={{ height: 520 }}
-                      className="
-                    rounded-lg text-gray-900 dark:text-white
-                    dark:[&_.rbc-toolbar]:bg-gray-900
-                    dark:[&_.rbc-toolbar]:text-white
-                    dark:[&_.rbc-time-view]:bg-gray-900
-                    dark:[&_.rbc-month-view]:bg-gray-900
-                    dark:[&_.rbc-day-bg]:bg-gray-800
-                  "
-                      selectable
-                      onSelectEvent={(event) => handleEventClick(event)}
-                      onSelectSlot={(slotInfo) => handleSlotSelect(slotInfo)}
-                      eventPropGetter={(event) => {
-                        let bgColor = "#6b7280";
-                        switch (event.statusId || event.status) {
-                          case 1:
-                            bgColor = "#fbbf24";
-                            break;
-                          case 2:
-                            bgColor = "#10b981";
-                            break;
-                          case 3:
-                            bgColor = "#ef4444";
-                            break;
-                          case 4:
-                            bgColor = "#3b82f6";
-                            break;
-                          case 5:
-                            bgColor = "#f59e0b";
-                            break;
-                          case 6:
-                            bgColor = "#22c55e";
-                            break;
-                          case 7:
-                            bgColor = "#9ca3af";
-                            break;
-                          case 8:
-                            bgColor = "#6366f1";
-                            break;
-                          case 9:
-                            bgColor = "#000000";
-                            break;
-                          default:
-                            bgColor = "#6b7280";
-                        }
-
-                        return {
-                          style: {
-                            backgroundColor: bgColor,
-                            color: "white",
-                            borderRadius: "14px",
-                            padding: "4px 8px",
-                            border: "none",
-                            boxShadow: "0 1px 3px rgba(0,0,0,0.2)",
-                            fontSize: "13px",
-                            fontWeight: 500,
-                            lineHeight: 1.3,
-                            overflow: "hidden",
-                            textOverflow: "ellipsis",
-                            whiteSpace: "nowrap",
-                          },
-                        };
-                      }}
-                    />
-                  </div>
-                </div>
+              <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden p-2 sm:p-0">
+                <MobileScheduleCalendar
+                  localizer={localizer}
+                  events={jobs.map((job) => ({
+                    ...job,
+                    title: `${job.title}`,
+                  }))}
+                  height={520}
+                  selectable
+                  onSelectEvent={(event) => handleEventClick(event)}
+                  onSelectSlot={(slotInfo) => handleSlotSelect(slotInfo)}
+                />
               </div>
             )}
           </>

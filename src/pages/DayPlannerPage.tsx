@@ -904,13 +904,26 @@ export const DayPlannerPage: React.FC<DayPlannerPageProps> = ({
   const [routeLoading, setRouteLoading] = useState<boolean>(false);
   const [focusCoords, setFocusCoords] = useState<[number, number] | null>(null);
   const [isItineraryOpen, setIsItineraryOpen] = useState<boolean>(true);
-  const [isDirectionsOpen, setIsDirectionsOpen] = useState<boolean>(() =>
-    typeof window !== "undefined" ? window.innerWidth >= 640 : true
+  const [isDirectionsOpen, setIsDirectionsOpen] = useState<boolean>(true);
+  const [isDirectionsMinimized, setIsDirectionsMinimized] = useState<boolean>(() =>
+    typeof window !== "undefined" ? window.innerWidth < 640 : false
   );
-  const [isDirectionsMinimized, setIsDirectionsMinimized] = useState<boolean>(false);
+  const [isMobileViewport, setIsMobileViewport] = useState<boolean>(() =>
+    typeof window !== "undefined" ? window.innerWidth < 640 : false
+  );
   const lastRouteKeyRef = useRef<string>("");
   const mapInstanceRef = useRef<L.Map | null>(null);
+  const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const [isPreparingPrint, setIsPreparingPrint] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const mql = window.matchMedia("(max-width: 639px)");
+    const onChange = (e: MediaQueryListEvent) => setIsMobileViewport(e.matches);
+    setIsMobileViewport(mql.matches);
+    mql.addEventListener("change", onChange);
+    return () => mql.removeEventListener("change", onChange);
+  }, []);
 
   // Active Route Jobs: the subset of orderedJobs that are currently checked
   const activeRouteJobs = useMemo(() => {
@@ -960,6 +973,10 @@ export const DayPlannerPage: React.FC<DayPlannerPageProps> = ({
     setFocusJobId(job.id);
     setFocusCoords([lat, lng]);
 
+    if (isMobileViewport) {
+      mapContainerRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
     // Open popup immediately
     const marker = markerRefs.current[job.id];
     if (marker) {
@@ -973,7 +990,7 @@ export const DayPlannerPage: React.FC<DayPlannerPageProps> = ({
     setTimeout(() => {
       markerRefs.current[job.id]?.openPopup();
     }, 850);
-  }, []);
+  }, [isMobileViewport]);
 
   // Check if a job is completed or rated
   const isCompletedJob = useCallback((job: any): boolean => {
@@ -2420,6 +2437,518 @@ export const DayPlannerPage: React.FC<DayPlannerPageProps> = ({
     }
   };
 
+  const renderDirectionsPanel = (mode: "floating" | "sheet") => {
+    const isSheet = mode === "sheet";
+    const wrapperClass = isSheet
+      ? "border-t border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-900 no-print"
+      : "absolute top-3 right-3 z-[999] no-print";
+
+    return (
+      <div className={wrapperClass}>
+        {!isDirectionsOpen ? (
+          <div className={isSheet ? "p-3 flex items-center justify-between gap-2" : ""}>
+            <button
+              type="button"
+              onClick={() => {
+                setIsDirectionsOpen(true);
+                setIsDirectionsMinimized(false);
+              }}
+              className={
+                isSheet
+                  ? "flex-1 h-11 px-3.5 bg-blue-50 dark:bg-slate-800 text-blue-700 dark:text-blue-300 font-bold text-xs rounded-xl border border-blue-200 dark:border-slate-700 flex items-center justify-center gap-2 active:scale-[0.99] transition-all cursor-pointer"
+                  : "px-3 py-2 bg-white dark:bg-gray-800 text-blue-600 dark:text-blue-400 font-bold text-xs rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 flex items-center gap-1.5 hover:bg-gray-50 transition-all cursor-pointer"
+              }
+              title="Open Route & Directions Panel"
+            >
+              <Car className="w-4 h-4 shrink-0" />
+              <span className="truncate">
+                Route & Directions ({validMapJobs.length} Stops
+                {unmappedJobs.length > 0 ? ` • ${unmappedJobs.length} Unmapped` : ""})
+              </span>
+            </button>
+            {isSheet && googleMapsMultiStopUrl && (
+              <a
+                href={googleMapsMultiStopUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="h-11 px-3.5 bg-blue-600 text-white rounded-xl font-bold text-xs flex items-center gap-1.5 shrink-0 shadow-sm active:scale-[0.98]"
+              >
+                <Navigation className="w-3.5 h-3.5" />
+                <span>Maps</span>
+              </a>
+            )}
+          </div>
+        ) : isDirectionsMinimized ? (
+          <div
+            className={
+              isSheet
+                ? "px-3.5 py-2.5 flex flex-col gap-2"
+                : "bg-white/95 dark:bg-gray-800/95 backdrop-blur-md border border-gray-200 dark:border-gray-700 shadow-xl rounded-xl px-3 py-2 flex items-center gap-2 text-xs"
+            }
+          >
+            {isSheet && (
+              <div
+                onClick={() => setIsDirectionsMinimized(false)}
+                className="mx-auto h-1 w-10 rounded-full bg-gray-300 dark:bg-slate-600 cursor-pointer"
+              />
+            )}
+            <div className="flex items-center justify-between gap-2 text-xs w-full">
+              <div
+                onClick={() => setIsDirectionsMinimized(false)}
+                className="flex items-center gap-2 min-w-0 flex-1 cursor-pointer"
+              >
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400">
+                  <Car className="w-4 h-4" />
+                </div>
+                <div className="min-w-0">
+                  <div className="font-bold text-gray-800 dark:text-gray-100 truncate">
+                    {routeSummary
+                      ? `${routeSummary.totalDistanceKm} km • ~${formatDuration(routeSummary.totalDurationMin)}`
+                      : "Route & Directions"}
+                  </div>
+                  <div className="text-[10px] text-gray-500 dark:text-gray-400 truncate">
+                    {validMapJobs.length} mapped stop{validMapJobs.length === 1 ? "" : "s"}
+                    {unmappedJobs.length > 0 ? ` • ${unmappedJobs.length} unmapped` : ""}
+                  </div>
+                </div>
+              </div>
+              <div className="flex items-center gap-1.5 shrink-0">
+                {isSheet && googleMapsMultiStopUrl && (
+                  <a
+                    href={googleMapsMultiStopUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-2.5 py-1.5 bg-blue-600 text-white rounded-lg font-bold text-[11px] flex items-center gap-1"
+                  >
+                    <Navigation className="w-3 h-3" />
+                    <span>Maps</span>
+                  </a>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setIsDirectionsMinimized(false)}
+                  className="px-2.5 py-1.5 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 font-semibold text-xs cursor-pointer"
+                  title="Expand Directions"
+                >
+                  Expand
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsDirectionsOpen(false)}
+                  className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 p-1 cursor-pointer"
+                  title="Close"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div
+            className={
+              isSheet
+                ? "w-full bg-white dark:bg-slate-900 overflow-hidden text-xs"
+                : "w-[calc(100vw-2.5rem)] max-w-[330px] sm:w-88 bg-white/95 dark:bg-gray-800/95 backdrop-blur-md rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-700 overflow-hidden text-xs animate-in fade-in zoom-in-95 duration-150"
+            }
+          >
+            {/* Panel Header */}
+            <div className="p-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white flex items-center justify-between">
+              <div className="flex items-center gap-1.5 font-bold text-sm">
+                <Car className="w-4 h-4" />
+                <span>Route & Directions</span>
+              </div>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => setIsDirectionsMinimized(true)}
+                  className="p-1.5 text-white/90 hover:text-white rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
+                  title="Minimize panel"
+                >
+                  <ChevronDown className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsDirectionsOpen(false)}
+                  className="p-1.5 text-white/90 hover:text-white rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
+                  title="Close panel"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* Inputs Section (Google Maps style From / To) */}
+            <div className="p-3 space-y-2 border-b border-gray-100 dark:border-gray-700">
+              {/* Origin (A) */}
+              <div className="relative" ref={searchDropdownRef}>
+                <div className="flex items-center gap-2 bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-xl px-2.5 py-2 focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500 transition-all">
+                  <span className="w-2.5 h-2.5 rounded-full bg-blue-600 flex-shrink-0" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => handleSearchInputChange(e.target.value)}
+                    onFocus={() => {
+                      if (searchQuery.trim().length >= 2) setIsSearchOpen(true);
+                    }}
+                    placeholder={technicianAddress || "Enter starting location..."}
+                    className="text-xs bg-transparent text-gray-800 dark:text-gray-100 placeholder-gray-500 flex-1 min-w-0 focus:outline-none font-medium truncate"
+                  />
+                  {searchLoading && (
+                    <RefreshCw className="w-3.5 h-3.5 text-blue-600 animate-spin flex-shrink-0" />
+                  )}
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearchQuery("");
+                        setSearchResults([]);
+                        setIsSearchOpen(false);
+                      }}
+                      className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 p-1 cursor-pointer"
+                      title="Clear"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={handleUseCurrentGPS}
+                    className="p-1 text-blue-600 hover:text-blue-800 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/40 rounded transition-colors cursor-pointer flex-shrink-0"
+                    title="Use current GPS location"
+                  >
+                    <Locate className="w-4 h-4" />
+                  </button>
+                </div>
+
+                {/* Search Dropdown */}
+                {isSearchOpen && searchResults.length > 0 && (
+                  <div className="absolute left-0 top-full mt-1 w-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-2xl z-[1500] max-h-48 overflow-y-auto divide-y divide-gray-100 dark:divide-gray-700/80 animate-in fade-in zoom-in-95 duration-150">
+                    {searchResults.map((item, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => handleSelectSearchResult(item)}
+                        className="w-full text-left p-2.5 hover:bg-blue-50 dark:hover:bg-blue-950/60 flex items-start gap-2 transition-colors cursor-pointer group"
+                      >
+                        <MapPin className="w-3.5 h-3.5 text-blue-600 flex-shrink-0 mt-0.5" />
+                        <div className="flex-1 min-w-0">
+                          <div className="font-semibold text-xs text-gray-800 dark:text-gray-100 truncate group-hover:text-blue-600">
+                            {item.name || item.display_name.split(",")[0]}
+                          </div>
+                          <div className="text-[10px] text-gray-500 dark:text-gray-400 truncate">
+                            {item.display_name}
+                          </div>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Destination (B) */}
+              <div className="flex items-center gap-2 bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl px-2.5 py-2 text-xs text-gray-700 dark:text-gray-200">
+                <span className="w-2.5 h-2.5 rounded-full bg-rose-500 flex-shrink-0" />
+                <span className="truncate font-medium flex-1">
+                  {activeRouteJobs.length} of {orderedJobs.length} Stops Routed
+                </span>
+                <span className="text-[10px] font-bold text-gray-500 dark:text-gray-400 bg-gray-200/80 dark:bg-gray-700 px-1.5 py-0.5 rounded">
+                  {checkedJobIds.length}/{orderedJobs.length} Active
+                </span>
+              </div>
+            </div>
+
+            {/* FIELD AGENT LIVE STATUS & REAL-TIME SNAPSHOT */}
+            {(fieldAgentId || agentLiveState) && (
+              <div className="mx-3 mt-2 mb-1 p-2.5 bg-gradient-to-r from-blue-50/90 to-indigo-50/90 dark:from-slate-900/90 dark:to-blue-950/70 border border-blue-200 dark:border-blue-800/60 rounded-xl shadow-2xs text-xs space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-1.5 font-bold text-blue-900 dark:text-blue-200 truncate">
+                    <User className="w-3.5 h-3.5 text-blue-600 flex-shrink-0" />
+                    <span className="truncate">
+                      {agentLiveState?.agentName || (fieldAgentId ? `Agent #${fieldAgentId}` : "Technician Base")}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1 flex-shrink-0">
+                    {agentLiveState?.locationIsStale !== undefined ? (
+                      agentLiveState.locationIsStale ? (
+                        <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-100 text-amber-800 border border-amber-300">
+                          ⚠️ Stale (&gt;10m)
+                        </span>
+                      ) : (
+                        <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 flex items-center gap-1">
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                          Live GPS
+                        </span>
+                      )
+                    ) : null}
+                    <button
+                      type="button"
+                      onClick={() => fieldAgentId && fetchAgentLiveState(fieldAgentId)}
+                      disabled={agentLiveLoading}
+                      className="p-0.5 text-blue-600 hover:text-blue-800 dark:text-blue-400 hover:bg-blue-100/50 rounded transition-colors cursor-pointer"
+                      title="Refresh Agent Live State"
+                    >
+                      <RefreshCw className={`w-3 h-3 ${agentLiveLoading ? "animate-spin" : ""}`} />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="text-[11px] space-y-0.5 text-gray-700 dark:text-gray-300">
+                  {agentLiveState?.locationAtUtc && (
+                    <div className="flex items-center justify-between text-[10px] text-gray-500 dark:text-gray-400">
+                      <span>Last GPS:</span>
+                      <span>{new Date(agentLiveState.locationAtUtc).toLocaleTimeString()}</span>
+                    </div>
+                  )}
+
+                  {agentLiveState?.straightLineDistanceKm != null && (
+                    <div className="flex items-center justify-between">
+                      <span className="text-gray-500 dark:text-gray-400" title="Straight-line distance and ETA estimated by Day Planner API">
+                        Straight-Line ({agentLiveState?.etaMethod || "Estimate"}):
+                      </span>
+                      <span className="font-semibold text-blue-700 dark:text-blue-300">
+                        {Number(agentLiveState.straightLineDistanceKm).toFixed(1)} km
+                        {agentLiveState.estimatedArrivalUtc && (
+                          <span className="ml-1 text-[10px] text-gray-500">
+                            (~{new Date(agentLiveState.estimatedArrivalUtc).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })})
+                          </span>
+                        )}
+                      </span>
+                    </div>
+                  )}
+
+                  {agentLiveState?.nextStop && (
+                    <div className="flex items-center justify-between pt-0.5 border-t border-blue-100 dark:border-blue-900/40">
+                      <span className="text-gray-500 dark:text-gray-400">Next Destination:</span>
+                      <span className="font-bold text-gray-800 dark:text-gray-200 truncate max-w-[150px]">
+                        {agentLiveState.nextStop.title || `#${agentLiveState.nextStop.jobNumber || agentLiveState.nextStop.id}`}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Route Stats (Distance & Duration) */}
+            {routeSummary && (
+              <div className="px-3 py-2 bg-blue-50/60 dark:bg-blue-950/40 border-b border-gray-100 dark:border-gray-700 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span className="text-base font-black text-blue-700 dark:text-blue-300">
+                    {routeSummary.totalDistanceKm} km
+                  </span>
+                  <span className="text-xs text-gray-400">•</span>
+                  <span className="text-xs font-bold text-emerald-700 dark:text-emerald-300">
+                    ~{formatDuration(routeSummary.totalDurationMin)}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsItineraryOpen(!isItineraryOpen)}
+                  className="text-[11px] font-semibold text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-0.5 cursor-pointer"
+                >
+                  <span>{isItineraryOpen ? "Hide Stops" : "Show Stops"}</span>
+                  {isItineraryOpen ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+                </button>
+              </div>
+            )}
+
+            {/* Stops List */}
+            {isItineraryOpen && orderedJobs.length > 0 && (
+              <div className="flex flex-col">
+                <div className="px-3 py-1.5 bg-gray-50/90 dark:bg-gray-800/90 border-b border-gray-100 dark:border-gray-700/80 flex items-center justify-between text-xs">
+                  <label className="flex items-center gap-2 cursor-pointer font-medium text-gray-700 dark:text-gray-300 select-none">
+                    <input
+                      type="checkbox"
+                      checked={orderedJobs.length > 0 && checkedJobIds.length === orderedJobs.length}
+                      ref={(input) => {
+                        if (input) {
+                          input.indeterminate =
+                            checkedJobIds.length > 0 && checkedJobIds.length < orderedJobs.length;
+                        }
+                      }}
+                      onChange={(e) => {
+                        if (e.target.checked) {
+                          handleSelectAllRoutes();
+                        } else {
+                          handleDeselectAllRoutes();
+                        }
+                      }}
+                      className="w-3.5 h-3.5 rounded text-blue-600 focus:ring-blue-500 border-gray-300 dark:border-gray-600 cursor-pointer accent-blue-600"
+                    />
+                    <span className="text-[11px] font-bold text-gray-700 dark:text-gray-300">
+                      {checkedJobIds.length === orderedJobs.length
+                        ? "All Routes Selected"
+                        : checkedJobIds.length === 0
+                          ? "No Routes Selected"
+                          : `${checkedJobIds.length} of ${orderedJobs.length} Selected`}
+                    </span>
+                  </label>
+
+                  <div className="flex items-center gap-1.5 text-[10px]">
+                    <button
+                      type="button"
+                      onClick={handleSelectAllRoutes}
+                      className="font-bold text-blue-600 dark:text-blue-400 hover:underline px-1.5 py-0.5 rounded hover:bg-blue-50 dark:hover:bg-blue-950/40 cursor-pointer"
+                    >
+                      Select All
+                    </button>
+                    <span className="text-gray-300 dark:text-gray-600">|</span>
+                    <button
+                      type="button"
+                      onClick={handleDeselectAllRoutes}
+                      className="font-semibold text-gray-500 dark:text-gray-400 hover:underline px-1.5 py-0.5 rounded hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer"
+                    >
+                      Clear
+                    </button>
+                  </div>
+                </div>
+
+                <div className="max-h-56 overflow-y-auto divide-y divide-gray-100 dark:divide-gray-700/60 custom-scrollbar">
+                  {orderedJobs.map((j) => {
+                    const isChecked = checkedJobIds.includes(j.id);
+                    const stopNum = stopIndexByJobId[j.id];
+                    const leg = routeLegs.find((l) => l.targetJob?.id === j.id);
+                    const distInfo = leg
+                      ? { dist: leg.distanceText, dur: leg.durationText }
+                      : jobDistances[j.id]
+                        ? { dist: jobDistances[j.id].distanceText, dur: jobDistances[j.id].durationText }
+                        : null;
+
+                    return (
+                      <div
+                        key={j.id}
+                        onClick={() => handleOpenJobOnMap(j)}
+                        className={`w-full text-left p-2.5 hover:bg-blue-50/80 dark:hover:bg-gray-700/70 flex items-center justify-between gap-2 transition-colors cursor-pointer group ${
+                          !isChecked ? "opacity-60 bg-gray-50/50 dark:bg-gray-900/30" : ""
+                        }`}
+                        title="Click to view this job's model & details on the map"
+                      >
+                        <div className="flex items-center gap-2 flex-1 min-w-0">
+                          <input
+                            type="checkbox"
+                            checked={isChecked}
+                            onChange={() => handleToggleJobRoute(j.id)}
+                            onClick={(e) => e.stopPropagation()}
+                            title={isChecked ? "Uncheck to hide this route & marker" : "Check to include in route"}
+                            className="w-4 h-4 rounded text-blue-600 focus:ring-blue-500 border-gray-300 dark:border-gray-600 cursor-pointer accent-blue-600 flex-shrink-0"
+                          />
+
+                          {isChecked && stopNum ? (
+                            isCompletedJob(j) ? (
+                              <span className="w-5 h-5 rounded-full bg-slate-500 text-white flex items-center justify-center font-black text-[9px] flex-shrink-0 shadow-xs" title="Completed Stop (Gray Pin on Map)">
+                                {stopNum}✓
+                              </span>
+                            ) : (
+                              <span className="w-5 h-5 rounded-full bg-blue-600 group-hover:bg-blue-700 text-white flex items-center justify-center font-black text-[10px] flex-shrink-0 shadow-xs transition-colors">
+                                {stopNum}
+                              </span>
+                            )
+                          ) : (
+                            <span className="w-5 h-5 rounded-full bg-gray-200 dark:bg-gray-700 text-gray-400 dark:text-gray-500 flex items-center justify-center font-bold text-[10px] flex-shrink-0">
+                              —
+                            </span>
+                          )}
+
+                          <div className="flex-1 min-w-0">
+                            <div className="font-bold text-xs text-gray-800 dark:text-gray-100 truncate group-hover:text-blue-600 dark:group-hover:text-blue-400 flex items-center gap-1.5">
+                              <span className={`truncate ${!isChecked ? "line-through text-gray-400 dark:text-gray-500" : ""}`}>
+                                {j.title || `Job #${j.jobNumber || j.id}`}
+                              </span>
+                              {isCompletedJob(j) && j.averageRating != null && (
+                                <span className="inline-flex items-center gap-0.5 text-[9px] font-bold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 px-1.5 py-0.2 rounded border border-amber-200 dark:border-amber-800 flex-shrink-0">
+                                  <Star className="w-2.5 h-2.5 fill-amber-400 text-amber-500" />
+                                  <span>{Number(j.averageRating).toFixed(1)}</span>
+                                </span>
+                              )}
+                            </div>
+                            <div className="text-[10px] text-gray-500 dark:text-gray-400 flex items-center gap-1.5 truncate mt-0.5">
+                              {distInfo && (
+                                <span className={`font-bold flex-shrink-0 ${isChecked ? "text-blue-600 dark:text-blue-400" : "text-gray-400 dark:text-gray-500"}`}>
+                                  {distInfo.dist} • {distInfo.dur}
+                                </span>
+                              )}
+                              {j.location && (
+                                <>
+                                  <span className="text-gray-300 dark:text-gray-600 flex-shrink-0">•</span>
+                                  <span className="truncate text-gray-500 dark:text-gray-400">
+                                    {j.location}
+                                  </span>
+                                </>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-1 flex-shrink-0">
+                          <button
+                            type="button"
+                            onClick={(e) => handleSoloJobRoute(j.id, e)}
+                            title="Show ONLY this job's route (isolate single route)"
+                            className="text-[9px] font-bold text-gray-600 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/50 px-1.5 py-0.5 rounded border border-gray-200 dark:border-gray-700 transition-colors cursor-pointer"
+                          >
+                            Only
+                          </button>
+                          <span className="text-[10px] font-bold text-blue-600 dark:text-blue-300 group-hover:text-white group-hover:bg-blue-600 bg-blue-50 dark:bg-blue-900/40 px-2 py-0.5 rounded-full border border-blue-200 dark:border-blue-700/70 transition-colors">
+                            View ➔
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* UNMAPPED JOBS */}
+            {unmappedJobs.length > 0 && (
+              <div className="border-t border-amber-200 dark:border-amber-900/60 bg-amber-50/70 dark:bg-amber-950/30 p-2.5">
+                <div className="flex items-center justify-between mb-1.5">
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-amber-800 dark:text-amber-300">
+                    <AlertTriangle className="w-3.5 h-3.5 text-amber-600 flex-shrink-0" />
+                    <span>Unmapped Jobs ({unmappedJobs.length})</span>
+                  </div>
+                  <span className="text-[10px] text-amber-600 dark:text-amber-400 font-medium">No GPS coordinates</span>
+                </div>
+                <div className="space-y-1 max-h-36 overflow-y-auto custom-scrollbar">
+                  {unmappedJobs.map((j) => (
+                    <div
+                      key={j.id}
+                      onClick={() => setSelectedDetailJob(j)}
+                      className="p-1.5 bg-white dark:bg-gray-800 border border-amber-200 dark:border-amber-800/60 rounded-lg text-xs cursor-pointer hover:border-amber-400 hover:bg-amber-50/40 dark:hover:bg-amber-950/40 transition-all flex items-center justify-between shadow-2xs"
+                      title="Click to view details of unmapped job"
+                    >
+                      <div className="truncate pr-2">
+                        <span className="font-bold text-gray-800 dark:text-gray-200">#{j.jobNumber || j.id}</span>{" "}
+                        <span className="text-gray-600 dark:text-gray-400 truncate">{j.title || j.workOrderTitle || "No Title"}</span>
+                      </div>
+                      <span className="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 flex-shrink-0">
+                        {j.statusName || "Pending"}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Action Button: Google Maps Navigation */}
+            {googleMapsMultiStopUrl && (
+              <div className="p-2.5 bg-gray-50 dark:bg-gray-900 border-t border-gray-100 dark:border-gray-700">
+                <a
+                  href={googleMapsMultiStopUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full py-2.5 sm:py-2 px-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold flex items-center justify-center gap-2 transition-all shadow-md text-xs cursor-pointer"
+                >
+                  <Navigation className="w-3.5 h-3.5" />
+                  <span>Navigate in Google Maps</span>
+                </a>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  };
+
   return (
     <div className="space-y-4 pb-24 lg:pb-8">
 
@@ -2780,9 +3309,10 @@ export const DayPlannerPage: React.FC<DayPlannerPageProps> = ({
 
             {/* BODY: EXPANDED MAP CONTAINER FOR CLEAR JOB & ROUTE VISIBILITY */}
             <div
-              className={`day-planner-map-container relative w-full ${isPreparingPrint
+              ref={mapContainerRef}
+              className={`day-planner-map-container relative z-0 isolate overflow-hidden w-full ${isPreparingPrint
                 ? "max-w-[1020px] mx-auto h-[480px]"
-                : "h-[440px] sm:h-[620px] md:h-[760px] lg:h-[850px]"
+                : "h-[46dvh] min-h-[320px] max-h-[440px] sm:max-h-none sm:h-[620px] md:h-[760px] lg:h-[850px]"
                 }`}
             >
               <MapContainer
@@ -2842,7 +3372,7 @@ export const DayPlannerPage: React.FC<DayPlannerPageProps> = ({
                     }}
                   >
                     <Popup className="custom-technician-popup">
-                      <div className="w-[260px] p-1.5 text-xs">
+                      <div className="w-[min(250px,calc(100vw-5rem))] sm:w-[260px] p-1.5 text-xs">
                         {/* Header: Name & Live GPS status */}
                         <div className="flex items-center justify-between pb-1.5 mb-1.5 border-b border-gray-200 dark:border-gray-700">
                           <div className="font-bold text-sm text-blue-700 dark:text-blue-400 flex items-center gap-1.5 truncate">
@@ -3016,7 +3546,7 @@ export const DayPlannerPage: React.FC<DayPlannerPageProps> = ({
                       }
                     >
                       <Popup className="custom-day-planner-popup">
-                        <div className="w-[280px] text-sm font-medium text-gray-800 dark:text-gray-100">
+                        <div className="w-[min(265px,calc(100vw-5rem))] sm:w-[280px] text-sm font-medium text-gray-800 dark:text-gray-100">
                           {/* HEADER */}
                           <div className="mb-2">
                             <h3 className="font-bold text-gray-900 dark:text-white text-base leading-tight">
@@ -3273,456 +3803,16 @@ export const DayPlannerPage: React.FC<DayPlannerPageProps> = ({
                 </div>
               )}
 
-              {/* 🗺️ GOOGLE MAPS STYLE DIRECTIONS PANEL (Top-Right Floating - Images 1 & 2) */}
-              {(validMapJobs.length > 0 || unmappedJobs.length > 0) && (
-                <div className="absolute top-3 right-3 z-[999] no-print">
-                  {!isDirectionsOpen ? (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setIsDirectionsOpen(true);
-                        setIsDirectionsMinimized(false);
-                      }}
-                      className="px-3 py-2 bg-white dark:bg-gray-800 text-blue-600 dark:text-blue-400 font-bold text-xs rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 flex items-center gap-1.5 hover:bg-gray-50 transition-all cursor-pointer"
-                      title="Open Route & Directions Panel"
-                    >
-                      <Car className="w-4 h-4" />
-                      <span>
-                        Directions ({validMapJobs.length} Stops
-                        {unmappedJobs.length > 0 ? ` • ${unmappedJobs.length} Unmapped` : ""})
-                      </span>
-                    </button>
-                  ) : isDirectionsMinimized ? (
-                    <div className="bg-white/95 dark:bg-gray-800/95 backdrop-blur-md border border-gray-200 dark:border-gray-700 shadow-xl rounded-xl px-3 py-2 flex items-center gap-2 text-xs">
-                      <Car className="w-4 h-4 text-blue-600 flex-shrink-0" />
-                      <span className="font-bold text-gray-800 dark:text-gray-100">
-                        {routeSummary ? `${routeSummary.totalDistanceKm} km • ~${formatDuration(routeSummary.totalDurationMin)}` : "Route"}
-                      </span>
-                      <span className="text-[10px] text-gray-500">({validMapJobs.length} stops)</span>
-                      <button
-                        type="button"
-                        onClick={() => setIsDirectionsMinimized(false)}
-                        className="ml-1 text-blue-600 hover:text-blue-800 dark:text-blue-400 font-semibold text-xs cursor-pointer"
-                        title="Expand Directions"
-                      >
-                        Expand
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setIsDirectionsOpen(false)}
-                        className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 p-0.5 cursor-pointer ml-0.5"
-                        title="Close"
-                      >
-                        <X className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="w-[calc(100vw-2.5rem)] max-w-[330px] sm:w-88 bg-white/95 dark:bg-gray-800/95 backdrop-blur-md rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-700 overflow-hidden text-xs animate-in fade-in zoom-in-95 duration-150">
-                      {/* Panel Header */}
-                      <div className="p-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white flex items-center justify-between">
-                        <div className="flex items-center gap-1.5 font-bold text-sm">
-                          <Car className="w-4 h-4" />
-                          <span>Route & Directions</span>
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <button
-                            type="button"
-                            onClick={() => setIsDirectionsMinimized(true)}
-                            className="p-1 text-white/80 hover:text-white rounded hover:bg-white/10 transition-colors cursor-pointer"
-                            title="Minimize panel"
-                          >
-                            <ChevronDown className="w-4 h-4" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setIsDirectionsOpen(false)}
-                            className="p-1 text-white/80 hover:text-white rounded hover:bg-white/10 transition-colors cursor-pointer"
-                            title="Close panel"
-                          >
-                            <X className="w-4 h-4" />
-                          </button>
-                        </div>
-                      </div>
-
-                      {/* Inputs Section (Google Maps style From / To) */}
-                      <div className="p-3 space-y-2 border-b border-gray-100 dark:border-gray-700">
-                        {/* Origin (A) */}
-                        <div className="relative" ref={searchDropdownRef}>
-                          <div className="flex items-center gap-2 bg-gray-50 dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg px-2.5 py-1.5 focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500 transition-all">
-                            <span className="w-2.5 h-2.5 rounded-full bg-blue-600 flex-shrink-0" />
-                            <input
-                              type="text"
-                              value={searchQuery}
-                              onChange={(e) => handleSearchInputChange(e.target.value)}
-                              onFocus={() => {
-                                if (searchQuery.trim().length >= 2) setIsSearchOpen(true);
-                              }}
-                              placeholder={technicianAddress || "Enter starting location..."}
-                              className="text-xs bg-transparent text-gray-800 dark:text-gray-100 placeholder-gray-500 flex-1 min-w-0 focus:outline-none font-medium truncate"
-                            />
-                            {searchLoading && (
-                              <RefreshCw className="w-3 h-3 text-blue-600 animate-spin flex-shrink-0" />
-                            )}
-                            {searchQuery && (
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setSearchQuery("");
-                                  setSearchResults([]);
-                                  setIsSearchOpen(false);
-                                }}
-                                className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 p-0.5 cursor-pointer"
-                                title="Clear"
-                              >
-                                <X className="w-3 h-3" />
-                              </button>
-                            )}
-                            {/* GPS Locate Button inside input */}
-                            <button
-                              type="button"
-                              onClick={handleUseCurrentGPS}
-                              className="p-1 text-blue-600 hover:text-blue-800 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/40 rounded transition-colors cursor-pointer flex-shrink-0"
-                              title="Use current GPS location"
-                            >
-                              <Locate className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-
-                          {/* Search Dropdown */}
-                          {isSearchOpen && searchResults.length > 0 && (
-                            <div className="absolute left-0 top-full mt-1 w-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-2xl z-[1500] max-h-48 overflow-y-auto divide-y divide-gray-100 dark:divide-gray-700/80 animate-in fade-in zoom-in-95 duration-150">
-                              {searchResults.map((item, idx) => (
-                                <button
-                                  key={idx}
-                                  type="button"
-                                  onClick={() => handleSelectSearchResult(item)}
-                                  className="w-full text-left p-2 hover:bg-blue-50 dark:hover:bg-blue-950/60 flex items-start gap-2 transition-colors cursor-pointer group"
-                                >
-                                  <MapPin className="w-3.5 h-3.5 text-blue-600 flex-shrink-0 mt-0.5" />
-                                  <div className="flex-1 min-w-0">
-                                    <div className="font-semibold text-xs text-gray-800 dark:text-gray-100 truncate group-hover:text-blue-600">
-                                      {item.name || item.display_name.split(",")[0]}
-                                    </div>
-                                    <div className="text-[10px] text-gray-500 dark:text-gray-400 truncate">
-                                      {item.display_name}
-                                    </div>
-                                  </div>
-                                </button>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-
-                        {/* Destination (B) */}
-                        <div className="flex items-center gap-2 bg-gray-50 dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-gray-700 dark:text-gray-200">
-                          <span className="w-2.5 h-2.5 rounded-full bg-rose-500 flex-shrink-0" />
-                          <span className="truncate font-medium flex-1">
-                            {activeRouteJobs.length} of {orderedJobs.length} Stops Routed
-                          </span>
-                          <span className="text-[10px] font-bold text-gray-500 dark:text-gray-400 bg-gray-200/80 dark:bg-gray-700 px-1.5 py-0.5 rounded">
-                            {checkedJobIds.length}/{orderedJobs.length} Active
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* 📡 FIELD AGENT LIVE STATUS & REAL-TIME SNAPSHOT */}
-                      {(fieldAgentId || agentLiveState) && (
-                        <div className="mx-3 mt-2 mb-1 p-2.5 bg-gradient-to-r from-blue-50/90 to-indigo-50/90 dark:from-slate-900/90 dark:to-blue-950/70 border border-blue-200 dark:border-blue-800/60 rounded-xl shadow-2xs text-xs space-y-1.5">
-                          {/* Live Status Header */}
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-1.5 font-bold text-blue-900 dark:text-blue-200 truncate">
-                              <User className="w-3.5 h-3.5 text-blue-600 flex-shrink-0" />
-                              <span className="truncate">
-                                {agentLiveState?.agentName || (fieldAgentId ? `Agent #${fieldAgentId}` : "Technician Base")}
-                              </span>
-                            </div>
-                            <div className="flex items-center gap-1 flex-shrink-0">
-                              {agentLiveState?.locationIsStale !== undefined ? (
-                                agentLiveState.locationIsStale ? (
-                                  <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-100 text-amber-800 border border-amber-300">
-                                    ⚠️ Stale (&gt;10m)
-                                  </span>
-                                ) : (
-                                  <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 flex items-center gap-1">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                                    Live GPS
-                                  </span>
-                                )
-                              ) : null}
-                              <button
-                                type="button"
-                                onClick={() => fieldAgentId && fetchAgentLiveState(fieldAgentId)}
-                                disabled={agentLiveLoading}
-                                className="p-0.5 text-blue-600 hover:text-blue-800 dark:text-blue-400 hover:bg-blue-100/50 rounded transition-colors cursor-pointer"
-                                title="Refresh Agent Live State"
-                              >
-                                <RefreshCw className={`w-3 h-3 ${agentLiveLoading ? "animate-spin" : ""}`} />
-                              </button>
-                            </div>
-                          </div>
-
-                          {/* Next Stop & ETA Breakdown */}
-                          <div className="text-[11px] space-y-0.5 text-gray-700 dark:text-gray-300">
-                            {agentLiveState?.locationAtUtc && (
-                              <div className="flex items-center justify-between text-[10px] text-gray-500 dark:text-gray-400">
-                                <span>Last GPS:</span>
-                                <span>{new Date(agentLiveState.locationAtUtc).toLocaleTimeString()}</span>
-                              </div>
-                            )}
-
-                            {agentLiveState?.straightLineDistanceKm != null && (
-                              <div className="flex items-center justify-between">
-                                <span className="text-gray-500 dark:text-gray-400" title="Straight-line distance and ETA estimated by Day Planner API">
-                                  Straight-Line ({agentLiveState?.etaMethod || "Estimate"}):
-                                </span>
-                                <span className="font-semibold text-blue-700 dark:text-blue-300">
-                                  {Number(agentLiveState.straightLineDistanceKm).toFixed(1)} km
-                                  {agentLiveState.estimatedArrivalUtc && (
-                                    <span className="ml-1 text-[10px] text-gray-500">
-                                      (~{new Date(agentLiveState.estimatedArrivalUtc).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })})
-                                    </span>
-                                  )}
-                                </span>
-                              </div>
-                            )}
-
-                            {agentLiveState?.nextStop && (
-                              <div className="flex items-center justify-between pt-0.5 border-t border-blue-100 dark:border-blue-900/40">
-                                <span className="text-gray-500 dark:text-gray-400">Next Destination:</span>
-                                <span className="font-bold text-gray-800 dark:text-gray-200 truncate max-w-[150px]">
-                                  {agentLiveState.nextStop.title || `#${agentLiveState.nextStop.jobNumber || agentLiveState.nextStop.id}`}
-                                </span>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Route Stats (Distance & Duration) */}
-                      {routeSummary && (
-                        <div className="px-3 py-2 bg-blue-50/60 dark:bg-blue-950/40 border-b border-gray-100 dark:border-gray-700 flex items-center justify-between">
-                          <div className="flex items-center gap-2">
-                            <span className="text-base font-black text-blue-700 dark:text-blue-300">
-                              {routeSummary.totalDistanceKm} km
-                            </span>
-                            <span className="text-xs text-gray-400">•</span>
-                            <span className="text-xs font-bold text-emerald-700 dark:text-emerald-300">
-                              ~{formatDuration(routeSummary.totalDurationMin)}
-                            </span>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => setIsItineraryOpen(!isItineraryOpen)}
-                            className="text-[11px] font-semibold text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-0.5 cursor-pointer"
-                          >
-                            <span>{isItineraryOpen ? "Hide Stops" : "Show Stops"}</span>
-                            {isItineraryOpen ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
-                          </button>
-                        </div>
-                      )}
-
-                      {/* Stops List (Leaflet Routing Machine style) */}
-                      {isItineraryOpen && orderedJobs.length > 0 && (
-                        <div className="flex flex-col">
-                          {/* Master Select All / Deselect All Bar */}
-                          <div className="px-3 py-1.5 bg-gray-50/90 dark:bg-gray-800/90 border-b border-gray-100 dark:border-gray-700/80 flex items-center justify-between text-xs">
-                            <label className="flex items-center gap-2 cursor-pointer font-medium text-gray-700 dark:text-gray-300 select-none">
-                              <input
-                                type="checkbox"
-                                checked={orderedJobs.length > 0 && checkedJobIds.length === orderedJobs.length}
-                                ref={(input) => {
-                                  if (input) {
-                                    input.indeterminate =
-                                      checkedJobIds.length > 0 && checkedJobIds.length < orderedJobs.length;
-                                  }
-                                }}
-                                onChange={(e) => {
-                                  if (e.target.checked) {
-                                    handleSelectAllRoutes();
-                                  } else {
-                                    handleDeselectAllRoutes();
-                                  }
-                                }}
-                                className="w-3.5 h-3.5 rounded text-blue-600 focus:ring-blue-500 border-gray-300 dark:border-gray-600 cursor-pointer accent-blue-600"
-                              />
-                              <span className="text-[11px] font-bold text-gray-700 dark:text-gray-300">
-                                {checkedJobIds.length === orderedJobs.length
-                                  ? "All Routes Selected"
-                                  : checkedJobIds.length === 0
-                                    ? "No Routes Selected"
-                                    : `${checkedJobIds.length} of ${orderedJobs.length} Selected`}
-                              </span>
-                            </label>
-
-                            <div className="flex items-center gap-1.5 text-[10px]">
-                              <button
-                                type="button"
-                                onClick={handleSelectAllRoutes}
-                                className="font-bold text-blue-600 dark:text-blue-400 hover:underline px-1.5 py-0.5 rounded hover:bg-blue-50 dark:hover:bg-blue-950/40 cursor-pointer"
-                              >
-                                Select All
-                              </button>
-                              <span className="text-gray-300 dark:text-gray-600">|</span>
-                              <button
-                                type="button"
-                                onClick={handleDeselectAllRoutes}
-                                className="font-semibold text-gray-500 dark:text-gray-400 hover:underline px-1.5 py-0.5 rounded hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer"
-                              >
-                                Clear
-                              </button>
-                            </div>
-                          </div>
-
-                          {/* Stops Scroll List */}
-                          <div className="max-h-56 overflow-y-auto divide-y divide-gray-100 dark:divide-gray-700/60 custom-scrollbar">
-                            {orderedJobs.map((j) => {
-                              const isChecked = checkedJobIds.includes(j.id);
-                              const stopNum = stopIndexByJobId[j.id];
-                              const leg = routeLegs.find((l) => l.targetJob?.id === j.id);
-                              const distInfo = leg
-                                ? { dist: leg.distanceText, dur: leg.durationText }
-                                : jobDistances[j.id]
-                                  ? { dist: jobDistances[j.id].distanceText, dur: jobDistances[j.id].durationText }
-                                  : null;
-
-                              return (
-                                <div
-                                  key={j.id}
-                                  onClick={() => handleOpenJobOnMap(j)}
-                                  className={`w-full text-left p-2.5 hover:bg-blue-50/80 dark:hover:bg-gray-700/70 flex items-center justify-between gap-2 transition-colors cursor-pointer group ${!isChecked ? "opacity-60 bg-gray-50/50 dark:bg-gray-900/30" : ""
-                                    }`}
-                                  title="Click to view this job's model & details on the map"
-                                >
-                                  <div className="flex items-center gap-2 flex-1 min-w-0">
-                                    {/* Individual Stop Checkbox */}
-                                    <input
-                                      type="checkbox"
-                                      checked={isChecked}
-                                      onChange={() => handleToggleJobRoute(j.id)}
-                                      onClick={(e) => e.stopPropagation()}
-                                      title={isChecked ? "Uncheck to hide this route & marker" : "Check to include in route"}
-                                      className="w-4 h-4 rounded text-blue-600 focus:ring-blue-500 border-gray-300 dark:border-gray-600 cursor-pointer accent-blue-600 flex-shrink-0"
-                                    />
-
-                                    {/* Stop Number Badge */}
-                                    {isChecked && stopNum ? (
-                                      isCompletedJob(j) ? (
-                                        <span className="w-5 h-5 rounded-full bg-slate-500 text-white flex items-center justify-center font-black text-[9px] flex-shrink-0 shadow-xs" title="Completed Stop (Gray Pin on Map)">
-                                          {stopNum}✓
-                                        </span>
-                                      ) : (
-                                        <span className="w-5 h-5 rounded-full bg-blue-600 group-hover:bg-blue-700 text-white flex items-center justify-center font-black text-[10px] flex-shrink-0 shadow-xs transition-colors">
-                                          {stopNum}
-                                        </span>
-                                      )
-                                    ) : (
-                                      <span className="w-5 h-5 rounded-full bg-gray-200 dark:bg-gray-700 text-gray-400 dark:text-gray-500 flex items-center justify-center font-bold text-[10px] flex-shrink-0">
-                                        —
-                                      </span>
-                                    )}
-
-                                    {/* Job Title & Details */}
-                                    <div className="flex-1 min-w-0">
-                                      <div className="font-bold text-xs text-gray-800 dark:text-gray-100 truncate group-hover:text-blue-600 dark:group-hover:text-blue-400 flex items-center gap-1.5">
-                                        <span className={`truncate ${!isChecked ? "line-through text-gray-400 dark:text-gray-500" : ""}`}>
-                                          {j.title || `Job #${j.jobNumber || j.id}`}
-                                        </span>
-                                        {isCompletedJob(j) && j.averageRating != null && (
-                                          <span className="inline-flex items-center gap-0.5 text-[9px] font-bold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 px-1.5 py-0.2 rounded border border-amber-200 dark:border-amber-800 flex-shrink-0">
-                                            <Star className="w-2.5 h-2.5 fill-amber-400 text-amber-500" />
-                                            <span>{Number(j.averageRating).toFixed(1)}</span>
-                                          </span>
-                                        )}
-                                      </div>
-                                      <div className="text-[10px] text-gray-500 dark:text-gray-400 flex items-center gap-1.5 truncate mt-0.5">
-                                        {distInfo && (
-                                          <span className={`font-bold flex-shrink-0 ${isChecked ? "text-blue-600 dark:text-blue-400" : "text-gray-400 dark:text-gray-500"}`}>
-                                            {distInfo.dist} • {distInfo.dur}
-                                          </span>
-                                        )}
-                                        {j.location && (
-                                          <>
-                                            <span className="text-gray-300 dark:text-gray-600 flex-shrink-0">•</span>
-                                            <span className="truncate text-gray-500 dark:text-gray-400">
-                                              {j.location}
-                                            </span>
-                                          </>
-                                        )}
-                                      </div>
-                                    </div>
-                                  </div>
-
-                                  {/* Right Actions: "Only" solo route button & "View ➔" */}
-                                  <div className="flex items-center gap-1 flex-shrink-0">
-                                    <button
-                                      type="button"
-                                      onClick={(e) => handleSoloJobRoute(j.id, e)}
-                                      title="Show ONLY this job's route (isolate single route)"
-                                      className="text-[9px] font-bold text-gray-600 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/50 px-1.5 py-0.5 rounded border border-gray-200 dark:border-gray-700 transition-colors cursor-pointer"
-                                    >
-                                      Only
-                                    </button>
-                                    <span className="text-[10px] font-bold text-blue-600 dark:text-blue-300 group-hover:text-white group-hover:bg-blue-600 bg-blue-50 dark:bg-blue-900/40 px-2 py-0.5 rounded-full border border-blue-200 dark:border-blue-700/70 transition-colors">
-                                      View ➔
-                                    </span>
-                                  </div>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      )}
-
-                      {/* 📍 UNMAPPED JOBS (Doc Page 3: "Maintain a separate list so jobs without coordinates remain accessible") */}
-                      {unmappedJobs.length > 0 && (
-                        <div className="border-t border-amber-200 dark:border-amber-900/60 bg-amber-50/70 dark:bg-amber-950/30 p-2.5">
-                          <div className="flex items-center justify-between mb-1.5">
-                            <div className="flex items-center gap-1.5 text-xs font-bold text-amber-800 dark:text-amber-300">
-                              <AlertTriangle className="w-3.5 h-3.5 text-amber-600 flex-shrink-0" />
-                              <span>Unmapped Jobs ({unmappedJobs.length})</span>
-                            </div>
-                            <span className="text-[10px] text-amber-600 dark:text-amber-400 font-medium">No GPS coordinates</span>
-                          </div>
-                          <div className="space-y-1 max-h-36 overflow-y-auto custom-scrollbar">
-                            {unmappedJobs.map((j) => (
-                              <div
-                                key={j.id}
-                                onClick={() => setSelectedDetailJob(j)}
-                                className="p-1.5 bg-white dark:bg-gray-800 border border-amber-200 dark:border-amber-800/60 rounded-lg text-xs cursor-pointer hover:border-amber-400 hover:bg-amber-50/40 dark:hover:bg-amber-950/40 transition-all flex items-center justify-between shadow-2xs"
-                                title="Click to view details of unmapped job"
-                              >
-                                <div className="truncate pr-2">
-                                  <span className="font-bold text-gray-800 dark:text-gray-200">#{j.jobNumber || j.id}</span>{" "}
-                                  <span className="text-gray-600 dark:text-gray-400 truncate">{j.title || j.workOrderTitle || "No Title"}</span>
-                                </div>
-                                <span className="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 flex-shrink-0">
-                                  {j.statusName || "Pending"}
-                                </span>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Action Button: Google Maps Navigation */}
-                      {googleMapsMultiStopUrl && (
-                        <div className="p-2.5 bg-gray-50 dark:bg-gray-900 border-t border-gray-100 dark:border-gray-700">
-                          <a
-                            href={googleMapsMultiStopUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="w-full py-2 px-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold flex items-center justify-center gap-2 transition-all shadow-md text-xs cursor-pointer"
-                          >
-                            <Navigation className="w-3.5 h-3.5" />
-                            <span>Navigate in Google Maps</span>
-                          </a>
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </div>
-              )}
+              {/* Desktop Floating Directions Panel */}
+              {!isMobileViewport &&
+                (validMapJobs.length > 0 || unmappedJobs.length > 0) &&
+                renderDirectionsPanel("floating")}
             </div>
+
+            {/* Mobile Split Bottom Route & Directions Panel (Map stays 100% visible above) */}
+            {isMobileViewport &&
+              (validMapJobs.length > 0 || unmappedJobs.length > 0) &&
+              renderDirectionsPanel("sheet")}
           </div>
 
           {/* 🖨️ PRINT-ONLY JOBS REFERENCE SHEET */}

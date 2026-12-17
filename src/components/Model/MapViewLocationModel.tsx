@@ -94,7 +94,7 @@ export default function ViewLocationModal({
         </div>
 
         {/* Map */}
-        <div className="flex-1 w-full relative">
+        <div className="flex-1 w-full relative z-0 isolate overflow-hidden">
           <MapContainer
             center={[Number(latitude), Number(longitude)]}
             zoom={13} // initial zoom (will auto-adjust anyway)

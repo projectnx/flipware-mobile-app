@@ -45,6 +45,7 @@ import { apiService, BASE_URL } from "../../services/api";
 import { triggerDownload, openOrDownloadDocument } from "../../services/exportUtils";
 import { showError, showSuccess } from "../../services/toast";
 import { useAuth } from "../../contexts/AuthContext";
+import { useLocation } from "react-router-dom";
 import { formatDistanceToNow } from "date-fns";
 import { getLocalDateTime } from "../../services/utils";
 import ModuleStatsTabs from "../../pages/ModulePage";
@@ -54,6 +55,7 @@ import { BOQExtractionModal } from "../common/BOQExtractionModal";
 import { isJobCompleted } from "../../services/jobCompletionUtils";
 
 const VendorJobManagement = () => {
+  const { state } = useLocation();
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [priorityFilter, setPriorityFilter] = useState("all");
@@ -924,6 +926,15 @@ const VendorJobManagement = () => {
 
     }
   };
+
+  useEffect(() => {
+    const targetJobId = Number(state?.jobId);
+    if (Number.isFinite(targetJobId) && targetJobId > 0) {
+      setModalType("view");
+      setShowModal(true);
+      GetJobDetail(targetJobId);
+    }
+  }, [state?.jobId]);
 
   useEffect(() => {
     GetJobStatusList();
@@ -2157,7 +2168,7 @@ const VendorJobManagement = () => {
                     />
                   ) : (
                     <div className="flex flex-col items-center justify-center h-full gap-3 text-gray-500">
-                      <p className="text-sm">âš ï¸ Direct preview is not supported for this file format.</p>
+                      <p className="text-sm">⚠️ Direct preview is not supported for this file format.</p>
                       <button
                         type="button"
                         onClick={() => void openOrDownloadDocument(currentDoc?.uri, currentDoc?.fileName)}
@@ -2438,7 +2449,7 @@ const VendorJobManagement = () => {
                     );
                   })
                 ) : (
-                  <p className="text-gray-500 dark:text-gray-300 text-sm text-center py-6">No notes yet. Add one below âœ¨</p>
+                  <p className="text-gray-500 dark:text-gray-300 text-sm text-center py-6">No notes yet. Add one below ✨</p>
                 )}
                 <div ref={notesEndRef}></div>
               </div>
@@ -2492,7 +2503,7 @@ const VendorJobManagement = () => {
                 onClick={() => setShowModalAdd(false)}
                 className="text-gray-400 hover:text-gray-600 text-2xl"
               >
-                Ã—
+                ×
               </button>
             </div>
 

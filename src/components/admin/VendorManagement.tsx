@@ -454,10 +454,13 @@ const VendorManagement = () => {
   }, []);
 
   useEffect(() => {
-    if (state) {
-      setDebouncedSearch(state?.query);
-      setSearchTerm(state?.query);
-      setStatusFilter(state?.status);
+    if (!state) return;
+    if (state?.query !== undefined) {
+      setDebouncedSearch(state.query);
+      setSearchTerm(state.query);
+    }
+    if (state?.status !== undefined) {
+      setStatusFilter(state.status);
     }
   }, [state]);
 

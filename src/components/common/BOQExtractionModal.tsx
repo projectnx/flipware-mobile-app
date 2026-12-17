@@ -201,7 +201,7 @@ export const BOQExtractionModal: React.FC<BOQExtractionModalProps> = ({
         ) : (
           <div className="overflow-y-auto px-6 py-5 space-y-5 custom-scrollbar flex-1">
             {/* Tender Summary Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
               <div className="bg-gradient-to-br from-blue-50/80 to-blue-100/40 dark:from-gray-800 dark:to-gray-800/60 p-4 rounded-xl border border-blue-100 dark:border-gray-700">
                 <span className="text-[11px] font-semibold tracking-wider uppercase text-blue-600 dark:text-blue-400">
                   Tender Reference

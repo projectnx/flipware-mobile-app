@@ -131,10 +131,10 @@ const ModuleStatsTabs = ({ moduleId }) => {
   const itemCount = filteredStatConfig[moduleIdMap[moduleId]].length;
 
   const dynamicCols = itemCount <= 2
-    ? "grid-cols-1 sm:grid-cols-2"
+    ? "grid-cols-2"
     : itemCount <= 4
-      ? "grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
-      : "grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5";
+      ? "grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
+      : "grid-cols-2 md:grid-cols-3 lg:grid-cols-5";
 
 
 return (

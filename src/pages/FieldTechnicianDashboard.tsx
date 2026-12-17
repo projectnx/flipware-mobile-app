@@ -37,13 +37,13 @@ import Logo from "../components/Logo";
 import ThemeToggle from "../components/ThemeToggle";
 import JobManagement from "../components/admin/JobManagement";
 import { roleSidebarConfig } from "../services/roleSidebarConfig";
-import { Calendar, dateFnsLocalizer } from "react-big-calendar";
+import { dateFnsLocalizer } from "react-big-calendar";
+import MobileScheduleCalendar from "../components/ui/MobileScheduleCalendar";
 import format from "date-fns/format";
 import parse from "date-fns/parse";
 import startOfWeek from "date-fns/startOfWeek";
 import getDay from "date-fns/getDay";
 import enUS from "date-fns/locale/en-US";
-import "react-big-calendar/lib/css/react-big-calendar.css";
 import { apiService, BASE_URL } from "../services/api";
 import ProductManagement from "../components/vendor/ProductView";
 import DayPlannerPage from "./DayPlannerPage";
@@ -487,114 +487,16 @@ const FieldTechnicianDashboard = () => {
                             {jobs.length} Scheduled
                         </span>
                     </div>
-                    <div className="overflow-x-auto">
-                        <div className="p-3 sm:p-4 bg-white dark:bg-gray-800 rounded-b-xl min-w-[580px] md:min-w-0">
-                            <Calendar
-                                localizer={localizer}
-                                events={jobs.map((job) => ({
-                                    ...job,
-                                    title: `${job.title}`,
-                                }))}
-                                startAccessor="start"
-                                endAccessor="end"
-                                style={{ height: 480 }}
-                                className={`
-                                    rounded-lg text-gray-900 dark:text-white
-                                    dark:[&_.rbc-toolbar]:bg-gray-800
-                                    dark:[&_.rbc-toolbar]:text-white
-                                    dark:[&_.rbc-time-view]:bg-gray-800
-                                    dark:[&_.rbc-month-view]:bg-gray-800
-                                    dark:[&_.rbc-day-bg]:bg-gray-800
-                                `}
-                                onSelectEvent={(event) => handleEventClick(event)}
-                                eventPropGetter={(event: any) => {
-                                    let bgColor = "#6b7280";
-                                    switch (event.statusId || event.status) {
-                                        case 1: bgColor = "#fbbf24"; break;
-                                        case 2: bgColor = "#10b981"; break;
-                                        case 3: bgColor = "#ef4444"; break;
-                                        case 4: bgColor = "#3b82f6"; break;
-                                        case 5: bgColor = "#f59e0b"; break;
-                                        case 6: bgColor = "#22c55e"; break;
-                                        case "InProgress": bgColor = "#3b82f6"; break;
-                                        case "Completed": bgColor = "#10b981"; break;
-                                        case "Pending": bgColor = "#f59e0b"; break;
-                                        default: bgColor = "#6b7280";
-                                    }
-
-                                    return {
-                                        style: {
-                                            backgroundColor: bgColor,
-                                            color: "white",
-                                            borderRadius: "12px",
-                                            padding: "4px 8px",
-                                            border: "none",
-                                            boxShadow: "0 1px 3px rgba(0,0,0,0.2)",
-                                            fontSize: "13px",
-                                            fontWeight: 400,
-                                            lineHeight: 1.3,
-                                            overflow: "hidden",
-                                            textOverflow: "ellipsis",
-                                            whiteSpace: "nowrap",
-                                        },
-                                    };
-                                }}
-                                components={{
-                                    toolbar: (toolbarProps: any) => (
-                                        <div className="rbc-toolbar flex flex-wrap justify-between items-center mb-2 gap-2">
-                                            <div className="flex flex-wrap gap-1.5 sm:gap-2">
-                                                <button
-                                                    type="button"
-                                                    className="px-3 py-1 rounded-md text-sm font-medium bg-gray-200 text-gray-800 hover:bg-gray-300 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
-                                                    onClick={() => toolbarProps.onNavigate("TODAY")}
-                                                >
-                                                    Today
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    className="px-3 py-1 rounded-md text-sm font-medium bg-gray-200 text-gray-800 hover:bg-gray-300 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
-                                                    onClick={() => toolbarProps.onNavigate("PREV")}
-                                                >
-                                                    Back
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    className="px-3 py-1 rounded-md text-sm font-medium bg-gray-200 text-gray-800 hover:bg-gray-300 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
-                                                    onClick={() => toolbarProps.onNavigate("NEXT")}
-                                                >
-                                                    Next
-                                                </button>
-                                            </div>
-
-                                            <h2 className="font-semibold text-lg">{toolbarProps.label}</h2>
-
-                                            <div className="flex flex-wrap gap-1.5 sm:gap-2">
-                                                {["month", "week", "day", "agenda"].map((view) => (
-                                                    <button
-                                                        type="button"
-                                                        key={view}
-                                                        onClick={() => toolbarProps.onView(view)}
-                                                        className={`px-2.5 py-1 rounded-md text-sm font-medium bg-gray-200 text-gray-800 hover:bg-gray-300 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600 ${
-                                                            toolbarProps.view === view ? "ring-2 ring-blue-400 dark:ring-blue-300" : ""
-                                                        }`}
-                                                    >
-                                                        {view.charAt(0).toUpperCase() + view.slice(1)}
-                                                    </button>
-                                                ))}
-                                            </div>
-                                        </div>
-                                    ),
-                                    event: ({ event }: any) => (
-                                        <div
-                                            className="max-h-16 overflow-y-auto"
-                                            title={`${event.title} - ${event.statusName || event.status || ""}`}
-                                        >
-                                            <strong className="block truncate">{event.title}</strong>
-                                        </div>
-                                    ),
-                                }}
-                            />
-                        </div>
+                    <div className="p-2.5 sm:p-4 bg-white dark:bg-gray-800 rounded-b-xl">
+                        <MobileScheduleCalendar
+                            localizer={localizer}
+                            events={jobs.map((job) => ({
+                                ...job,
+                                title: `${job.title}`,
+                            }))}
+                            height={480}
+                            onSelectEvent={(event) => handleEventClick(event)}
+                        />
                     </div>
                 </div>
 
@@ -1016,9 +918,20 @@ const FieldTechnicianDashboard = () => {
                                             const style = statusStyles[note.statusName] || statusStyles.InProgress;
 
                                             return (
-                                                <div
+                                                <button
+                                                    type="button"
                                                     key={note.id}
-                                                    className={`group flex flex-col p-2 mb-3 border-l-4 rounded-xl transition-all hover:translate-x-1 hover:shadow-md ${style}`}
+                                                    onClick={() => {
+                                                        setOpen(false);
+                                                        navigate("/technician/jobs", {
+                                                            state: {
+                                                                jobId: note.id,
+                                                                referenceId: note.id,
+                                                                openDetail: true,
+                                                            },
+                                                        });
+                                                    }}
+                                                    className={`w-full text-left cursor-pointer group flex flex-col p-2 mb-3 border-l-4 rounded-xl transition-all hover:translate-x-1 hover:shadow-md ${style}`}
                                                 >
                                                     <div className="flex justify-between items-start">
                                                         <div>
@@ -1048,7 +961,7 @@ const FieldTechnicianDashboard = () => {
                                                             {note.statusName || "InProgress"}
                                                         </span>
                                                     </div>
-                                                </div>
+                                                </button>
                                             );
                                         })
                                 ) : (

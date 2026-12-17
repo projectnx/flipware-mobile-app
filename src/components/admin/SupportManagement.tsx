@@ -474,52 +474,52 @@ const SupportManagement = () => {
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mt-4">
-        <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
-          <div className="flex items-center">
-            <div className="bg-blue-100 p-3 rounded-lg">
-              <Users className="w-6 h-6 text-blue-600" />
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 mt-4">
+        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm p-3.5 sm:p-6 border border-gray-200 dark:border-gray-700">
+          <div className="flex items-center gap-2.5 sm:gap-4">
+            <div className="bg-blue-100 p-2 sm:p-3 rounded-xl shrink-0">
+              <Users className="w-5 h-5 sm:w-6 sm:h-6 text-blue-600" />
             </div>
-            <div className="ml-4">
-              <p className="text-sm font-medium text-gray-600">
+            <div className="min-w-0">
+              <p className="text-xs sm:text-sm font-medium text-gray-600 dark:text-gray-300 truncate">
                 Total Supports
               </p>
-              <p className="text-2xl font-semibold text-gray-900">47</p>
+              <p className="text-lg sm:text-2xl font-semibold text-gray-900 dark:text-white">47</p>
             </div>
           </div>
         </div>
-        <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
-          <div className="flex items-center">
-            <div className="bg-green-100 p-3 rounded-lg">
-              <CheckCircle className="w-6 h-6 text-green-600" />
+        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm p-3.5 sm:p-6 border border-gray-200 dark:border-gray-700">
+          <div className="flex items-center gap-2.5 sm:gap-4">
+            <div className="bg-green-100 p-2 sm:p-3 rounded-xl shrink-0">
+              <CheckCircle className="w-5 h-5 sm:w-6 sm:h-6 text-green-600" />
             </div>
-            <div className="ml-4">
-              <p className="text-sm font-medium text-gray-600">
+            <div className="min-w-0">
+              <p className="text-xs sm:text-sm font-medium text-gray-600 dark:text-gray-300 truncate">
                 Active Supports
               </p>
-              <p className="text-2xl font-semibold text-gray-900">42</p>
+              <p className="text-lg sm:text-2xl font-semibold text-gray-900 dark:text-white">42</p>
             </div>
           </div>
         </div>
-        <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
-          <div className="flex items-center">
-            <div className="bg-purple-100 p-3 rounded-lg">
-              <User className="w-6 h-6 text-purple-600" />
+        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm p-3.5 sm:p-6 border border-gray-200 dark:border-gray-700">
+          <div className="flex items-center gap-2.5 sm:gap-4">
+            <div className="bg-purple-100 p-2 sm:p-3 rounded-xl shrink-0">
+              <User className="w-5 h-5 sm:w-6 sm:h-6 text-purple-600" />
             </div>
-            <div className="ml-4">
-              <p className="text-sm font-medium text-gray-600">Total Members</p>
-              <p className="text-2xl font-semibold text-gray-900">156</p>
+            <div className="min-w-0">
+              <p className="text-xs sm:text-sm font-medium text-gray-600 dark:text-gray-300 truncate">Total Members</p>
+              <p className="text-lg sm:text-2xl font-semibold text-gray-900 dark:text-white">156</p>
             </div>
           </div>
         </div>
-        <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
-          <div className="flex items-center">
-            <div className="bg-yellow-100 p-3 rounded-lg">
-              <Clock className="w-6 h-6 text-yellow-600" />
+        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm p-3.5 sm:p-6 border border-gray-200 dark:border-gray-700">
+          <div className="flex items-center gap-2.5 sm:gap-4">
+            <div className="bg-yellow-100 p-2 sm:p-3 rounded-xl shrink-0">
+              <Clock className="w-5 h-5 sm:w-6 sm:h-6 text-yellow-600" />
             </div>
-            <div className="ml-4">
-              <p className="text-sm font-medium text-gray-600">Avg Rating</p>
-              <p className="text-2xl font-semibold text-gray-900">4.7</p>
+            <div className="min-w-0">
+              <p className="text-xs sm:text-sm font-medium text-gray-600 dark:text-gray-300 truncate">Avg Rating</p>
+              <p className="text-lg sm:text-2xl font-semibold text-gray-900 dark:text-white">4.7</p>
             </div>
           </div>
         </div>

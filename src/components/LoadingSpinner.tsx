@@ -44,7 +44,7 @@ const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({
       {/* Center Professional Loader Card */}
       <div className="relative z-10 flex w-full max-w-[280px] flex-col items-center rounded-[28px] border border-slate-200/80 bg-white/95 px-6 py-7 text-center shadow-[0_20px_50px_rgba(15,23,42,0.08)] backdrop-blur-xl dark:border-slate-800/90 dark:bg-slate-900/95 dark:shadow-[0_20px_50px_rgba(0,0,0,0.45)]">
         {/* Brand Logo */}
-        <div className="mb-5 flex h-10 items-center justify-center">
+        {/* <div className="mb-5 flex h-10 items-center justify-center">
           <img
             src="/logo.png"
             alt="Flipware Ops"
@@ -55,7 +55,7 @@ const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({
             alt="Flipware Ops"
             className="hidden h-9 w-auto object-contain dark:block"
           />
-        </div>
+        </div> */}
 
         {/* Dual-Ring Precision Spinner */}
         <div className="relative flex h-14 w-14 items-center justify-center">

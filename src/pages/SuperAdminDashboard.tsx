@@ -77,13 +77,13 @@ import { roleSidebarConfig } from "../services/roleSidebarConfig";
 import ClientManagement from "../components/admin/ClientManagement";
 import PrivateFooter from "../components/Privatefooter";
 import QuotationsManagement from "../components/admin/QuotationsManagement";
-import { Calendar, dateFnsLocalizer } from "react-big-calendar";
+import { dateFnsLocalizer } from "react-big-calendar";
+import MobileScheduleCalendar from "../components/ui/MobileScheduleCalendar";
 import format from "date-fns/format";
 import parse from "date-fns/parse";
 import startOfWeek from "date-fns/startOfWeek";
 import getDay from "date-fns/getDay";
 import enUS from "date-fns/locale/en-US";
-import "react-big-calendar/lib/css/react-big-calendar.css";
 import { apiService, BASE_URL } from "../services/api";
 import ProducManagment from "../components/admin/ProducManagment";
 import ScheduleJobDashboard from "../components/admin/ScheduleJob";
@@ -530,72 +530,17 @@ const SuperAdminDashboard = () => {
               </h3>
             </div>
 
-            <div className="p-3 sm:p-4 overflow-x-auto">
-              <div className="min-w-[580px] md:min-w-0 rounded-xl overflow-hidden border border-gray-100">
-                <Calendar
-                  localizer={localizer}
-                  events={jobs.map((job) => ({
-                    ...job,
-                    title: `${job.title}`,
-                  }))}
-                  startAccessor="start"
-                  endAccessor="end"
-                  style={{ height: 520 }}
-                  selectable
-                  onSelectEvent={(event) => handleEventClick(event)}
-                  eventPropGetter={(event) => {
-                    let bgColor = "#6b7280";
-                    switch (event.statusId || event.status) {
-                      case 1:
-                        bgColor = "#fbbf24";
-                        break;
-                      case 2:
-                        bgColor = "#10b981";
-                        break;
-                      case 3:
-                        bgColor = "#ef4444";
-                        break;
-                      case 4:
-                        bgColor = "#3b82f6";
-                        break;
-                      case 5:
-                        bgColor = "#f59e0b";
-                        break;
-                      case 6:
-                        bgColor = "#22c55e";
-                        break;
-                      case 7:
-                        bgColor = "#9ca3af";
-                        break;
-                      case 8:
-                        bgColor = "#6366f1";
-                        break;
-                      case 9:
-                        bgColor = "#000000";
-                        break;
-                      default:
-                        bgColor = "#6b7280";
-                    }
-
-                    return {
-                      style: {
-                        backgroundColor: bgColor,
-                        color: "white",
-                        borderRadius: "12px",
-                        padding: "4px 8px",
-                        border: "none",
-                        boxShadow: "0 1px 3px rgba(0,0,0,0.2)",
-                        fontSize: "13px",
-                        fontWeight: 400,
-                        lineHeight: 1.3,
-                        overflow: "hidden",
-                        textOverflow: "ellipsis",
-                        whiteSpace: "nowrap",
-                      },
-                    };
-                  }}
-                />
-              </div>
+            <div className="p-3 sm:p-4">
+              <MobileScheduleCalendar
+                localizer={localizer}
+                events={jobs.map((job) => ({
+                  ...job,
+                  title: `${job.title}`,
+                }))}
+                height={520}
+                selectable
+                onSelectEvent={(event) => handleEventClick(event)}
+              />
             </div>
           </div>
         )}
@@ -611,7 +556,7 @@ const SuperAdminDashboard = () => {
                 to="/admin/jobs"
                 className="text-sm text-green-600 hover:text-green-700 font-medium"
               >
-                View all Ã¢â€ â€™
+                View all →
               </Link>
             </div>
           </div>
@@ -691,7 +636,7 @@ const SuperAdminDashboard = () => {
                       {job.title}
                     </p>
                     <p className="text-xs text-gray-500 mt-1">
-                      Job #{job.id} â€¢ {job.jobNumber}
+                      Job #{job.id} • {job.jobNumber}
                     </p>
                   </div>
                 </div>

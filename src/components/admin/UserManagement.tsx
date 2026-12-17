@@ -779,9 +779,9 @@ const UserManagement = () => {
 
   useEffect(() => {
     if (state) {
-      setDebouncedSearch(state?.query);
-      setSearchTerm(state?.query);
-      setStatusFilter(state?.status);
+      if (state?.query !== undefined) setDebouncedSearch(state.query);
+      if (state?.query !== undefined) setSearchTerm(state.query);
+      if (state?.status !== undefined) setStatusFilter(state.status);
     }
   }, [state]);
 

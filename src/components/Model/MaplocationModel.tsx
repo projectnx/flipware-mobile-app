@@ -249,7 +249,7 @@ const fetchAddress = async (lat, lng) => {
         </div>
 
         {/* Map */}
-        <div className="flex-1 w-full relative">
+        <div className="flex-1 w-full relative z-0 isolate overflow-hidden">
           <MapContainer
             center={position}
             zoom={11}

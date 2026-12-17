@@ -94,7 +94,7 @@ const SplashScreen = () => {
       {/* Bottom Metadata */}
       <div className="relative z-10 flex flex-col items-center gap-1 text-center">
         <span className="rounded-full bg-white/70 px-2.5 py-0.5 text-[10px] font-semibold text-slate-500 dark:bg-slate-900/70 dark:text-slate-400">
-          v1.0.12 • Mobile App
+          v1.0.19 • Mobile App
         </span>
         <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
           © 2026 Flipware • Augsta Infosystems

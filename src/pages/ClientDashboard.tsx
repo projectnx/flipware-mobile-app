@@ -224,28 +224,28 @@ const ClientDashboard = () => {
                 </div>
 
                 {/* Stats Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mt-4">
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 mt-4">
                     {stats.map((stat) => (
                         <div
                             key={stat.name}
-                            className="bg-white rounded-xl shadow-sm p-6 border border-gray-200"
+                            className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm p-3.5 sm:p-6 border border-gray-200 dark:border-gray-700"
                         >
-                            <div className="flex items-center">
+                            <div className="flex items-center gap-2.5 sm:gap-4">
                                 <div className="flex-shrink-0">
-                                    <div className="bg-green-100 p-3 rounded-lg">
-                                        <stat.icon className="w-6 h-6 text-green-600" />
+                                    <div className="bg-green-100 p-2 sm:p-3 rounded-xl">
+                                        <stat.icon className="w-5 h-5 sm:w-6 sm:h-6 text-green-600" />
                                     </div>
                                 </div>
-                                <div className="ml-4">
-                                    <p className="text-sm font-medium text-gray-600">
+                                <div className="min-w-0">
+                                    <p className="text-xs sm:text-sm font-medium text-gray-600 dark:text-gray-300 truncate">
                                         {stat.name}
                                     </p>
-                                    <div className="flex items-baseline">
-                                        <p className="text-2xl font-semibold text-gray-900">
+                                    <div className="flex items-baseline gap-1.5">
+                                        <p className="text-lg sm:text-2xl font-semibold text-gray-900 dark:text-white">
                                             {stat.value}
                                         </p>
                                         <p
-                                            className={`ml-2 text-sm font-medium ${stat.changeType === "increase"
+                                            className={`text-xs sm:text-sm font-medium ${stat.changeType === "increase"
                                                 ? "text-green-600"
                                                 : "text-red-600"
                                                 }`}

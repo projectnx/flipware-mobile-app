@@ -74,13 +74,13 @@ import { roleSidebarConfig } from "../services/roleSidebarConfig";
 import ClientManagement from "../components/admin/ClientManagement";
 import PrivateFooter from "../components/Privatefooter";
 import QuotationsManagement from "../components/admin/QuotationsManagement";
-import { Calendar, dateFnsLocalizer } from "react-big-calendar";
+import { dateFnsLocalizer } from "react-big-calendar";
+import MobileScheduleCalendar from "../components/ui/MobileScheduleCalendar";
 import format from "date-fns/format";
 import parse from "date-fns/parse";
 import startOfWeek from "date-fns/startOfWeek";
 import getDay from "date-fns/getDay";
 import enUS from "date-fns/locale/en-US";
-import "react-big-calendar/lib/css/react-big-calendar.css";
 import { apiService, BASE_URL } from "../services/api";
 import ProducManagment from "../components/admin/ProducManagment";
 import ScheduleJobDashboard from "../components/admin/ScheduleJob";
@@ -395,140 +395,17 @@ const BranchAdminDashBoard = () => {
               </Link> */}
             </div>
           </div>
-          <div className="overflow-x-auto">
-            <div className="p-3 sm:p-4 bg-white dark:bg-gray-700 rounded-lg shadow min-w-[580px] md:min-w-0">
-              <Calendar
-                localizer={localizer}
-                events={jobs.map((job) => ({
-                  ...job,
-                  title: `${job.title}`,
-                }))}
-                startAccessor="start"
-                endAccessor="end"
-                style={{ height: 500 }}
-                className={`
-      rounded-lg text-gray-900 dark:text-white
-      dark:[&_.rbc-toolbar]:bg-gray-800
-      dark:[&_.rbc-toolbar]:text-white
-      dark:[&_.rbc-time-view]:bg-gray-800
-      dark:[&_.rbc-month-view]:bg-gray-800
-      dark:[&_.rbc-day-bg]:bg-gray-800
-    `}
-                selectable
-                onSelectEvent={(event) => handleEventClick(event)}
-                eventPropGetter={(event) => {
-                  let bgColor = "#6b7280"; // default gray
-                  switch (event.statusId || event.status) {
-                    case 1:
-                      bgColor = "#fbbf24";
-                      break; // yellow
-                    case 2:
-                      bgColor = "#10b981";
-                      break; // green
-                    case 3:
-                      bgColor = "#ef4444";
-                      break; // red
-                    case 4:
-                      bgColor = "#3b82f6";
-                      break; // blue
-                    case 5:
-                      bgColor = "#f59e0b";
-                      break; // orange
-                    case 6:
-                      bgColor = "#22c55e";
-                      break; // light green
-                    case 7:
-                      bgColor = "#9ca3af";
-                      break; // gray
-                    case 8:
-                      bgColor = "#6366f1";
-                      break; // indigo
-                    case 9:
-                      bgColor = "#000000";
-                      break; // black
-                    default:
-                      bgColor = "#6b7280";
-                  }
-
-                  return {
-                    style: {
-                      backgroundColor: bgColor,
-                      color: "white",
-                      borderRadius: "12px", // softer rounded corners
-                      padding: "4px 8px", // more breathing space
-                      border: "none",
-                      boxShadow: "0 1px 3px rgba(0,0,0,0.2)", // subtle shadow
-                      fontSize: "13px", // slightly bigger for readability
-                      fontWeight: 400,
-                      lineHeight: 1.3,
-                      overflow: "hidden",
-                      textOverflow: "ellipsis",
-                      whiteSpace: "nowrap",
-                    },
-                  };
-                }}
-                components={{
-                  toolbar: (toolbarProps) => (
-                    <div className="rbc-toolbar flex flex-wrap justify-between items-center mb-2 gap-2">
-                      <div className="flex flex-wrap gap-1.5 sm:gap-2">
-                        <button
-                          className="px-3 py-1 rounded-md text-sm font-medium 
-                         bg-gray-200 text-gray-800 hover:bg-gray-300 
-                         dark:bg-gray-800 dark:text-white dark:hover:bg-gray-600"
-                          onClick={() => toolbarProps.onNavigate("TODAY")}
-                        >
-                          Today
-                        </button>
-                        <button
-                          className="px-3 py-1 rounded-md text-sm font-medium 
-                         bg-gray-200 text-gray-800 hover:bg-gray-300 
-                         dark:bg-gray-800 dark:text-white dark:hover:bg-gray-600"
-                          onClick={() => toolbarProps.onNavigate("PREV")}
-                        >
-                          Back
-                        </button>
-                        <button
-                          className="px-3 py-1 rounded-md text-sm font-medium 
-                         bg-gray-200 text-gray-800 hover:bg-gray-300 
-                         dark:bg-gray-800 dark:text-white dark:hover:bg-gray-600"
-                          onClick={() => toolbarProps.onNavigate("NEXT")}
-                        >
-                          Next
-                        </button>
-                      </div>
-
-                      <h2 className="font-semibold text-lg">
-                        {toolbarProps.label}
-                      </h2>
-
-                      <div className="flex flex-wrap gap-1.5 sm:gap-2">
-                        {["month", "week", "day", "agenda"].map((view) => (
-                          <button
-                            key={view}
-                            onClick={() => toolbarProps.onView(view)}
-                            className={`px-3 py-1 rounded-md text-sm font-medium
-                  bg-gray-200 text-gray-800 hover:bg-gray-300
-                  dark:bg-gray-800 dark:text-white dark:hover:bg-gray-600
-                  ${toolbarProps.view === view ? "ring-2 ring-blue-400 dark:ring-blue-300" : ""}`}
-                          >
-                            {view.charAt(0).toUpperCase() + view.slice(1)}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  ),
-
-                  event: ({ event }) => (
-                    <div
-                      className="max-h-16 overflow-y-auto"
-                      title={`${event.title} - ${event.statusName || event.status}`} // native tooltip
-                    >
-                      <strong className="block truncate">{event.title}</strong>
-                    </div>
-                  ),
-                }}
-              />
-            </div>
+          <div className="p-2.5 sm:p-4 bg-white dark:bg-gray-800 rounded-b-xl">
+            <MobileScheduleCalendar
+              localizer={localizer}
+              events={jobs.map((job) => ({
+                ...job,
+                title: `${job.title}`,
+              }))}
+              height={500}
+              selectable
+              onSelectEvent={(event) => handleEventClick(event)}
+            />
           </div>
         </div>
         {/* Recent Jobs */}

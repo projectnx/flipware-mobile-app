@@ -1744,10 +1744,19 @@ const JobManagement = () => {
   };
 
   useEffect(() => {
-    if (state) {
-      setDebouncedSearch(state?.query);
-      setSearchTerm(state?.query);
-      setStatusFilter(state?.status);
+    if (!state) return;
+    if (state?.query !== undefined) {
+      setDebouncedSearch(state.query);
+      setSearchTerm(state.query);
+    }
+    if (state?.status !== undefined) {
+      setStatusFilter(state.status);
+    }
+    const targetJobId = Number(state?.jobId);
+    if (Number.isFinite(targetJobId) && targetJobId > 0) {
+      setModalType("view");
+      setShowModal(true);
+      GetJobDetail(targetJobId);
     }
   }, [state]);
 

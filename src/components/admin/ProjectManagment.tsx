@@ -988,7 +988,7 @@ export default function ProjectsPage() {
                 onClick={() => setOpenDialog(false)}
                 className="h-10 w-10 rounded-full hover:bg-white/20 flex items-center justify-center text-2xl"
               >
-                Ã—
+                ×
               </button>
             </div>
 

@@ -652,7 +652,7 @@ export const DayPlannerMap: React.FC<DayPlannerMapProps> = ({
       )}
 
       {/* 5. MAP CONTAINER */}
-      <div className="relative h-[360px] sm:h-[520px] w-full">
+      <div className="relative z-0 isolate h-[360px] sm:h-[520px] w-full overflow-hidden">
         <MapContainer
           center={[20, 0]}
           zoom={2}
