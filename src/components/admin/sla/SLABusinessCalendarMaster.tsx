@@ -426,7 +426,7 @@ const SLABusinessCalendarMaster: React.FC<SLABusinessCalendarMasterProps> = ({ o
       {/* Top Filter & Actions Bar */}
       <div className="bg-white dark:bg-gray-800 rounded-xl p-4 shadow-sm border border-gray-200 dark:border-gray-700 flex flex-col md:flex-row gap-4 justify-between items-stretch md:items-center">
         <div className="flex flex-wrap items-center gap-3 flex-1">
-          <div className="relative flex-1 min-w-[220px] max-w-md">
+          <div className="relative flex-1 min-w-0 w-full sm:min-w-[220px] max-w-md">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
               type="text"
@@ -731,8 +731,9 @@ const SLABusinessCalendarMaster: React.FC<SLABusinessCalendarMasterProps> = ({ o
 
       {/* Add / Edit Calendar Modal */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-gray-800 rounded-2xl max-w-lg w-full shadow-2xl border border-gray-200 dark:border-gray-700 overflow-hidden">
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+          <div className="bg-white dark:bg-gray-800 rounded-t-[28px] sm:rounded-2xl max-w-lg w-full max-h-[92dvh] overflow-y-auto shadow-2xl border border-gray-200 dark:border-gray-700 pb-[env(safe-area-inset-bottom)]">
+            <div className="mx-auto mt-3 mb-1 h-1.5 w-12 rounded-full bg-gray-300 dark:bg-gray-600 sm:hidden" />
             <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center bg-gray-50 dark:bg-gray-700/50">
               <div className="flex items-center gap-2">
                 <Calendar className="w-5 h-5 text-blue-600" />
@@ -888,8 +889,9 @@ const SLABusinessCalendarMaster: React.FC<SLABusinessCalendarMasterProps> = ({ o
 
       {/* Holidays Management Modal */}
       {holidayModalOpen && activeCalendarForHolidays && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-gray-800 rounded-2xl max-w-2xl w-full shadow-2xl border border-gray-200 dark:border-gray-700 overflow-hidden">
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+          <div className="bg-white dark:bg-gray-800 rounded-t-[28px] sm:rounded-2xl max-w-2xl w-full max-h-[92dvh] overflow-y-auto shadow-2xl border border-gray-200 dark:border-gray-700 pb-[env(safe-area-inset-bottom)]">
+            <div className="mx-auto mt-3 mb-1 h-1.5 w-12 rounded-full bg-gray-300 dark:bg-gray-600 sm:hidden" />
             <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center bg-gray-50 dark:bg-gray-700/50">
               <div className="flex items-center gap-2">
                 <CalendarDays className="w-5 h-5 text-purple-600" />
@@ -1052,8 +1054,9 @@ const SLABusinessCalendarMaster: React.FC<SLABusinessCalendarMasterProps> = ({ o
 
       {/* Delete Confirmation Modal */}
       {deleteModalOpen && calendarToDelete && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-gray-800 rounded-2xl max-w-md w-full p-6 shadow-2xl border border-gray-200 dark:border-gray-700">
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+          <div className="bg-white dark:bg-gray-800 rounded-t-[28px] sm:rounded-2xl max-w-md w-full p-5 sm:p-6 max-h-[90dvh] overflow-y-auto shadow-2xl border border-gray-200 dark:border-gray-700 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+            <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-gray-300 dark:bg-gray-600 sm:hidden" />
             <div className="w-12 h-12 rounded-full bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 flex items-center justify-center mb-4 mx-auto">
               <AlertCircle className="w-6 h-6" />
             </div>

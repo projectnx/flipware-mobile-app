@@ -34,7 +34,13 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   // Only cache same-origin static assets; never intercept external APIs, SignalR, or map tiles.
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith("/api/") || url.pathname.endsWith(".apk")) return;
+  if (
+    url.pathname.startsWith("/api/") ||
+    url.pathname.endsWith(".apk") ||
+    url.pathname.startsWith("/src/") ||
+    url.pathname.startsWith("/@") ||
+    url.pathname.startsWith("/node_modules/")
+  ) return;
 
   if (request.mode === "navigate") {
     event.respondWith(

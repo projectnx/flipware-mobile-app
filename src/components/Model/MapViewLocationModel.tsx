@@ -26,6 +26,14 @@ function RecenterMap({ lat, lng, radius }) {
   return null;
 }
 
+function MapRefBinder({ mapRef }) {
+  const map = useMap();
+  useEffect(() => {
+    mapRef.current = map;
+  }, [map, mapRef]);
+  return null;
+}
+
 export default function ViewLocationModal({
   isOpen,
   onClose,
@@ -91,9 +99,10 @@ export default function ViewLocationModal({
             center={[Number(latitude), Number(longitude)]}
             zoom={13} // initial zoom (will auto-adjust anyway)
             style={{ height: "100%", width: "100%" }}
-            whenCreated={(map) => (mapRef.current = map)}
+
           >
             <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+            <MapRefBinder mapRef={mapRef} />
 
             <Marker
               position={[Number(latitude), Number(longitude)]}
@@ -122,6 +131,11 @@ export default function ViewLocationModal({
               radius={Number(serviceRadius)}
             />
           </MapContainer>
+        </div>
+
+        {/* Visible Address Bar for Mobile */}
+        <div className="border-t border-gray-100 bg-gray-50 px-4 py-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-xs font-medium text-gray-700 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-200">
+          {address || "Fetching address..."}
         </div>
       </div>
     </div>

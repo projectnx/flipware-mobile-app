@@ -51,6 +51,7 @@ const PaymentWithOTT = ({
 
       setVoucherDiscount(Number(amount));
       setVoucherRedeemed(true);
+      setVoucherApplied(true);
       setFinalAmount((prev) => ({
         ...prev,
         clientID: res?.data?.clientID,
@@ -122,8 +123,18 @@ const PaymentWithOTT = ({
 
   const handleResetVoucher = () => {
     setVoucherCode("");
+    setRedeemAmount("");
     setVoucherDiscount(0);
     setVoucherChecked(false);
+    setVoucherRedeemed(false);
+    setVoucherApplied(false);
+    setError("");
+    setFinalAmount({
+      discount: 0,
+      isOTTUser: false,
+      voucherID: "",
+      amount: Number(amount) || 0,
+    });
   };
 
   const handlePayByVoucher = async () => {
@@ -304,6 +315,16 @@ const PaymentWithOTT = ({
 </div>
 
             {/* Paystack Payment */}
+
+            {finalAmount <= 0 && voucherRedeemed && (
+              <button
+                type="button"
+                onClick={handlePayByVoucher}
+                className="h-12 w-full rounded-2xl bg-green-600 px-4 font-bold text-white hover:bg-green-700"
+              >
+                Complete Payment with Voucher
+              </button>
+            )}
 
             {finalAmount > 0 && (
               <PaystackButton

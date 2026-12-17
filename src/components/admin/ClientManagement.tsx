@@ -1070,14 +1070,14 @@ const ClientManagement = () => {
                                   <Trash2 className="w-4 h-4" />
                                 </button>
                               )}
-                              {userData.jobs[0]?.statusName === "Accepted" && (
+                              {userData.jobs?.[0]?.statusName === "Accepted" && (
                                 <button
                                   onClick={() => {
                                     console.log(
                                       "Clicked approve for:",
-                                      userData?.jobs[0]?.id,
+                                      userData?.jobs?.[0]?.id,
                                     );
-                                    setSelectedRow(userData?.jobs[0]?.id);
+                                    setSelectedRow(userData?.jobs?.[0]?.id);
                                     setActionType("approve");
                                     setOpenModal(true);
                                   }}
@@ -1104,7 +1104,7 @@ const ClientManagement = () => {
               </div>
             )}
           </div>
-          <div className="flex items-center justify-between border-t border-gray-200 bg-white px-4 py-3 sm:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-gray-200 bg-white px-4 py-3 sm:px-6">
             {/* Left side: Showing entries */}
             <div className="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between">
               <p className="text-sm text-gray-700">
@@ -1121,7 +1121,7 @@ const ClientManagement = () => {
             </div>
 
             {/* Right side: Pagination Controls */}
-            <div className="flex items-center space-x-2">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
               <button
                 onClick={() => setPageNumber((prev) => Math.max(prev - 1, 1))}
                 disabled={pageNumber === 1}
@@ -1175,7 +1175,7 @@ const ClientManagement = () => {
                   setPageNumber(1);
                   setPageSize(Number(e.target.value));
                 }}
-                className="ml-3 px-3 py-2 border rounded-md text-sm  dark:text-white dark:bg-gray-700"
+                className="sm:ml-3 px-3 py-2 border rounded-md text-sm dark:text-white dark:bg-gray-700"
               >
                 <option value={5}>5 / page</option>
                 <option value={10}>10 / page</option>
@@ -2263,7 +2263,7 @@ const ClientManagement = () => {
                 />
               ) : /\.(doc|docx|xls|xlsx|csv)$/i.test(currentDoc?.uri) ? (
                 <iframe
-                  src={`http://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(
+                  src={`https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(
                     currentDoc?.uri
                   )}`}
                   title="Document Preview"

@@ -1093,14 +1093,14 @@ const VendorJobManagement = () => {
   return (
     <div className="">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Job Management</h1>
-          <p className="text-gray-600">Track job details, progress status, and client updates</p>
+          <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">Job Management</h1>
+          <p className="text-sm text-gray-600 dark:text-gray-300">Track job details, progress status, and client updates</p>
         </div>
         <button
           onClick={handleAddJob}
-          className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center"
+          className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center justify-center w-full sm:w-auto"
         >
           <Plus className="w-4 h-4 mr-2" />
           Create Job
@@ -1360,10 +1360,10 @@ const VendorJobManagement = () => {
             </div>
           )}
         </div>
-        <div className="flex items-center justify-between border-t border-gray-200 bg-white px-4 py-3 sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-3 sm:px-6">
           {/* Left side: Showing entries */}
           <div className="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between">
-            <p className="text-sm text-gray-700">
+            <p className="text-sm text-gray-700 dark:text-gray-300">
               Showing{" "}
               <span className="font-medium">
                 {(pageNumber - 1) * pageSize + 1}
@@ -1377,7 +1377,7 @@ const VendorJobManagement = () => {
           </div>
 
           {/* Right side: Pagination Controls */}
-          <div className="flex items-center space-x-2">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
             <button
               onClick={() => setPageNumber((prev) => Math.max(prev - 1, 1))}
               disabled={pageNumber === 1}
@@ -1431,7 +1431,7 @@ const VendorJobManagement = () => {
                 setPageNumber(1);
                 setPageSize(Number(e.target.value));
               }}
-              className="ml-3 px-3 py-2 border rounded-md text-sm  dark:text-white dark:bg-gray-700"
+              className="sm:ml-3 px-3 py-2 border rounded-md text-sm  dark:text-white dark:bg-gray-700"
             >
               <option value={5}>5 / page</option>
               <option value={10}>10 / page</option>
@@ -1443,18 +1443,18 @@ const VendorJobManagement = () => {
 
       {/* Job Modal */}
       {showModal && selectedJob && (
-        <div className="fixed inset-0 bg-gray-600 bg-opacity-50 z-50 flex items-start justify-center p-4 overflow-y-auto">
-          <div className="relative w-full max-w-5xl bg-white rounded-2xl shadow-lg border border-gray-200 max-h-[90vh] flex flex-col">
+        <div className="fixed inset-0 bg-gray-600 bg-opacity-50 z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+          <div className="relative w-full max-w-5xl bg-white dark:bg-gray-900 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 max-h-[90dvh] flex flex-col">
             {/* Header */}
-            <div className="flex justify-between items-center px-6 py-4 border-b border-gray-200 sticky top-0 bg-white z-10 rounded-t-2xl">
-              <h3 className="text-lg font-medium text-gray-900">
+            <div className="flex flex-wrap justify-between items-center gap-2 px-4 sm:px-6 py-4 border-b border-gray-200 dark:border-gray-700 sticky top-0 bg-white dark:bg-gray-900 z-10 rounded-t-2xl">
+              <h3 className="text-lg font-medium text-gray-900 dark:text-white">
                 {modalType === "view"
                   ? "Job Details"
                   : modalType === "edit"
                     ? "Update Job"
                     : "Documents"}
               </h3>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 {modalType === "view" && isJobCompleted(selectedJob) && (
                   <button
                     onClick={() => handleOpenCompletionReport(selectedJob)}
@@ -1467,9 +1467,9 @@ const VendorJobManagement = () => {
                 )}
                 <button
                   onClick={() => setShowModal(false)}
-                  className="text-gray-400 hover:text-gray-600 text-xl"
+                  className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 text-xl"
                 >
-                  Ã—
+                  ✕
                 </button>
               </div>
             </div>
@@ -1766,7 +1766,7 @@ const VendorJobManagement = () => {
                   </div>
 
                   {/* Documents Table */}
-                  <div className="border border-gray-200 rounded-lg max-h-64 overflow-y-auto">
+                  <div className="border border-gray-200 rounded-lg max-h-64 overflow-y-auto overflow-x-auto">
                     <table className="min-w-full divide-y divide-gray-200">
                       <thead className="bg-gray-100 sticky top-0 z-10">
                         <tr>
@@ -2001,8 +2001,8 @@ const VendorJobManagement = () => {
           </div>
 
           {isOpen && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-              <div className="bg-white rounded-lg shadow-lg p-6 w-full max-w-md">
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 sm:p-4">
+              <div className="bg-white dark:bg-gray-900 rounded-lg shadow-lg p-5 sm:p-6 w-full max-w-md max-h-[90dvh] overflow-y-auto">
                 <h2 className="text-lg font-semibold text-gray-800 dark:text-white">
                   Complete Job
                 </h2>
@@ -2045,13 +2045,13 @@ const VendorJobManagement = () => {
 
           {/* Add Document Modal */}
           {showAddModal && (
-            <div className="fixed inset-0 flex items-center justify-center z-[60]">
+            <div className="fixed inset-0 flex items-center justify-center z-[60] p-3 sm:p-4">
               <div
                 className="absolute inset-0 bg-black opacity-50"
                 onClick={() => setShowAddModal(false)}
               ></div>
 
-              <div className="relative bg-white rounded-lg shadow-lg w-full max-w-md p-6 z-[70]">
+              <div className="relative bg-white dark:bg-gray-900 rounded-lg shadow-lg w-full max-w-md max-h-[90dvh] overflow-y-auto p-5 sm:p-6 z-[70]">
                 <h3 className="text-lg font-semibold text-gray-800 mb-4">
                   Add Document
                 </h3>
@@ -2112,24 +2112,24 @@ const VendorJobManagement = () => {
 
           {/* Document Preview Modal */}
           {openDoc && currentDoc && (
-            <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 transition-opacity duration-300">
-              <div className="bg-white rounded-2xl shadow-2xl w-full max-w-5xl h-[85vh] flex flex-col animate-fadeIn border border-gray-200">
+            <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 z-50 transition-opacity duration-300">
+              <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-full max-w-5xl h-[85dvh] flex flex-col animate-fadeIn border border-gray-200 dark:border-gray-700 overflow-hidden">
                 {/* Header */}
-                <div className="flex justify-between items-center px-6 py-4 border-b border-gray-200  rounded-t-2xl">
-                  <div className="flex items-center gap-3">
-                    <span className="text-white text-2xl">ðŸ“„</span>
-                    <div>
-                      <h3 className="text-lg font-semibold">
+                <div className="flex justify-between items-center px-4 sm:px-6 py-4 border-b border-gray-200 dark:border-gray-700 rounded-t-2xl">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="text-2xl">📄</span>
+                    <div className="min-w-0">
+                      <h3 className="text-lg font-semibold text-gray-900 dark:text-white truncate">
                         Document Preview
                       </h3>
-                      <span className="text-sm">{currentDoc?.docType}</span>
+                      <span className="text-sm text-gray-500 dark:text-gray-300 truncate block">{currentDoc?.docType}</span>
                     </div>
                   </div>
                   <button
                     onClick={() => setOpenDoc(false)}
-                    className="text-white hover:bg-white/20 rounded-full p-2 transition-colors"
+                    className="text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full p-2 transition-colors shrink-0"
                   >
-                    âœ•
+                    ✕
                   </button>
                 </div>
 
@@ -2149,7 +2149,7 @@ const VendorJobManagement = () => {
                     />
                   ) : /\.(doc|docx|xls|xlsx|csv)$/i.test(currentDoc?.uri) ? (
                     <iframe
-                      src={`http://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(
+                      src={`https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(
                         currentDoc?.uri
                       )}`}
                       title="Document Preview"
@@ -2205,20 +2205,20 @@ const VendorJobManagement = () => {
       <>
 
         {isOpenModel && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
-            <div className="bg-white rounded-2xl shadow-2xl w-96 p-6 space-y-6 transform transition-all duration-200 scale-100">
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+            <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-md sm:w-96 p-5 sm:p-6 space-y-6 transform transition-all duration-200 scale-100">
 
               {/* Header */}
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-2">
                   <AlertCircle className="w-6 h-6 text-blue-500" />
-                  <h3 className="text-xl font-bold dark:text-white dark:bg-gray-900 text-gray-800">Update Job Status</h3>
+                  <h3 className="text-xl font-bold dark:text-white text-gray-800">Update Job Status</h3>
                 </div>
                 <button
-                  className="text-gray-400 hover:text-gray-600 transition"
+                  className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition"
                   onClick={() => setIsOpenModel(false)}
                 >
-                  âœ•
+                  ✕
                 </button>
               </div>
 
@@ -2371,7 +2371,7 @@ const VendorJobManagement = () => {
                               <textarea
                                 value={editingNoteText}
                                 onChange={(e) => setEditingNoteText(e.target.value)}
-                                className="w-60 h-24 text-sm text-gray-800 dark:text-gray-100 bg-transparent border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-none transition"
+                                className="w-full max-w-[240px] sm:w-60 h-24 text-sm text-gray-800 dark:text-gray-100 bg-transparent border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-none transition"
                               />
                               <div className="flex justify-end gap-2">
                                 <button
@@ -2396,7 +2396,7 @@ const VendorJobManagement = () => {
                                   : "bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-100 border border-gray-200 dark:border-gray-600 rounded-bl-none"
                                 }`}
                             >
-                              <p className="text-sm leading-relaxed whitespace-pre-wrap w-60">{note.note}</p>
+                              <p className="text-sm leading-relaxed whitespace-pre-wrap w-full max-w-[240px] sm:w-60">{note.note}</p>
 
                               <div className={`flex justify-between text-xs mt-2 ${isCurrentUser ? "text-blue-100" : "text-gray-500 dark:text-gray-300"}`}>
                                 <span className="truncate max-w-[120px] font-medium">{note.addedByUserName}</span>
@@ -2404,7 +2404,7 @@ const VendorJobManagement = () => {
                               </div>
 
                               {isCurrentUser && (
-                                <div className="absolute top-2 right-2 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                <div className="absolute top-2 right-2 flex gap-2 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
                                   <button
                                     onClick={() => {
                                       setEditingNoteId(note.id);

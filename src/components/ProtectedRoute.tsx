@@ -121,10 +121,13 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   if (
     user &&
     !isSubscriptionBypassed &&
+    !isSubscriptionPage &&
     !user.planDaysLeft &&
     user.isPlanActive === false
   ) {
-    return <Navigate to="/admin/subscription" replace />;
+    if (user.userRoleName === "TenantAdmin") {
+      return <Navigate to="/admin/subscription" replace />;
+    }
   }
 
   return (

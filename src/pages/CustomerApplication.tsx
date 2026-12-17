@@ -100,7 +100,7 @@ const CustomerApplicationPage = () => {
     email: "",
     mobileNumber: "",
     landline: "",
-    contactCountryCode: "",
+    contactCountryCode: "+91",
 
     // 3️⃣ OPERATIONAL INFORMATION
     numberOfEmployees: "",
@@ -303,7 +303,7 @@ const CustomerApplicationPage = () => {
     if (formData.longitude && formData.latitude) {
       getActiveBranchList();
     }
-  }, [formData]);
+  }, [formData.latitude, formData.longitude]);
 
   const handleFileUpload = (
     e: React.ChangeEvent<HTMLInputElement>,
@@ -539,7 +539,7 @@ const CustomerApplicationPage = () => {
   };
 
   const handleSubmit = async () => {
-    if (!validateStep(4)) return;
+    if (!validateStep(7)) return;
 
     try {
       setLoading(true);
@@ -581,7 +581,7 @@ const CustomerApplicationPage = () => {
       );
       formDataUpload.append(
         "Operational.CurrentSystems",
-        formData.currentSystems || "",
+        formData.currentSystemsUsed || "",
       );
       formDataUpload.append(
         "Operational.ImprovementAreas",
@@ -589,7 +589,7 @@ const CustomerApplicationPage = () => {
       );
       formDataUpload.append(
         "Operational.KPIsTracked",
-        formData.kpisTracked || "",
+        formData.kpiTracked || "",
       );
 
       // ⚙️ Service Requirements (nested)
@@ -641,11 +641,11 @@ const CustomerApplicationPage = () => {
       );
       formDataUpload.append(
         "AccessSetup.DataImportRequired",
-        formData.dataImportRequired ? "true" : "false",
+        formData.dataImportRequired === "Yes" || formData.dataImportRequired === true ? "true" : "false",
       );
       formDataUpload.append(
         "AccessSetup.IntegrationRequired",
-        formData.integrationRequired ? "true" : "false",
+        formData.integrationRequired === "Yes" || formData.integrationRequired === true ? "true" : "false",
       );
       formDataUpload.append(
         "AccessSetup.IntegrationSystems",
@@ -667,7 +667,7 @@ const CustomerApplicationPage = () => {
       );
       formDataUpload.append(
         "Billing.PurchaseOrderRequired",
-        formData.purchaseOrderRequired ? "true" : "false",
+        formData.purchaseOrderRequired === "Yes" || formData.purchaseOrderRequired === true ? "true" : "false",
       );
       formDataUpload.append(
         "Billing.PaymentMethod",
@@ -675,8 +675,8 @@ const CustomerApplicationPage = () => {
       );
 
       // 🖼️ Company Logo
-      if (formData.companyLogo) {
-        formDataUpload.append("CompanyLogo", formData.companyLogo);
+      if (formData.CompanyLogo) {
+        formDataUpload.append("CompanyLogo", formData.CompanyLogo);
       }
 
       // 🚀 Submit vendor application
@@ -750,56 +750,24 @@ const CustomerApplicationPage = () => {
         </div>
 
         {/* Progress Steps */}
-        <div className="relative w-full max-w-6xl mx-auto px-4 py-6">
-          {/* MOBILE — PREMIUM VIEW */}
-          <div className="lg:hidden space-y-4">
-            {steps.map((step, index) => {
-              const isCompleted = step.id < currentStep;
-              const isActive = step.id === currentStep;
-
-              return (
-                <div key={step.id} className="flex gap-4">
-                  {/* Timeline */}
-                  <div className="flex flex-col items-center">
-                    <div
-                      className={`w-10 h-10 rounded-full flex items-center justify-center font-semibold shadow-md
-                ${isCompleted && "bg-green-600 text-white"}
-                ${isActive && "bg-blue-600 text-white"}
-                ${!isCompleted && !isActive && "bg-gray-200 text-gray-500"}
-              `}
-                    >
-                      {isCompleted ? (
-                        <CheckCircle className="w-5 h-5" />
-                      ) : (
-                        step.id
-                      )}
-                    </div>
-
-                    {index < steps.length - 1 && (
-                      <div
-                        className={`w-0.5 h-10 mt-1 rounded-full
-                  ${isCompleted ? "bg-green-600" : "bg-gray-300"}
-                `}
-                      />
-                    )}
-                  </div>
-
-                  {/* Content Card */}
-                  <div
-                    className={`flex-1 rounded-xl border p-3 shadow-sm
-              ${isActive ? "border-blue-500 bg-blue-50" : "bg-white"}
-            `}
-                  >
-                    <p className="text-sm font-semibold text-gray-900">
-                      {step.name}
-                    </p>
-                    <p className="text-xs text-gray-500 mt-1">
-                      {step.description}
-                    </p>
-                  </div>
-                </div>
-              );
-            })}
+        <div className="relative w-full max-w-6xl mx-auto px-3 sm:px-4 py-4 sm:py-6">
+          {/* Compact Mobile Progress Bar */}
+          <div className="lg:hidden rounded-2xl border border-blue-100 bg-white p-3.5 shadow-sm">
+            <div className="flex items-center justify-between gap-2 mb-2">
+              <span className="text-xs font-semibold uppercase tracking-wide text-blue-600">
+                Step {currentStep} of {steps.length}
+              </span>
+              <span className="text-xs font-medium text-gray-500">
+                {steps[currentStep - 1]?.name}
+              </span>
+            </div>
+            <div className="w-full h-2 rounded-full bg-gray-100 overflow-hidden mb-2">
+              <div
+                className="h-full bg-blue-600 rounded-full transition-all duration-300"
+                style={{ width: `${(currentStep / steps.length) * 100}%` }}
+              />
+            </div>
+            <p className="text-xs text-gray-500">{steps[currentStep - 1]?.description}</p>
           </div>
 
           {/* DESKTOP — ORIGINAL VIEW */}
@@ -856,7 +824,7 @@ const CustomerApplicationPage = () => {
 
         {/* Form Content */}
         <div className="bg-white shadow-lg rounded-xl overflow-hidden border border-gray-200">
-          <div className="px-6 py-8 max-h-[calc(100vh-220px)] overflow-y-auto touch-auto">
+          <div className="px-2 sm:px-6 py-4 sm:py-8">
             {errors.general && (
               <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
                 <div className="flex">
@@ -868,8 +836,8 @@ const CustomerApplicationPage = () => {
 
             {/* Step 1: Company Information */}
             {currentStep === 1 && (
-              <div className="p-6">
-                <h2 className="text-2xl font-bold text-gray-900 mb-6">
+              <div className="p-3 sm:p-6">
+                <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-4 sm:mb-6">
                   Basic Detail
                 </h2>
                 <div>
@@ -879,7 +847,7 @@ const CustomerApplicationPage = () => {
                   <div className="flex items-center gap-4">
                     {/* Circle preview */}
                     <div
-                      className="w-24 h-24 rounded-full overflow-hidden border border-gray-300 dark:border-gray-600 relative cursor-pointer group"
+                      className="w-24 h-24 rounded-full overflow-hidden border border-gray-300 dark:border-gray-600 relative cursor-pointer group shrink-0"
                       onClick={() =>
                         document.getElementById("logoInput")?.click()
                       }
@@ -896,7 +864,7 @@ const CustomerApplicationPage = () => {
                         </div>
                       )}
 
-                      {/* Edit icon (visible on hover) */}
+                      {/* Edit icon (visible on mobile tap badge & desktop hover) */}
                       <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
@@ -914,6 +882,14 @@ const CustomerApplicationPage = () => {
                         </svg>
                       </div>
                     </div>
+
+                    <button
+                      type="button"
+                      onClick={() => document.getElementById("logoInput")?.click()}
+                      className="rounded-xl border border-gray-300 dark:border-gray-600 px-3.5 py-2 text-xs font-semibold text-gray-700 dark:text-gray-200 active:scale-95"
+                    >
+                      {formData.CompanyLogo ? "Change Logo" : "Upload Logo"}
+                    </button>
 
                     {/* Hidden file input */}
                     <input
@@ -1138,7 +1114,7 @@ const CustomerApplicationPage = () => {
                           name="mobileNumber"
                           value={formData.mobileNumber}
                           onChange={handleInputChange}
-                          className={`flex-1 px-3 py-2 text-sm outline-none ${
+                          className={`min-w-0 flex-1 px-3 py-2 text-sm outline-none ${
                             errors.mobileNumber ? "border-red-500" : ""
                           }`}
                           placeholder="Enter phone number"
@@ -1642,7 +1618,7 @@ const CustomerApplicationPage = () => {
                   {/* LEFT ARROW */}
                   <button
                     onClick={scrollLeft}
-                    className="absolute left-0 top-1/2 -translate-y-1/2 z-20 
+                    className="hidden sm:flex absolute left-0 top-1/2 -translate-y-1/2 z-20 
       bg-white shadow-lg p-2 rounded-full hover:bg-gray-100 transition"
                   >
                     <ChevronLeft className="w-5 h-5 text-gray-700" />
@@ -1651,7 +1627,7 @@ const CustomerApplicationPage = () => {
                   {/* RIGHT ARROW */}
                   <button
                     onClick={scrollRight}
-                    className="absolute right-0 top-1/2 -translate-y-1/2 z-20 
+                    className="hidden sm:flex absolute right-0 top-1/2 -translate-y-1/2 z-20 
       bg-white shadow-lg p-2 rounded-full hover:bg-gray-100 transition"
                   >
                     <ChevronRight className="w-5 h-5 text-gray-700" />
@@ -1660,7 +1636,7 @@ const CustomerApplicationPage = () => {
                   {/* SCROLLABLE AREA */}
                   <div
                     ref={scrollRef}
-                    className="flex gap-8 overflow-x-auto no-scrollbar py-6 px-6 mt-6"
+                    className="flex gap-4 sm:gap-8 overflow-x-auto no-scrollbar py-5 px-2 sm:px-6 mt-4 sm:mt-6"
                   >
                     {subscriptions?.map((plan) => {
                       const isSelected = formData?.selectedPlan?.id === plan.id;
@@ -1670,8 +1646,8 @@ const CustomerApplicationPage = () => {
                           key={plan.id}
                           onClick={() => handlePlanSelect(plan)}
                           className={`
-            relative min-w-[280px] max-w-[280px] cursor-pointer 
-            rounded-2xl border bg-white p-6 flex flex-col transition-all duration-300
+            relative min-w-[250px] max-w-[260px] sm:min-w-[280px] sm:max-w-[280px] cursor-pointer 
+            rounded-2xl border bg-white p-5 sm:p-6 flex flex-col transition-all duration-300
             hover:shadow-xl hover:-translate-y-1
             ${
               isSelected
@@ -2033,12 +2009,12 @@ const CustomerApplicationPage = () => {
           </div>
 
           {/* Navigation Buttons */}
-          <div className="bg-gray-50 px-6 py-4 flex justify-between items-center">
+          <div className="bg-gray-50 dark:bg-gray-800/60 px-4 sm:px-6 py-4 flex flex-col-reverse sm:flex-row justify-between items-stretch sm:items-center gap-3">
             <button
               type="button"
               onClick={handlePrevious}
               disabled={currentStep === 1}
-              className="btn-secondary disabled:opacity-50 disabled:cursor-not-allowed dark:hover:bg-gray-500"
+              className="btn-secondary w-full sm:w-auto disabled:opacity-50 disabled:cursor-not-allowed dark:hover:bg-gray-500"
             >
               Previous
             </button>
@@ -2047,7 +2023,7 @@ const CustomerApplicationPage = () => {
               <button
                 type="button"
                 onClick={handleNext}
-                className="btn-primary"
+                className="btn-primary w-full sm:w-auto"
               >
                 Next
               </button>
@@ -2058,8 +2034,8 @@ const CustomerApplicationPage = () => {
                 disabled={loading}
                 className="
       bg-green-500 hover:bg-green-600 text-white font-medium
-      px-6 py-2 rounded-lg shadow-md h-11
-      flex items-center gap-2
+      px-6 py-3 rounded-lg shadow-md min-h-11 w-full sm:w-auto
+      flex items-center justify-center gap-2
       disabled:opacity-50 disabled:cursor-not-allowed
       transition-colors duration-200
     "
@@ -2071,7 +2047,6 @@ const CustomerApplicationPage = () => {
           </div>
         </div>
       </div>
-      // <PrivateFooter />
     </div>
   );
 };

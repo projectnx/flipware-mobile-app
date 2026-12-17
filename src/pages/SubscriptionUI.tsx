@@ -40,24 +40,24 @@ export default function SubscriptionUI() {
     ];
 
     return (
-        <div className="min-h-screen bg-gray-50 py-12 px-4">
+        <div className="min-h-screen bg-gray-50 py-6 sm:py-12 px-3 sm:px-4">
             {/* Title */}
-            <div className="text-center mb-12">
-                <h1 className="text-4xl font-bold text-gray-800 dark:text-white">
+            <div className="text-center mb-8 sm:mb-12">
+                <h1 className="text-2xl sm:text-4xl font-bold text-gray-800 dark:text-white">
                     Subscription Plans
                 </h1>
-                <p className="text-gray-600 mt-2">
+                <p className="text-sm sm:text-base text-gray-600 mt-2">
                     Choose the perfect plan for your needs
                 </p>
             </div>
 
             {/* Cards */}
-            <div className="max-w-6xl mx-auto grid md:grid-cols-3 gap-8">
+            <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-8">
                 {plans.map((plan, index) => (
                     <div
                         key={index}
-                        className={`relative bg-white rounded-2xl p-8 shadow-xl border
-              hover:scale-105 transition-transform
+                        className={`relative bg-white rounded-2xl p-5 sm:p-8 shadow-xl border
+              sm:hover:scale-105 transition-transform
               ${plan.popular ? "border-blue-600 shadow-blue-200" : "border-gray-200"}
             `}
                     >

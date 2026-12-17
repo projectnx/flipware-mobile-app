@@ -344,14 +344,16 @@ export const AiChatBot: React.FC = () => {
                 <CreditCard className="w-4 h-4 text-blue-600 dark:text-blue-400" />
               </button>
 
-              <Link
-                to="/admin/ai-assistant"
-                onClick={() => setIsOpen(false)}
-                title="Open Full Page Workspace"
-                className="p-1.5 rounded-lg text-gray-500 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-800 transition"
-              >
-                <ExternalLink className="w-4 h-4" />
-              </Link>
+              {(isSuperAdmin || isTenantAdmin) && (
+                <Link
+                  to="/admin/ai-assistant"
+                  onClick={() => setIsOpen(false)}
+                  title="Open Full Page Workspace"
+                  className="p-1.5 rounded-lg text-gray-500 hover:text-gray-900 dark:text-gray-300 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-800 transition"
+                >
+                  <ExternalLink className="w-4 h-4" />
+                </Link>
+              )}
 
               {isTenantAdmin && (
                 <button
@@ -388,7 +390,7 @@ export const AiChatBot: React.FC = () => {
           <div className="relative flex-1 flex overflow-hidden bg-gray-50/70 dark:bg-gray-950/70">
             {/* Conversation History Drawer */}
             <div
-              className={`absolute inset-y-0 left-0 z-20 w-72 bg-white dark:bg-gray-850 border-r border-gray-200 dark:border-gray-800 flex flex-col transition-transform duration-300 shadow-xl ${
+              className={`absolute inset-y-0 left-0 z-20 w-72 max-w-[85%] bg-white dark:bg-gray-850 border-r border-gray-200 dark:border-gray-800 flex flex-col transition-transform duration-300 shadow-xl ${
                 showHistory ? "translate-x-0" : "-translate-x-full"
               }`}
             >
@@ -460,7 +462,7 @@ export const AiChatBot: React.FC = () => {
                           type="button"
                           onClick={(e) => handleDeleteConversation(e, conv.id)}
                           title="Delete"
-                          className="opacity-0 group-hover:opacity-100 p-1 rounded hover:bg-rose-50 dark:hover:bg-rose-900/30 text-gray-400 hover:text-rose-600 dark:hover:text-rose-400 transition"
+                          className="opacity-100 sm:opacity-0 sm:group-hover:opacity-100 p-1 rounded hover:bg-rose-50 dark:hover:bg-rose-900/30 text-gray-400 hover:text-rose-600 dark:hover:text-rose-400 transition"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>

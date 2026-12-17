@@ -200,9 +200,7 @@ console.log("finalamount",finalamount)
           setFinalAmount={setFinalAmount}
           PlanName={formatPlanName(selectedPlan?.subscriptionPlanTypeName)}
           onSuccess={handleInitializeBilling}
-          onClose={() => {
-           
-          }}
+          onClose={() => setShowPayment(false)}
         />
       )}
 
@@ -238,7 +236,7 @@ console.log("finalamount",finalamount)
             </p>
 
             <p className="text-sm text-gray-600 mt-2">
-              Please check your email <strong>{form.email}</strong> for login
+              Please check your email <strong>{form.email || googleLogin?.email || "registered email"}</strong> for login
               credentials and further instructions.
             </p>
 

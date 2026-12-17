@@ -338,7 +338,7 @@ const SLAEscalationMaster: React.FC<SLAEscalationMasterProps> = ({
             <select
               value={selectedPolicyId || ""}
               onChange={(e) => setSelectedPolicyId(Number(e.target.value) || null)}
-              className="min-w-[280px] px-3.5 py-2 text-sm font-medium border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full sm:w-auto min-w-0 sm:min-w-[280px] px-3.5 py-2 text-sm font-medium border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
               {policies.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -721,8 +721,9 @@ const SLAEscalationMaster: React.FC<SLAEscalationMasterProps> = ({
 
       {/* Add / Edit Escalation Level Modal */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-gray-800 rounded-2xl max-w-lg w-full shadow-2xl border border-gray-200 dark:border-gray-700 overflow-hidden transform transition-all animate-in fade-in zoom-in-95">
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+          <div className="bg-white dark:bg-gray-800 rounded-t-[28px] sm:rounded-2xl max-w-lg w-full max-h-[92dvh] overflow-y-auto shadow-2xl border border-gray-200 dark:border-gray-700 transform transition-all animate-in fade-in zoom-in-95 pb-[env(safe-area-inset-bottom)]">
+            <div className="mx-auto mt-3 mb-1 h-1.5 w-12 rounded-full bg-gray-300 dark:bg-gray-600 sm:hidden" />
             <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center bg-gray-50 dark:bg-gray-700/50">
               <div className="flex items-center gap-2">
                 <GitBranch className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
@@ -775,7 +776,7 @@ const SLAEscalationMaster: React.FC<SLAEscalationMasterProps> = ({
                   Trigger Timing
                 </span>
 
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-3">
                   <label className="inline-flex items-center gap-2 cursor-pointer">
                     <input
                       type="radio"
@@ -954,8 +955,9 @@ const SLAEscalationMaster: React.FC<SLAEscalationMasterProps> = ({
 
       {/* Delete Confirmation Modal */}
       {deleteModalOpen && levelToDelete && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-gray-800 rounded-2xl max-w-md w-full p-6 shadow-2xl border border-gray-200 dark:border-gray-700">
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+          <div className="bg-white dark:bg-gray-800 rounded-t-[28px] sm:rounded-2xl max-w-md w-full p-5 sm:p-6 max-h-[90dvh] overflow-y-auto shadow-2xl border border-gray-200 dark:border-gray-700 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+            <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-gray-300 dark:bg-gray-600 sm:hidden" />
             <div className="w-12 h-12 rounded-full bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 flex items-center justify-center mb-4 mx-auto">
               <AlertTriangle className="w-6 h-6" />
             </div>

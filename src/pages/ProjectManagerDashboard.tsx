@@ -90,11 +90,10 @@ const ProjectManagerDashboard = () => {
     const hasProjectAddon = isSuperAdmin || isModuleActive(addons, 2);
 
     const menus = roleSidebarConfig[user?.userRoleName] || [];
-    const existingUser = JSON.parse(localStorage.getItem("userData")) || {};
-    console.log("existingUser", existingUser)
+    const existingUser = currentUser || {};
     return (
         <div className="flex min-h-screen bg-gray-50">
-            <BottomNavigation role={user?.userRoleName || "SuperAdmin"} />
+            <BottomNavigation role={user?.userRoleName || "ProjectManager"} />
 
             {/* Sidebar */}
             <Sidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
@@ -109,20 +108,22 @@ const ProjectManagerDashboard = () => {
                     <Routes>
                         <Route
                             path="/projects"
-                            element={hasProjectAddon ? <ProjectsPage /> : <Navigate to="/admin" replace />}
+                            element={hasProjectAddon ? <ProjectsPage /> : <Navigate to="/project-manager/settings" replace />}
                         />
                         <Route
                             path="/phases"
-                            element={hasProjectAddon ? <PhasesPage /> : <Navigate to="/admin" replace />}
+                            element={hasProjectAddon ? <PhasesPage /> : <Navigate to="/project-manager/settings" replace />}
                         />
                         <Route path="/settings" element={<VendorSettings />} />
 
-                        <Route path="*" element={<Navigate to="/admin" replace />} />
+                        <Route path="*" element={<Navigate to={hasProjectAddon ? "/project-manager/projects" : "/project-manager/settings"} replace />} />
                     </Routes>
 
 
                 </main>
-                <PrivateFooter />
+                <div className="hidden lg:block">
+                    <PrivateFooter />
+                </div>
             </div>
         </div>
     );

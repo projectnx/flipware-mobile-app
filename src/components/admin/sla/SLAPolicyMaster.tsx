@@ -361,7 +361,7 @@ const SLAPolicyMaster: React.FC<SLAPolicyMasterProps> = ({ onManageEscalation, o
               setStatusFilter(e.target.value);
               setPageNumber(1);
             }}
-            className="px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full sm:w-auto max-w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
           >
             <option value="all">All Status</option>
             <option value="active">Active Only</option>
@@ -375,7 +375,7 @@ const SLAPolicyMaster: React.FC<SLAPolicyMasterProps> = ({ onManageEscalation, o
               setBusinessHoursFilter(e.target.value);
               setPageNumber(1);
             }}
-            className="px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full sm:w-auto max-w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
           >
             <option value="all">All Schedules</option>
             <option value="yes">Business Hours Only</option>
@@ -389,7 +389,7 @@ const SLAPolicyMaster: React.FC<SLAPolicyMasterProps> = ({ onManageEscalation, o
               setPriorityFilter(e.target.value);
               setPageNumber(1);
             }}
-            className="px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium"
+            className="w-full sm:w-auto max-w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium"
           >
             <option value="all">All Priorities</option>
             <option value="1">Low Priority</option>
@@ -785,8 +785,8 @@ const SLAPolicyMaster: React.FC<SLAPolicyMasterProps> = ({ onManageEscalation, o
 
       {/* Add / Edit / View Modal */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-gray-800 rounded-2xl max-w-xl w-full shadow-2xl border border-gray-200 dark:border-gray-700 overflow-hidden transform transition-all animate-in fade-in zoom-in-95">
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+          <div className="bg-white dark:bg-gray-800 rounded-2xl max-w-xl w-full max-h-[90dvh] overflow-y-auto shadow-2xl border border-gray-200 dark:border-gray-700 transform transition-all animate-in fade-in zoom-in-95">
             {/* Modal Header */}
             <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center bg-gray-50 dark:bg-gray-700/50">
               <div className="flex items-center gap-2">
@@ -808,7 +808,7 @@ const SLAPolicyMaster: React.FC<SLAPolicyMasterProps> = ({ onManageEscalation, o
             {/* Modal Body */}
             {modalType === "view" ? (
               <div className="p-6 space-y-4 text-sm">
-                <div className="grid grid-cols-2 gap-4 bg-gray-50 dark:bg-gray-700/40 p-4 rounded-xl">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-gray-50 dark:bg-gray-700/40 p-4 rounded-xl">
                   <div>
                     <span className="text-xs text-gray-500 dark:text-gray-400 uppercase font-semibold">
                       Policy Code
@@ -922,7 +922,7 @@ const SLAPolicyMaster: React.FC<SLAPolicyMasterProps> = ({ onManageEscalation, o
                 </div>
 
                 {/* Modal Footer */}
-                <div className="pt-4 flex justify-between items-center border-t border-gray-200 dark:border-gray-700">
+                <div className="pt-4 flex flex-wrap justify-between items-center gap-2 border-t border-gray-200 dark:border-gray-700">
                   <button
                     type="button"
                     onClick={() => {

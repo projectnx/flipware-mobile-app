@@ -15,10 +15,10 @@ const PaymentModal = ({ amount, onClose, selectedPlan }) => {
     }
 
     return (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-sm sm:items-center sm:p-4">
-            <div className="w-full max-w-md rounded-t-[28px] bg-white p-5 shadow-2xl dark:bg-gray-950 sm:rounded-3xl sm:p-6">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-sm p-3 sm:items-center sm:p-4">
+            <div className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-t-[28px] bg-white p-5 shadow-2xl dark:bg-gray-950 dark:text-white sm:rounded-3xl sm:p-6">
                 <div className="mx-auto mb-5 h-1.5 w-12 rounded-full bg-gray-300 dark:bg-gray-700 sm:hidden" />
-                <h2 className="text-xl font-bold mb-4">Payment for {selectedPlan?.name}</h2>
+                <h2 className="text-xl font-bold mb-4 text-gray-900 dark:text-white">Payment for {selectedPlan?.name}</h2>
 
                 <div className="mb-4 rounded-2xl border p-4">
                     <CardElement />
@@ -32,7 +32,7 @@ const PaymentModal = ({ amount, onClose, selectedPlan }) => {
                 </button>
 
                 <button
-                    className="mt-3 h-12 w-full rounded-2xl border border-gray-300 px-4 font-semibold text-gray-600 hover:bg-gray-50"
+                    className="mt-3 h-12 w-full rounded-2xl border border-gray-300 dark:border-gray-700 px-4 font-semibold text-gray-600 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800"
                     onClick={onClose}
                 >
                     Cancel

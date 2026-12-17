@@ -88,10 +88,10 @@ export const BOQExtractionModal: React.FC<BOQExtractionModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-3 sm:p-6 animate-fadeIn">
-      <div className="bg-white dark:bg-gray-900 w-full max-w-7xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh] border border-gray-200 dark:border-gray-700 transition-all duration-300">
+      <div className="bg-white dark:bg-gray-900 w-full max-w-7xl rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92dvh] border border-gray-200 dark:border-gray-700 transition-all duration-300">
         {/* Header */}
-        <div className="flex justify-between items-center px-6 py-4 border-b border-gray-200 dark:border-gray-700 bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-800 dark:via-gray-850 dark:to-gray-900">
-          <div className="flex items-center gap-3">
+        <div className="flex flex-wrap justify-between items-center gap-2 px-4 sm:px-6 py-3.5 sm:py-4 border-b border-gray-200 dark:border-gray-700 bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-800 dark:via-gray-850 dark:to-gray-900">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
             <div className="p-2.5 bg-blue-600 text-white rounded-xl shadow-md">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -109,7 +109,7 @@ export const BOQExtractionModal: React.FC<BOQExtractionModalProps> = ({
               </svg>
             </div>
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-lg font-bold text-gray-900 dark:text-white">
                   Smart BOQ Builder
                 </h2>
@@ -129,7 +129,7 @@ export const BOQExtractionModal: React.FC<BOQExtractionModalProps> = ({
                 )}
               </div>
               {fileName && (
-                <p className="text-xs text-gray-500 dark:text-gray-400 truncate max-w-md">
+                <p className="text-xs text-gray-500 dark:text-gray-400 truncate max-w-full sm:max-w-md">
                   📄 {fileName}
                 </p>
               )}

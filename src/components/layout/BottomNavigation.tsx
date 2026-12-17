@@ -5,12 +5,17 @@ const bottomNavConfig: Record<string, string[]> = {
   SuperAdmin: ["Home", "Project Dashboard", "Day Planner", "Jobs", "Settings"],
   TenantAdmin: ["Project Dashboard", "Day Planner", "Jobs", "Home", "Settings"],
   FieldTechnician: ["Home", "Day Planner", "Jobs", "Products"],
-  OfficeAdmin: ["Home", "Jobs", "Invoices", "Settings"],
-  Dispatcher: ["Home", "Jobs", "Settings"],
-  Supervisor: ["Home", "Jobs", "Settings"],
-  TeamLead: ["Home", "Jobs", "Settings"],
+  OfficeAdmin: ["Home", "Jobs", "Settings"],
+  Dispatcher: ["Home", "Jobs", "Suppliers", "Team"],
+  Supervisor: ["Jobs", "Schedule", "Reports"],
+  Auditor: ["Jobs", "Reports"],
+  TeamLead: ["Home", "Registered Device", "Settings"],
   User: ["Home", "Jobs", "Invoices", "Settings"],
   VendorAdmin: ["Home", "Day Planner", "Jobs", "Invoices", "Settings"],
+  BranchAdmin: ["Home", "Jobs", "Branches", "Settings"],
+  BranchManager: ["Home", "Jobs", "Branches", "Settings"],
+  ProjectManager: ["Projects", "Phases", "Settings"],
+  CallCenterSupport: ["Clients", "Quotations", "Settings"],
   Client: ["Jobs", "Invoices", "Settings"],
   Customer: ["Home", "Jobs", "Invoices", "Settings"],
   Default: ["Home", "Day Planner", "Jobs"],
@@ -30,7 +35,23 @@ const BottomNavigation = ({ role }: { role: string }) => {
     if (location.pathname === href) return true;
 
     // nested route match (example /jobs/123 or /technician/day-planner)
-    const basePaths = ["/", "/admin", "/vendor", "/technician", "/client", "/customer"];
+    const basePaths = [
+      "/",
+      "/admin",
+      "/vendor",
+      "/technician",
+      "/client",
+      "/customer",
+      "/team-lead",
+      "/branch-Admin",
+      "/branch-Manager",
+      "/project-manager",
+      "/call-center-support",
+      "/office",
+      "/dispatcher",
+      "/supervisor",
+      "/auditor",
+    ];
     if (!basePaths.includes(href) && location.pathname.startsWith(href)) {
       return true;
     }

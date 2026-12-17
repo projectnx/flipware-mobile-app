@@ -914,7 +914,7 @@ const VendorManagement = () => {
                   results
                 </p>
 
-                <div className="flex items-center justify-between sm:justify-end gap-2">
+                <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2">
                   <button
                     onClick={() => setPageNumber((prev) => Math.max(prev - 1, 1))}
                     disabled={pageNumber === 1}
@@ -1550,7 +1550,7 @@ const VendorManagement = () => {
                     />
                   ) : /\.(doc|docx)$/i.test(currentDoc?.uri) ? (
                     <iframe
-                      src={`http://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(
+                      src={`https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(
                         currentDoc?.uri
                       )}`}
                       title="Word Preview"

@@ -422,7 +422,7 @@ const EDRManagement = () => {
     {/* ================= PAGINATION (APK STYLE) ================= */}
     {!isLoading && edrData?.length > 0 && (
       <div className="mt-4 rounded-2xl border border-gray-200/70 dark:border-gray-800/60 bg-white dark:bg-gray-950 shadow-sm p-4">
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
           <button
             onClick={() => setPageNumber((prev) => Math.max(prev - 1, 1))}
             disabled={pageNumber === 1}

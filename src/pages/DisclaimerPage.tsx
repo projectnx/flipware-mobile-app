@@ -136,31 +136,31 @@ export default function DisclaimerPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            <div className="flex items-center gap-4">
-              <Link to="/">
-                <Logo />
+      <header className="bg-white dark:bg-slate-950 border-b border-gray-200 dark:border-slate-800 sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-14 sm:h-16">
+            <div className="flex items-center gap-3">
+              <Link to="/home">
+                <Logo className="h-10 w-32 object-contain" />
               </Link>
 
               <div className="hidden sm:block">
-                <h1 className="text-lg font-bold text-gray-900">Disclaimer</h1>
-                <p className="text-xs text-gray-500">
+                <h1 className="text-lg font-bold text-gray-900 dark:text-white">Disclaimer</h1>
+                <p className="text-xs text-gray-500 dark:text-gray-400">
                   Flipware Ops Management System
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
-              <div className="flex justify-center ">
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+              <div className="flex justify-center">
                 <ThemeToggle />
               </div>
               {pdfBlobUrl && (
                 <a
                   href={pdfBlobUrl}
                   download="NDA.pdf"
-                  className="inline-flex items-center px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition"
+                  className="inline-flex items-center px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition whitespace-nowrap"
                 >
                   Download PDF
                 </a>
@@ -422,15 +422,15 @@ export default function DisclaimerPage() {
           </div>
         </div>
 
-        <footer className="mt-10 text-center text-sm text-gray-500">
-          © 2019 Ops Management System. All rights reserved.
+        <footer className="mt-8 text-center text-xs text-gray-500">
+          © 2026 Flipware Ops Management System. All rights reserved.
         </footer>
       </main>
 
       {/* ✅ Fixed Bottom Agree Bar */}
-      <div className="fixed bottom-0 left-0 right-0 z-50 border-t border-gray-200 bg-white">
-        <div className="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between gap-3">
-          <p className="text-sm text-gray-600">
+      <div className="fixed bottom-0 left-0 right-0 z-50 border-t border-gray-200 bg-white pb-[env(safe-area-inset-bottom)]">
+        <div className="max-w-5xl mx-auto px-3 sm:px-4 py-3 sm:py-4 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
+          <p className="text-xs sm:text-sm text-gray-600 min-w-0 flex-1">
             {accepted ? (
               <span className="font-semibold text-green-700">
                 ✅ Thank you. Your acceptance has been recorded.

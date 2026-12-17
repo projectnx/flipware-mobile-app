@@ -749,7 +749,7 @@ export default function ScheduleJobDashboard() {
                             </td>
 
                             <td className="px-6 py-4 whitespace-nowrap">
-                              <div className="flex items-center gap-2">
+                              <div className="flex flex-wrap items-center gap-2">
                                 <button
                                   onClick={() => {
                                     setIsViewOpen(true);
@@ -784,7 +784,7 @@ export default function ScheduleJobDashboard() {
                             </td>
 
                             <td className="px-6 py-4 whitespace-nowrap">
-                              <div className="flex items-center gap-2">
+                              <div className="flex flex-wrap items-center gap-2">
                                 <button
                                   onClick={() => handleEdit(job)}
                                   className="p-2 rounded-xl bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-300 hover:bg-green-100 dark:hover:bg-green-900/50 transition"
@@ -950,7 +950,7 @@ export default function ScheduleJobDashboard() {
                     of <span className="font-medium">{totalCount}</span> results
                   </p>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <button
                       onClick={() => setPageNumber((prev) => Math.max(prev - 1, 1))}
                       disabled={pageNumber === 1}
@@ -999,7 +999,7 @@ export default function ScheduleJobDashboard() {
                         setPageNumber(1);
                         setPageSize(Number(e.target.value));
                       }}
-                      className="ml-2 px-3 py-2 border border-gray-300 dark:border-gray-700 rounded-xl text-sm
+                      className="sm:ml-2 px-3 py-2 border border-gray-300 dark:border-gray-700 rounded-xl text-sm
                   bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
                     >
                       <option value={5}>5 / page</option>
@@ -1017,8 +1017,8 @@ export default function ScheduleJobDashboard() {
               <CalendarSkeleton />
             ) : (
               <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
-                <div className="">
-                  <div className="rounded-2xl border border-gray-200 dark:border-gray-700 overflow-hidden">
+                <div className="overflow-x-auto">
+                  <div className="rounded-2xl border border-gray-200 dark:border-gray-700 overflow-hidden min-w-[580px] md:min-w-0">
                     <Calendar
                       localizer={localizer}
                       events={jobs.map((job) => ({
@@ -1369,7 +1369,7 @@ export default function ScheduleJobDashboard() {
                         Assign to Team
                       </label>
 
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <select
                           value={formData.teamId}
                           disabled={formData.assignedUserId !== 0}
@@ -1415,7 +1415,7 @@ export default function ScheduleJobDashboard() {
                         Assign to User
                       </label>
 
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <select
                           value={formData.assignedUserId}
                           disabled={formData.teamId !== 0}

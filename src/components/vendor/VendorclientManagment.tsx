@@ -1727,10 +1727,10 @@ const ClientManagement = () => {
               </div>
             )}
           </div>
-          <div className="flex items-center justify-between border-t border-gray-200 bg-white px-4 py-3 sm:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-3 sm:px-6">
             {/* Left side: Showing entries */}
             <div className="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between">
-              <p className="text-sm text-gray-700">
+              <p className="text-sm text-gray-700 dark:text-gray-300">
                 Showing{" "}
                 <span className="font-medium">
                   {(pageNumber - 1) * pageSize + 1}
@@ -1744,7 +1744,7 @@ const ClientManagement = () => {
             </div>
 
             {/* Right side: Pagination Controls */}
-            <div className="flex items-center space-x-2">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
               <button
                 onClick={() => setPageNumber((prev) => Math.max(prev - 1, 1))}
                 disabled={pageNumber === 1}
@@ -1798,7 +1798,7 @@ const ClientManagement = () => {
                   setPageNumber(1);
                   setPageSize(Number(e.target.value));
                 }}
-                className="ml-3 px-3 py-2 border rounded-md text-sm  dark:text-white dark:bg-gray-700"
+                className="sm:ml-3 px-3 py-2 border rounded-md text-sm  dark:text-white dark:bg-gray-700"
               >
                 <option value={5}>5 / page</option>
                 <option value={10}>10 / page</option>
@@ -1811,8 +1811,8 @@ const ClientManagement = () => {
 
       {/* User Modal */}
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-          <div className="bg-white rounded-2xl shadow-2xl w-11/12 md:w-3/4 lg:w-2/3 max-h-[90vh] flex flex-col">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-3 sm:p-4">
+          <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-full sm:w-11/12 md:w-3/4 lg:w-2/3 max-h-[90dvh] flex flex-col">
             {/* ===== Header (Fixed) ===== */}
             <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 rounded-t-2xl sticky top-0 bg-white z-10">
               <h3 className="text-xl font-semibold text-gray-900">
@@ -3279,8 +3279,8 @@ const ClientManagement = () => {
               </div>
             )}
             {isOpen && (
-              <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
-                <div className="bg-white rounded-xl shadow-lg w-full max-w-md p-6">
+              <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-3 sm:p-4">
+                <div className="bg-white dark:bg-gray-900 rounded-xl shadow-lg w-full max-w-md max-h-[90dvh] overflow-y-auto p-5 sm:p-6">
                   <h2 className="text-lg font-semibold text-gray-800 dark:text-white">
                     Reject Job
                   </h2>
@@ -3322,8 +3322,8 @@ const ClientManagement = () => {
         </div>
       )}
       {openModal && selectedRow !== null && modalConfig && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-2xl shadow-lg p-6 w-full max-w-md">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3 sm:p-4">
+          <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-lg p-5 sm:p-6 w-full max-w-md max-h-[90dvh] overflow-y-auto">
             <h2 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
               {modalConfig.icon}
               {modalConfig.title}
@@ -3383,8 +3383,8 @@ const ClientManagement = () => {
       )}
 
       {openModalAssign && selectedRow !== null && assing && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-2xl shadow-lg p-6 w-full max-w-md">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3 sm:p-4">
+          <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-lg p-5 sm:p-6 w-full max-w-md max-h-[90dvh] overflow-y-auto">
             <div className="mt-4">
               <label className="block text-sm font-medium text-gray-700 mb-2 dark:text-white">
                 Select Vendors
@@ -3529,8 +3529,8 @@ const ClientManagement = () => {
 
       {/* Materials Modal */}
       {isMaterialsOpen && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-full max-w-2xl p-8 animate-fadeIn">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3 sm:p-4">
+          <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90dvh] overflow-y-auto p-5 sm:p-8 animate-fadeIn">
             {/* Header */}
             <div className="flex justify-between items-center border-b pb-4 mb-4">
               <h2 className="text-2xl font-bold text-gray-800 dark:text-white flex items-center gap-2">
@@ -3709,7 +3709,7 @@ const ClientManagement = () => {
                 />
               ) : /\.(doc|docx|xls|xlsx|csv)$/i.test(currentDoc?.uri) ? (
                 <iframe
-                  src={`http://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(
+                  src={`https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(
                     currentDoc?.uri
                   )}`}
                   title="Document Preview"

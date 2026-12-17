@@ -209,17 +209,14 @@ export const roleSidebarConfig: Record<string, any[]> = {
   ],
   TeamLead: [
     { name: "Home", href: "/team-lead", icon: LayoutDashboard },
-    { name: "My Account", href: "#", icon: UserCircle },
-    { name: "Team", href: "#", icon: Users },
-    { name: "Jobs", href: "#", icon: ClipboardList },
-    { name: "Reports", href: "#", icon: BarChart2 },
+    { name: "My Account", href: "/team-lead/settings", icon: UserCircle },
     { name: "Registered Device", href: "/team-lead/device", icon: Smartphone },
+    { name: "Settings", href: "/team-lead/settings", icon: Settings },
   ],
   Client: [
-
     { name: "Jobs", href: "/client/jobs", icon: ClipboardList },
     { name: "Invoices", href: "/client/invoices", icon: Receipt },
-
+    { name: "Settings", href: "/client/settings", icon: Settings },
   ],
   Customer: [
     { name: "Home", href: "/customer", icon: LayoutDashboard },
@@ -274,14 +271,12 @@ export const roleSidebarConfig: Record<string, any[]> = {
     },
   ],
   CallCenterSupport: [
-    { name: "Jobs", href: "/call-center-support/jobs", icon: ClipboardList },
     { name: "Clients", href: "/call-center-support/client", icon: UserCheck },
     { name: "Quotations", href: "/call-center-support/quotation", icon: FileText },
+    { name: "Settings", href: "/call-center-support/settings", icon: Settings },
   ],
   Default: [
     { name: "Home", href: "/", icon: LayoutDashboard },
-    { name: "Support", href: "#", icon: HelpCircle },
-
-    { name: "Settings", href: "#", icon: Settings },
+    { name: "Settings", href: "/settings", icon: Settings },
   ]
 };

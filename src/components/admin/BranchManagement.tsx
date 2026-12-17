@@ -349,7 +349,7 @@ const BranchManagement = () => {
                 </div>
 
                 {/* Hours Filter */}
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <div
                     className="flex items-center gap-2 px-3 py-2.5 rounded-xl
                   border border-gray-200 dark:border-gray-800
@@ -468,7 +468,7 @@ const BranchManagement = () => {
                           </button>
 
                           {/* Right actions */}
-                          <div className="flex items-center gap-2">
+                          <div className="flex flex-wrap items-center gap-2">
                             <button
                               onClick={() => openView(b)}
                               className="p-2 rounded-xl bg-blue-50 dark:bg-blue-950/40
@@ -565,7 +565,7 @@ const BranchManagement = () => {
                 results
               </p>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   onClick={() => setPageNumber((prev) => Math.max(prev - 1, 1))}
                   disabled={pageNumber === 1}
@@ -614,7 +614,7 @@ const BranchManagement = () => {
                     setPageNumber(1);
                     setPageSize(Number(e.target.value));
                   }}
-                  className="ml-2 px-3 py-2 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900
+                  className="sm:ml-2 px-3 py-2 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900
                 text-sm text-gray-700 dark:text-gray-200 outline-none"
                 >
                   <option value={5}>5 / page</option>
@@ -890,7 +890,7 @@ const BranchManagement = () => {
                       <label className="block text-sm font-semibold text-gray-700 dark:text-gray-200 mb-2">
                         Longitude
                       </label>
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <input
                           type="number"
                           step="0.000001"
@@ -1099,8 +1099,8 @@ const BranchManagement = () => {
 
       {/* ================= DELETE MODAL ================= */}
       {deleteModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-sm sm:items-center sm:p-3">
-          <div className="bg-white dark:bg-gray-950 rounded-3xl shadow-2xl w-full max-w-md overflow-hidden">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-sm p-3 sm:items-center sm:p-4">
+          <div className="bg-white dark:bg-gray-950 rounded-t-3xl sm:rounded-3xl shadow-2xl w-full max-w-md max-h-[90dvh] overflow-y-auto">
             <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900">
               <h3 className="text-lg font-bold text-gray-900 dark:text-white">
                 Delete Branch

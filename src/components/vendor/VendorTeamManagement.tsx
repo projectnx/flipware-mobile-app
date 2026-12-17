@@ -566,7 +566,7 @@ const TeamManagement = () => {
         <div className="h-px bg-gray-100 dark:bg-gray-800" />
 
         {/* ================= STATS ================= */}
-        <div className="px-4 py-4 grid grid-cols-3 gap-3 text-xs">
+        <div className="px-4 py-4 grid grid-cols-3 gap-2 sm:gap-3 text-xs">
           <div className="flex flex-col items-center justify-center rounded-xl bg-gray-50 dark:bg-gray-900 px-3 py-3">
             <span className="text-gray-500">Members</span>
             <span className="font-semibold text-gray-900 dark:text-white mt-1">
@@ -695,8 +695,8 @@ const TeamManagement = () => {
 
     {/* ===== Delete Modal (same logic) ===== */}
     {openModal && deleteTeamId !== null && (
-      <div className="fixed inset-0 bg-black/50 flex items-end sm:items-center justify-center z-50">
-        <div className="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl shadow-lg p-6">
+      <div className="fixed inset-0 bg-black/50 flex items-end sm:items-center justify-center z-50 p-3 sm:p-4">
+        <div className="bg-white dark:bg-gray-900 w-full sm:max-w-md max-h-[90dvh] overflow-y-auto rounded-t-3xl sm:rounded-3xl shadow-lg p-5 sm:p-6">
           <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
             🗑️ Delete Team
           </h2>
@@ -727,11 +727,11 @@ const TeamManagement = () => {
 
     {/* ===== Team Modal (Bottom Sheet style) ===== */}
      {showModal && (
-<div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-sm sm:items-center sm:px-3">
-          <div className="bg-white dark:bg-gray-950 rounded-3xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden border border-gray-200 dark:border-gray-800">  
+<div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-sm p-3 sm:items-center sm:p-4">
+          <div className="bg-white dark:bg-gray-950 rounded-t-3xl sm:rounded-3xl shadow-2xl w-full max-w-3xl max-h-[90dvh] flex flex-col overflow-hidden border border-gray-200 dark:border-gray-800">
             {/* ===== Header (Fixed) ===== */}
-            <div className="flex items-center justify-between px-6 py-4 border-b sticky top-0 bg-white z-10">
-              <h3 className="text-lg font-medium text-gray-900">
+            <div className="flex items-center justify-between px-4 sm:px-6 py-4 border-b border-gray-200 dark:border-gray-800 sticky top-0 bg-white dark:bg-gray-950 z-10">
+              <h3 className="text-lg font-medium text-gray-900 dark:text-white">
                 {modalType === "add"
                   ? "Create New Team"
                   : modalType === "edit"

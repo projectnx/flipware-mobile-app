@@ -9,11 +9,18 @@ if (
   'serviceWorker' in navigator &&
   !Capacitor.isNativePlatform()
 ) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch((err) => {
-      console.warn('PWA service worker registration skipped:', err);
+  if (import.meta.env.PROD) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js').catch((err) => {
+        console.warn('PWA service worker registration skipped:', err);
+      });
     });
-  });
+  } else {
+    // Prevent stale PWA cache from serving old components during vite dev
+    navigator.serviceWorker.getRegistrations().then((regs) => {
+      regs.forEach((reg) => void reg.unregister());
+    }).catch(() => {});
+  }
 }
 
 createRoot(document.getElementById('root')!).render(

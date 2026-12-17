@@ -1023,14 +1023,14 @@ export default function PhasesPage() {
 
       {/* View Phase Details Modal */}
       {openDetailDialog && selectedPhase && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50">
-          <div className="bg-white rounded-2xl shadow-2xl w-11/12 md:w-3/4 lg:w-2/3 max-h-[90vh] flex flex-col animate-fadeIn relative">
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-3 sm:p-4">
+          <div className="bg-white rounded-2xl shadow-2xl w-full sm:w-11/12 md:w-3/4 lg:w-2/3 max-h-[90dvh] flex flex-col overflow-hidden animate-fadeIn relative">
 
             {/* Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 rounded-t-2xl bg-gray-50 sticky top-0 z-10">
+            <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 sm:py-4 border-b border-gray-200 rounded-t-2xl bg-gray-50 shrink-0">
 
               <div>
-                <h3 className="text-xl font-semibold text-gray-900">
+                <h3 className="text-lg sm:text-xl font-semibold text-gray-900">
                   Phase Details
                 </h3>
 
@@ -1039,7 +1039,7 @@ export default function PhasesPage() {
 
               <button
                 onClick={() => setOpenDetailDialog(false)}
-                className="h-10 w-10 rounded-full hover:bg-white/20 flex items-center justify-center text-2xl"
+                className="h-10 w-10 rounded-full hover:bg-gray-200 text-gray-600 flex items-center justify-center text-2xl"
               >
                 ×
               </button>
@@ -1047,7 +1047,7 @@ export default function PhasesPage() {
 
 
 
-            <div className="p-6">
+            <div className="p-4 sm:p-6 overflow-y-auto flex-1">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 
                 <div>
@@ -1060,7 +1060,7 @@ export default function PhasesPage() {
                 <div>
                   <p className="text-sm text-gray-500">Budget</p>
                   <p className="mt-1 font-semibold text-gray-900">
-                    ₹ {Number(selectedPhase.budget || 0).toLocaleString()}
+                    {user?.currencySymbol || "R"} {Number(selectedPhase.budget || 0).toLocaleString()}
                   </p>
                 </div>
 

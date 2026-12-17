@@ -123,21 +123,21 @@ export default function DashboardPage() {
     },
     {
       title: "Total Budget",
-      value: `₹${summary?.totalBudget || 0}`,
+      value: `${user?.currencySymbol || "R"}${summary?.totalBudget || 0}`,
       subtitle: "Project Budget",
       icon: PieChart,
       color: "bg-indigo-500",
     },
     {
       title: "Allocated Budget",
-      value: `₹${summary?.allocatedBudget || 0}`,
+      value: `${user?.currencySymbol || "R"}${summary?.allocatedBudget || 0}`,
       subtitle: "Allocated",
       icon: CircleDollarSign,
       color: "bg-yellow-500",
     },
     {
       title: "Completed Budget",
-      value: `₹${summary?.completedBudget || 0}`,
+      value: `${user?.currencySymbol || "R"}${summary?.completedBudget || 0}`,
       subtitle: "Completed",
       icon: Wallet,
       color: "bg-emerald-500",
@@ -254,19 +254,19 @@ export default function DashboardPage() {
               return (
                 <div
                   key={item.title}
-                  className="bg-white rounded-2xl border p-5 shadow-sm"
+                  className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 p-4 sm:p-5 shadow-sm"
                 >
-                  <div className="flex justify-between items-start">
-                    <div>
-                      <p className="text-sm font-medium text-gray-600">
+                  <div className="flex justify-between items-start gap-2">
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-gray-600 dark:text-gray-300">
                         {item.title}
                       </p>
 
-                      <h2 className="text-3xl font-bold mt-2">
+                      <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mt-2">
                         {item.value}
                       </h2>
 
-                      <p className="text-sm text-slate-500 mt-1">
+                      <p className="text-sm text-slate-500 dark:text-gray-400 mt-1">
                         {item.subtitle}
                       </p>
                     </div>

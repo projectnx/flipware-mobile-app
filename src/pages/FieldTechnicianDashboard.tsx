@@ -449,10 +449,7 @@ const FieldTechnicianDashboard = () => {
                                         cx="50%"
                                         cy="50%"
                                         labelLine={false}
-                                        label={({ name, percent }) =>
-                                            `${name}: ${((percent || 0) * 100).toFixed(0)}%`
-                                        }
-                                        outerRadius={85}
+                                        outerRadius={70}
                                         fill="#8884d8"
                                         dataKey="value"
                                     >
@@ -474,7 +471,7 @@ const FieldTechnicianDashboard = () => {
 
                 {/* Recent Schedule Jobs Calendar */}
                 <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
-                    <div className="p-6 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
+                    <div className="p-4 sm:p-6 border-b border-gray-200 dark:border-gray-700 flex flex-wrap items-center justify-between gap-2">
                         <div>
                             <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
                                 Recent Schedule Jobs
@@ -486,12 +483,12 @@ const FieldTechnicianDashboard = () => {
                                 </p>
                             )}
                         </div>
-                        <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">
+                        <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 shrink-0">
                             {jobs.length} Scheduled
                         </span>
                     </div>
                     <div className="overflow-x-auto">
-                        <div className="p-4 bg-white dark:bg-gray-800 rounded-b-xl">
+                        <div className="p-3 sm:p-4 bg-white dark:bg-gray-800 rounded-b-xl min-w-[580px] md:min-w-0">
                             <Calendar
                                 localizer={localizer}
                                 events={jobs.map((job) => ({
@@ -545,7 +542,7 @@ const FieldTechnicianDashboard = () => {
                                 components={{
                                     toolbar: (toolbarProps: any) => (
                                         <div className="rbc-toolbar flex flex-wrap justify-between items-center mb-2 gap-2">
-                                            <div className="space-x-2">
+                                            <div className="flex flex-wrap gap-1.5 sm:gap-2">
                                                 <button
                                                     type="button"
                                                     className="px-3 py-1 rounded-md text-sm font-medium bg-gray-200 text-gray-800 hover:bg-gray-300 dark:bg-gray-700 dark:text-white dark:hover:bg-gray-600"
@@ -571,7 +568,7 @@ const FieldTechnicianDashboard = () => {
 
                                             <h2 className="font-semibold text-lg">{toolbarProps.label}</h2>
 
-                                            <div className="space-x-2">
+                                            <div className="flex flex-wrap gap-1.5 sm:gap-2">
                                                 {["month", "week", "day", "agenda"].map((view) => (
                                                     <button
                                                         type="button"
@@ -800,7 +797,7 @@ const FieldTechnicianDashboard = () => {
             <div className="flex-1 min-w-0">
                 {/* Top bar */}
                 <div className="sticky top-0 z-30 bg-white/95 dark:bg-gray-800/95 backdrop-blur-md custom:bg-custom-surface shadow-professional border-b border-gray-200 dark:border-gray-700 custom:border-gray-300">
-                    <div className="flex items-center justify-between h-16 px-4 lg:px-6">
+                    <div className="flex items-center justify-between h-16 px-2.5 sm:px-4 lg:px-6 gap-2">
                         <div className="flex items-center space-x-2">
                             <button
                                 onClick={() => setSidebarOpen(true)}
@@ -819,7 +816,7 @@ const FieldTechnicianDashboard = () => {
                             </div>
                         </div>
 
-                        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+                        <div className="flex items-center gap-1 sm:gap-3 shrink-0">
                             <ThemeToggle />
 
                             <button
@@ -994,7 +991,7 @@ const FieldTechnicianDashboard = () => {
                     </div>
 
                     {open && (
-                        <div className="absolute right-0 mr-4 w-80 bg-white dark:bg-gray-900 shadow-2xl rounded-2xl border border-gray-100 dark:border-gray-700 z-50 transition-all duration-200">
+                        <div className="fixed sm:absolute left-3 right-3 sm:left-auto sm:right-0 top-16 sm:top-auto sm:mr-4 sm:w-80 bg-white dark:bg-gray-900 shadow-2xl rounded-2xl border border-gray-100 dark:border-gray-700 z-50 transition-all duration-200">
                             <div className="flex items-center justify-between px-5 py-3 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 rounded-t-2xl">
                                 <h4 className="text-gray-900 dark:text-gray-100 font-semibold text-base">
                                     Notifications

@@ -290,24 +290,24 @@ const BranchManagerDashBoard = () => {
         </div>
 
         {/* Stats Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mt-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 mt-4">
           {stats.map((stat) => (
             <div
               key={stat.name}
-              className="bg-white rounded-xl shadow-sm p-6 border border-gray-200"
+              className="bg-white rounded-xl shadow-sm p-3.5 sm:p-6 border border-gray-200"
             >
-              <div className="flex items-center">
+              <div className="flex items-center gap-2.5 sm:gap-4">
                 <div className="flex-shrink-0">
-                  <div className="bg-blue-100 p-3 rounded-lg">
-                    <stat.icon className="w-6 h-6 text-blue-600" />
+                  <div className="bg-blue-100 p-2 sm:p-3 rounded-lg">
+                    <stat.icon className="w-5 h-5 sm:w-6 sm:h-6 text-blue-600" />
                   </div>
                 </div>
-                <div className="ml-4">
-                  <p className="text-sm font-medium text-gray-600">
+                <div className="min-w-0">
+                  <p className="text-xs sm:text-sm font-medium text-gray-600 truncate">
                     {stat.name}
                   </p>
-                  <div className="flex items-baseline">
-                    <p className="text-2xl font-semibold text-gray-900">
+                  <div className="flex flex-wrap items-baseline gap-1 sm:gap-2">
+                    <p className="text-xl sm:text-2xl font-semibold text-gray-900">
                       {stat.value}
                     </p>
                     <p
@@ -360,10 +360,7 @@ const BranchManagerDashBoard = () => {
                   cx="50%"
                   cy="50%"
                   labelLine={false}
-                  label={({ name, percent }) =>
-                    `${name}: ${(percent * 100).toFixed(0)}%`
-                  }
-                  outerRadius={80}
+                  outerRadius={70}
                   fill="#8884d8"
                   dataKey="value"
                 >
@@ -394,7 +391,7 @@ const BranchManagerDashBoard = () => {
             </div>
           </div>
           <div className="overflow-x-auto">
-            <div className="p-4   bg-white dark:bg-gray-700 rounded-lg shadow">
+            <div className="p-3 sm:p-4 bg-white dark:bg-gray-700 rounded-lg shadow min-w-[580px] md:min-w-0">
               <Calendar
                 localizer={localizer}
                 events={jobs.map((job) => ({
@@ -414,7 +411,6 @@ const BranchManagerDashBoard = () => {
     `}
                 selectable
                 onSelectEvent={(event) => handleEventClick(event)}
-                onSelectSlot={(slotInfo) => handleSlotSelect(slotInfo)}
                 eventPropGetter={(event) => {
                   let bgColor = "#6b7280"; // default gray
                   switch (event.statusId || event.status) {
@@ -469,7 +465,7 @@ const BranchManagerDashBoard = () => {
                 components={{
                   toolbar: (toolbarProps) => (
                     <div className="rbc-toolbar flex flex-wrap justify-between items-center mb-2 gap-2">
-                      <div className="space-x-2">
+                      <div className="flex flex-wrap gap-1.5 sm:gap-2">
                         <button
                           className="px-3 py-1 rounded-md text-sm font-medium 
                          bg-gray-200 text-gray-800 hover:bg-gray-300 
@@ -500,12 +496,12 @@ const BranchManagerDashBoard = () => {
                         {toolbarProps.label}
                       </h2>
 
-                      <div className="space-x-2">
+                      <div className="flex flex-wrap gap-1.5 sm:gap-2">
                         {["month", "week", "day", "agenda"].map((view) => (
                           <button
                             key={view}
                             onClick={() => toolbarProps.onView(view)}
-                            className={` rounded-md text-sm font-medium
+                            className={`px-3 py-1 rounded-md text-sm font-medium
                   bg-gray-200 text-gray-800 hover:bg-gray-300
                   dark:bg-gray-800 dark:text-white dark:hover:bg-gray-600
                   ${toolbarProps.view === view ? "ring-2 ring-blue-400 dark:ring-blue-300" : ""}`}
@@ -538,7 +534,7 @@ const BranchManagerDashBoard = () => {
                 Recent Jobs
               </h3>
               <Link
-                to="/customer/jobs"
+                to="/branch-Manager/jobs"
                 className="text-sm text-green-600 hover:text-green-700 font-medium"
               >
                 View all →

@@ -53,8 +53,8 @@ const ExportModal = ({ open, onClose, reportTypes, rows, defaultTitle }: Props) 
   };
 
   return (
-   <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-  <div className="w-full max-w-2xl rounded-2xl border border-gray-200 bg-white dark:bg-slate-900 dark:border-slate-700 shadow-2xl p-6 space-y-6">
+   <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-3 sm:p-4">
+  <div className="w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-2xl border border-gray-200 bg-white dark:bg-slate-900 dark:border-slate-700 shadow-2xl p-5 sm:p-6 space-y-6">
 
     {/* Header */}
     <div className="flex items-center justify-between">

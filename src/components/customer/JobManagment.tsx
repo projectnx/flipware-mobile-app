@@ -1824,7 +1824,7 @@ const JobManagement = () => {
                   </div>
                   <button
                     onClick={() => setOpenDoc(false)}
-                    className="text-white hover:bg-white/20 rounded-full p-2 transition-colors"
+                    className="text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full p-2 transition-colors"
                   >
                     ✕
                   </button>
@@ -1846,7 +1846,7 @@ const JobManagement = () => {
                     />
                   ) : /\.(doc|docx)$/i.test(currentDoc?.uri) ? (
                     <iframe
-                      src={`http://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(
+                      src={`https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(
                         currentDoc?.uri,
                       )}`}
                       title="Word Preview"
@@ -1991,24 +1991,27 @@ const JobManagement = () => {
                 </div>
                 <div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2 mt-4">
-                      Location <span className="text-red-500">*</span>
-                    </label>
+                    <div className="flex items-center justify-between mb-2 mt-4">
+                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-200">
+                        Location <span className="text-red-500">*</span>
+                      </label>
+                      <button
+                        type="button"
+                        onClick={requestCurrentLocation}
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 bg-blue-50 px-2.5 py-1.5 rounded-lg hover:bg-blue-100"
+                      >
+                        <LocateFixed className="h-4 w-4" />
+                        <span>Use GPS</span>
+                      </button>
+                    </div>
                     <textarea
                       name="businessAddress"
                       value={formData.location}
                       rows={2}
-                      className={`form-input dark:bg-gray-800 border-gray-300"
-                        `}
+                      className="form-input dark:bg-gray-800 border-gray-300"
                       placeholder="Complete business address"
                     />
                   </div>
-                  <button
-                    onClick={requestCurrentLocation}
-                    className="absolute top-3 right-3 z-[9999] bg-white p-2 rounded-full shadow-md hover:bg-gray-100"
-                  >
-                    <LocateFixed className="h-5 w-5 text-blue-600" />
-                  </button>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {/* Category */}
@@ -2204,7 +2207,7 @@ const JobManagement = () => {
                               onChange={(e) =>
                                 setEditingNoteText(e.target.value)
                               }
-                              className="w-60 h-24 text-sm text-gray-800 dark:text-gray-100 bg-transparent border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-none transition"
+                              className="w-full max-w-[240px] sm:w-60 h-24 text-sm text-gray-800 dark:text-gray-100 bg-transparent border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-none transition"
                             />
                             <div className="flex justify-end gap-2">
                               <button
@@ -2230,7 +2233,7 @@ const JobManagement = () => {
             : "bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-100 border border-gray-200 dark:border-gray-600 rounded-bl-none"
         }`}
                           >
-                            <p className="text-sm leading-relaxed whitespace-pre-wrap w-60">
+                            <p className="text-sm leading-relaxed whitespace-pre-wrap w-full max-w-[240px] sm:w-60">
                               {note.note}
                             </p>
 
@@ -2247,7 +2250,7 @@ const JobManagement = () => {
                             </div>
 
                             {isCurrentUser && (
-                              <div className="absolute top-2 right-2 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                              <div className="absolute top-2 right-2 flex gap-2 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
                                 <button
                                   onClick={() => {
                                     setEditingNoteId(note.id);

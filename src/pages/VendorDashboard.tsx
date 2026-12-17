@@ -344,11 +344,11 @@ const VendorDashboard = () => {
     return (
       <div className="">
         {/* Welcome Section */}
-        <div className="bg-gradient-to-r from-green-600 to-emerald-700 rounded-xl p-6 text-white">
-          <h1 className="text-2xl font-bold mb-2">
+        <div className="bg-gradient-to-r from-green-600 to-emerald-700 rounded-xl p-4 sm:p-6 text-white">
+          <h1 className="text-xl sm:text-2xl font-bold mb-1 sm:mb-2">
             Welcome back, {user?.firstName}!
           </h1>
-          <p className="text-green-100">
+          <p className="text-sm sm:text-base text-green-100">
             Here's your team's performance overview for today.
           </p>
         </div>
@@ -391,7 +391,7 @@ const VendorDashboard = () => {
           </div>
 
           {/* BODY */}
-          <div className="relative h-[500px] w-full">
+          <div className="relative h-[320px] sm:h-[500px] w-full">
 
             {/* âœ… MAP ALWAYS RENDER */}
             <MapContainer
@@ -416,11 +416,11 @@ const VendorDashboard = () => {
                   icon={getIconByPriority(job.priorityName)}
                 >
                   <Popup>
-                    <div className="w-[280px] text-sm font-medium">
+                    <div className="w-[240px] max-w-[calc(100vw-4rem)] sm:w-[280px] text-sm font-medium">
 
                       {/* HEADER */}
                       <div className="mb-2">
-                        <h3 className="font-semibold dark:text-gray-900 text-base leading-tight">
+                        <h3 className="font-semibold text-gray-900 text-base leading-tight">
                           {job.title}
                         </h3>
 
@@ -547,24 +547,24 @@ const VendorDashboard = () => {
         {loadingSkelton ? (
           <StatsSkeleton />
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mt-4">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 mt-4">
             {stats.map((stat) => (
               <div
                 key={stat.name}
-                className="bg-white rounded-xl shadow-sm p-6 border border-gray-200"
+                className="bg-white rounded-xl shadow-sm p-3.5 sm:p-6 border border-gray-200"
               >
-                <div className="flex items-center">
+                <div className="flex items-center gap-2.5 sm:gap-4">
                   <div className="flex-shrink-0">
-                    <div className="bg-green-100 p-3 rounded-lg">
-                      <stat.icon className="w-6 h-6 text-green-600" />
+                    <div className="bg-green-100 p-2 sm:p-3 rounded-lg">
+                      <stat.icon className="w-5 h-5 sm:w-6 sm:h-6 text-green-600" />
                     </div>
                   </div>
-                  <div className="ml-4">
-                    <p className="text-sm font-medium text-gray-600">
+                  <div className="min-w-0">
+                    <p className="text-xs sm:text-sm font-medium text-gray-600 truncate">
                       {stat.name}
                     </p>
-                    <div className="flex items-baseline">
-                      <p className="text-2xl font-semibold text-gray-900">
+                    <div className="flex flex-wrap items-baseline gap-1 sm:gap-2">
+                      <p className="text-xl sm:text-2xl font-semibold text-gray-900">
                         {stat.value}
                       </p>
                       <p
@@ -672,12 +672,12 @@ const VendorDashboard = () => {
                   to="/vendor/Schedule"
                   className="text-sm text-green-600 hover:text-green-700 font-medium"
                 >
-                  View all â†’
+                  View all →
                 </Link>
               </div>
             </div>
             <div className="overflow-x-auto">
-              <div className="p-4   bg-white dark:bg-gray-700 rounded-lg shadow">
+              <div className="p-3 sm:p-4 bg-white dark:bg-gray-700 rounded-lg shadow min-w-[580px] md:min-w-0">
                 <Calendar
                   localizer={localizer}
                   events={jobs.map((job) => ({
@@ -697,7 +697,6 @@ const VendorDashboard = () => {
       `}
                   selectable
                   onSelectEvent={(event) => handleEventClick(event)}
-                  onSelectSlot={(slotInfo) => handleSlotSelect(slotInfo)}
                   eventPropGetter={(event) => {
                     let bgColor = "#6b7280"; // default gray
                     switch (event.statusId || event.status) {
@@ -752,7 +751,7 @@ const VendorDashboard = () => {
                   components={{
                     toolbar: (toolbarProps) => (
                       <div className="rbc-toolbar flex flex-wrap justify-between items-center mb-2 gap-2">
-                        <div className="space-x-2">
+                        <div className="flex flex-wrap gap-1.5 sm:gap-2">
                           <button
                             className="px-3 py-1 rounded-md text-sm font-medium 
                           bg-gray-200 text-gray-800 hover:bg-gray-300 
@@ -783,7 +782,7 @@ const VendorDashboard = () => {
                           {toolbarProps.label}
                         </h2>
 
-                        <div className="space-x-2">
+                        <div className="flex flex-wrap gap-1.5 sm:gap-2">
                           {["month", "week", "day", "agenda"].map((view) => (
                             <button
                               key={view}
@@ -1019,7 +1018,12 @@ const VendorDashboard = () => {
   };
 
   const menus = roleSidebarConfig[user?.userRoleName] || [];
-  const existingUser = JSON.parse(localStorage.getItem("userData")) || {};
+  let existingUser: any = {};
+  try {
+    existingUser = JSON.parse(localStorage.getItem("userData") || "{}") || {};
+  } catch {
+    existingUser = {};
+  }
 
   const handleEventClick = (event) => {
     setFormData({
@@ -1179,7 +1183,7 @@ const VendorDashboard = () => {
       <Sidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
 
       {open && (
-        <div className="absolute right-0 mt-14 mr-4 w-96 bg-white dark:bg-gray-900 shadow-2xl rounded-2xl border border-gray-100 dark:border-gray-700 z-50 overflow-hidden transition-all duration-200">
+        <div className="absolute right-0 mt-14 mr-3 sm:mr-4 w-[calc(100vw-1.5rem)] max-w-sm sm:w-96 bg-white dark:bg-gray-900 shadow-2xl rounded-2xl border border-gray-100 dark:border-gray-700 z-50 overflow-hidden transition-all duration-200">
           {/* Header */}
           <div className="flex items-center justify-between px-5 py-3 bg-gray-50 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
             <h4 className="text-gray-900 dark:text-gray-100 font-semibold text-sm uppercase tracking-wide">
@@ -1411,9 +1415,9 @@ const VendorDashboard = () => {
                     user?.vendorId ||
                     user?.id ||
                     user?.userId ||
-                    storedUser?.vendorId ||
-                    storedUser?.id ||
-                    storedUser?.userId
+                    existingUser?.vendorId ||
+                    existingUser?.id ||
+                    existingUser?.userId
                   }
                   hideVendorFilter={true}
                 />
@@ -1428,7 +1432,9 @@ const VendorDashboard = () => {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </main>
-        <PrivateFooter />
+        <div className="hidden lg:block">
+          <PrivateFooter />
+        </div>
       </div>
     </div>
   );

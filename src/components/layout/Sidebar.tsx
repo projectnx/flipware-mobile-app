@@ -12,7 +12,14 @@ import { isSubscriptionBypassType } from "../../types/tenantSettings";
 const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
   const location = useLocation();
   const { user } = useAuth();
-  const existingUser = JSON.parse(sessionStorage.getItem("userData")) || {};
+  const existingUser = (() => {
+    try {
+      const raw = sessionStorage.getItem("userData");
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  })();
   const currentUser = user || existingUser;
 
   const rawMenus = roleSidebarConfig[currentUser?.userRoleName] || [];
@@ -72,6 +79,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
       border-r border-gray-200/60 dark:border-gray-800/60
       shadow-[0_20px_60px_rgba(0,0,0,0.25)]
       transition-all duration-300 ease-in-out
+      pt-[env(safe-area-inset-top)]
       ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}
       lg:translate-x-0 lg:static
     `}
@@ -245,8 +253,8 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
     </nav>
 
     {/* ================= FOOTER ================= */}
-    <div className="px-3 sm:px-4 pb-4 sm:pb-5">
-      <div className="rounded-3xl border border-gray-200/70 dark:border-gray-800/60 bg-gray-50/90 dark:bg-gray-950/90 backdrop-blur-xl p-4 shadow-inner">
+    <div className="px-3 sm:px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pb-5">
+      <div className="rounded-3xl border border-gray-200/70 dark:border-gray-800/60 bg-gray-50/90 dark:bg-gray-950/90 backdrop-blur-xl p-3 sm:p-4 shadow-inner">
         {/* Appearance */}
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
@@ -263,7 +271,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
         </div>
 
         {/* Divider */}
-        <div className="my-4 h-px bg-gradient-to-r from-transparent via-gray-300 dark:via-gray-700 to-transparent" />
+        <div className="my-2.5 sm:my-4 h-px bg-gradient-to-r from-transparent via-gray-300 dark:via-gray-700 to-transparent" />
 
         {/* Country */}
         <div className="flex items-center justify-between gap-3">
@@ -281,7 +289,7 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen }) => {
         </div>
 
         {/* Branding */}
-        <div className="mt-5 pt-4 border-t border-gray-200/60 dark:border-gray-800/60 flex items-center justify-center gap-2 opacity-80">
+        <div className="mt-3 sm:mt-5 pt-3 sm:pt-4 border-t border-gray-200/60 dark:border-gray-800/60 flex items-center justify-center gap-2 opacity-80">
           <img
             src={logo2}
             alt="Augsta Logo"

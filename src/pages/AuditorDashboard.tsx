@@ -9,6 +9,7 @@ import ClientManagement from "../components/admin/JobManagement";
 import PrivateFooter from "../components/Privatefooter";
 import Header from "../components/layout/Header";
 import Sidebar from "../components/layout/Sidebar";
+import BottomNavigation from "../components/layout/BottomNavigation";
 import VendorSettings from "../components/vendor/VendorSettings";
 
 import ReportSection from "../components/admin/JobReportSection";
@@ -23,16 +24,20 @@ const AuditorDashboard = () => {
 
 
     const menus = roleSidebarConfig[user?.userRoleName] || [];
-    const existingUser = JSON.parse(localStorage.getItem("userData")) || {};
-    console.log("existingUser", existingUser)
+    let existingUser: any = {};
+    try {
+        existingUser = JSON.parse(localStorage.getItem("userData") || "{}") || {};
+    } catch {
+        existingUser = {};
+    }
     return (
-        <div className="min-h-screen bg-gray-50 dark:bg-gray-900 custom:bg-custom-background">
+        <div className="flex min-h-screen bg-gray-50 dark:bg-gray-900 custom:bg-custom-background">
             {/* Sidebar (drawer on mobile, static on desktop) */}
-            <BottomNavigation role={"SuperAdmin"} />
+            <BottomNavigation role={user?.userRoleName || "Auditor"} />
             <Sidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
 
             {/* Main content wrapper */}
-            <div className="lg:pl-64">
+            <div className="flex-1 min-w-0">
                 {/* Header */}
                 <div className="sticky top-0 z-40">
                     <Header sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />

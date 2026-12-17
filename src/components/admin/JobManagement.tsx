@@ -2446,12 +2446,12 @@ const JobManagement = () => {
             </div>
 
             {/* Right side: Pagination Controls */}
-            <div className="flex items-center space-x-2">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
               <button
                 onClick={() => setPageNumber((prev) => Math.max(prev - 1, 1))}
                 disabled={pageNumber === 1}
                 className="inline-flex items-center px-3 py-1 rounded-md border text-sm font-medium 
-                 border-gray-300 bg-white text-gray-500 hover:bg-gray-50 disabled:opacity-50"
+                 border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-500 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-600 disabled:opacity-50"
               >
                 Prev
               </button>
@@ -2471,7 +2471,7 @@ const JobManagement = () => {
                     onClick={() => setPageNumber(num)}
                     className={`px-3 py-1 rounded-md text-sm font-medium ${pageNumber === num
                       ? "bg-blue-600 text-white"
-                      : "bg-white border border-gray-300 text-gray-700 hover:bg-gray-50"
+                      : "bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-600"
                       }`}
                   >
                     {num}
@@ -2486,7 +2486,7 @@ const JobManagement = () => {
                 }
                 disabled={pageNumber >= Math.ceil(totalCount / pageSize)}
                 className="inline-flex items-center px-3 py-1 rounded-md border text-sm font-medium 
-                 border-gray-300 bg-white text-gray-500 hover:bg-gray-50 disabled:opacity-50"
+                 border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-500 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-600 disabled:opacity-50"
               >
                 Next
               </button>
@@ -2500,7 +2500,7 @@ const JobManagement = () => {
                   setPageNumber(1);
                   setPageSize(Number(e.target.value));
                 }}
-                className="ml-3 px-3 py-2 border rounded-md text-sm  dark:text-white dark:bg-gray-700"
+                className="sm:ml-3 px-3 py-2 border rounded-md text-sm dark:text-white dark:bg-gray-700 dark:border-gray-600"
               >
                 <option value={5}>5 / page</option>
                 <option value={10}>10 / page</option>
@@ -2512,8 +2512,8 @@ const JobManagement = () => {
       )}
 
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
-          <div className="bg-white rounded-2xl shadow-2xl w-96 p-6 space-y-6 transform transition-all duration-200 scale-100">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-md sm:w-96 p-5 sm:p-6 space-y-6 transform transition-all duration-200 scale-100">
             {/* Header */}
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-2">
@@ -3229,7 +3229,7 @@ const JobManagement = () => {
                   </div>
 
                   {/* Documents Table */}
-                  <div className="border border-gray-200 rounded-lg max-h-64 overflow-y-auto">
+                  <div className="border border-gray-200 rounded-lg max-h-64 overflow-y-auto overflow-x-auto">
                     <table className="min-w-full divide-y divide-gray-200">
                       <thead className="bg-gray-100 sticky top-0 z-10">
                         <tr>
@@ -3460,7 +3460,7 @@ const JobManagement = () => {
                     />
                   ) : /\.(doc|docx|xls|xlsx|csv)$/i.test(currentDoc?.uri) ? (
                     <iframe
-                      src={`http://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(
+                      src={`https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(
                         currentDoc?.uri,
                       )}`}
                       title="Document Preview"

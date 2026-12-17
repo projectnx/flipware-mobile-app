@@ -3,7 +3,7 @@ import ThemeToggle from "../components/ThemeToggle";
 import { Link } from "react-router-dom";
 import Logo from "../components/PublicLogo";
 import Footer from "../components/Footer";
-import JoinUsButton from "../services/joinsUsbutton";
+import PublicMobileHeader from "../components/PublicMobileHeader";
 import { ChevronLeft, ChevronRight, Menu, X } from "lucide-react";
 
 const videos = [
@@ -296,184 +296,18 @@ export default function FAQPage() {
   };
 
     return (
-        <div className="bg-gray-50">
-            {/* MAIN HEADER */}
-            <header className="bg-white dark:bg-gray-800 custom:bg-custom-surface shadow-professional border-b border-gray-200 dark:border-gray-700 custom:border-gray-300 sticky top-0 z-50">
-                <div className="container-responsive">
-                    <div className="flex items-center justify-between h-16">
-                        {/* Logo */}
-                        <div
-                            className="flex items-center cursor-pointer"
-                            onClick={() => {
-                                window.scrollTo({
-                                    top: 0,
-                                    behavior: "smooth", // enables smooth scrolling
-                                });
-                            }}
-                        >
-                            <Link to="/">
-                                <Logo />
-                            </Link>
-                        </div>
-
-                        {/* Desktop Nav */}
-                        <nav className="hidden lg:flex space-x-6">
-                            <Link
-                                to="/service-request"
-                                className="block text-gray-700 dark:text-gray-300 custom:text-custom-text hover:text-blue-600 dark:hover:text-blue-400 custom:hover:text-custom-primary"
-                            >
-                                Raise a Complaint
-                            </Link>
-                            <a
-                                href="#services"
-                                className="text-gray-700 dark:text-gray-300 custom:text-custom-text hover:text-blue-600 dark:hover:text-blue-400 custom:hover:text-custom-primary transition-colors"
-                            >
-                                Services
-                            </a>
-                            <a
-                                href="#features"
-                                className="text-gray-700 dark:text-gray-300 custom:text-custom-text hover:text-blue-600 dark:hover:text-blue-400 custom:hover:text-custom-primary transition-colors"
-                            >
-                                Features
-                            </a>
-                            <a
-                                href="#testimonials"
-                                className="text-gray-700 dark:text-gray-300 custom:text-custom-text hover:text-blue-600 dark:hover:text-blue-400 custom:hover:text-custom-primary transition-colors"
-                            >
-                                Testimonials
-                            </a>
-                            <Link
-                                to="/pricing"
-                                className="text-gray-700 dark:text-gray-300 custom:text-custom-text hover:text-blue-600 dark:hover:text-blue-400 custom:hover:text-custom-primary transition-colors"
-                            >
-                                Pricing
-                            </Link>
-                            <Link
-                                to="/support"
-                                className="text-gray-700 dark:text-gray-300 custom:text-custom-text hover:text-blue-600 dark:hover:text-blue-400 custom:hover:text-custom-primary transition-colors"
-                            >
-                                Contact
-                            </Link>
-                            <a
-                                href="/#about"
-                                className="text-gray-700 dark:text-gray-300 custom:text-custom-text hover:text-blue-600 dark:hover:text-blue-400 custom:hover:text-custom-primary transition-colors"
-                            >
-                                About Us
-                            </a>
-                        </nav>
-
-                        {/* Desktop Buttons */}
-                        <div className="hidden lg:flex items-center space-x-4">
-                            <ThemeToggle />
-                            <Link
-                                to="/login"
-                                className="text-gray-700 dark:text-gray-300 custom:text-custom-text hover:text-blue-600 dark:hover:text-blue-400 custom:hover:text-custom-primary transition-colors"
-                            >
-                                Sign In
-                            </Link>
-                            <JoinUsButton />
-                        </div>
-
-                        {/* Mobile menu toggle */}
-                        <div className="lg:hidden">
-                            <button
-                                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                                className="text-gray-700 dark:text-gray-300 custom:text-custom-text"
-                            >
-                                {mobileMenuOpen ? (
-                                    <X className="w-6 h-6" />
-                                ) : (
-                                    <Menu className="w-6 h-6" />
-                                )}
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Mobile Menu */}
-                {mobileMenuOpen && (
-                    <div className="lg:hidden bg-white dark:bg-gray-800 custom:bg-custom-surface border-t border-gray-200 dark:border-gray-700 custom:border-gray-300 px-4 py-5 space-y-2 shadow-professional">
-                        {/* Theme */}
-                        <div className="flex justify-center pb-3">
-                            <ThemeToggle />
-                        </div>
-
-                        {/* Links */}
-                        <nav className="flex flex-col divide-y divide-gray-100 dark:divide-gray-700">
-                            <Link
-                                to="/service-request"
-                                className="py-3 text-gray-700 dark:text-gray-300"
-                            >
-                                Raise a Complaint
-                            </Link>
-
-                            <a
-                                href="#services"
-                                className="py-3 text-gray-700 dark:text-gray-300"
-                            >
-                                Services
-                            </a>
-
-                            <a
-                                href="#features"
-                                className="py-3 text-gray-700 dark:text-gray-300"
-                            >
-                                Features
-                            </a>
-
-                            <a
-                                href="#testimonials"
-                                className="py-3 text-gray-700 dark:text-gray-300"
-                            >
-                                Testimonials
-                            </a>
-
-                            <Link
-                                to="/pricing"
-                                className="py-3 text-gray-700 dark:text-gray-300"
-                            >
-                                Pricing
-                            </Link>
-
-                            <Link
-                                to="/support"
-                                className="py-3 text-gray-700 dark:text-gray-300"
-                            >
-                                Contact
-                            </Link>
-
-                            <a
-                                href="/#about"
-                                className="py-3 text-gray-700 dark:text-gray-300"
-                            >
-                                About Us
-                            </a>
-                        </nav>
-
-                        {/* Auth */}
-                        <div className="pt-4 space-y-3">
-                            <Link
-                                to="/login"
-                                className="block py-3 text-gray-700 dark:text-gray-300"
-                            >
-                                Sign In
-                            </Link>
-
-                            <JoinUsButton />
-                        </div>
-                    </div>
-                )}
-            </header>
+        <div className="bg-gray-50 dark:bg-slate-950 min-h-screen">
+            <PublicMobileHeader title="FAQs" />
 
             {/* MAIN LAYOUT */}
             {/* HERO */}
             <div className="   py-4 text-center px-3">
-                <h1 className="text-4xl font-bold text-gray-900">
+                <h1 className="text-2xl sm:text-4xl font-bold text-gray-900">
                     Professional Management
                     System –  FAQ & Product Videos
                 </h1>
 
-                <p className="text-gray-600 mt-2">
+                <p className="text-sm sm:text-base text-gray-600 mt-2">
                     Guides, tutorials and answers to common questions
                 </p>
 
@@ -482,15 +316,15 @@ export default function FAQPage() {
             </div>
 
             {/* VIDEO TUTORIALS */}
-            <section className="bg-gray-50 py-8">
-      <div className="max-w-6xl mx-auto px-6">
+            <section className="bg-gray-50 py-6 sm:py-8">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6">
         
         {/* MAIN VIDEO */}
-        <div className="rounded-xl overflow-hidden shadow-lg mb-8">
+        <div className="rounded-xl overflow-hidden shadow-lg mb-6 sm:mb-8 bg-black">
           <video
             ref={videoRef}
             controls
-            className="w-full h-[620px] object-cover rounded-xl"
+            className="w-full aspect-video max-h-[60vh] object-contain rounded-xl"
           >
             <source
               src={videos[activeVideo]?.url}
@@ -534,7 +368,7 @@ export default function FAQPage() {
             <div
               key={i}
               onClick={() => setActiveVideo(i)}
-              className={`min-w-[200px] snap-start cursor-pointer border rounded-lg overflow-hidden transition transform hover:scale-105
+              className={`min-w-[200px] snap-start cursor-pointer border rounded-xl overflow-hidden transition active:scale-[0.98] sm:hover:scale-105
               ${
                 activeVideo === i
                   ? "border-blue-500 shadow-lg"

@@ -894,9 +894,9 @@ const ReportSection = () => {
       </div>
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 mt-4">
         {/* ================= MAIN TABS ================= */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 mb-6">
-          <div className="border-b border-gray-200">
-            <nav className="-mb-px flex space-x-8 px-6">
+        <div className="bg-white dark:bg-gray-900 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 mb-6">
+          <div className="border-b border-gray-200 dark:border-gray-700">
+            <nav className="-mb-px flex space-x-5 sm:space-x-8 px-3 sm:px-6 overflow-x-auto">
               {mainTabs.map((tab) => {
                 const Icon = tab.icon;
                 return (
@@ -908,7 +908,7 @@ const ReportSection = () => {
                       setActiveMainTab(tab.id);
                       setActiveSubTab("summary");
                     }}
-                    className={`py-4 px-1 border-b-2 text-sm flex items-center transition
+                    className={`py-3.5 sm:py-4 px-1 border-b-2 text-sm flex items-center whitespace-nowrap shrink-0 transition
     ${activeMainTab === tab.id
                         ? "border-blue-500 text-blue-600 font-semibold"
                         : "border-transparent text-gray-700 hover:text-gray-900 hover:border-gray-300"
@@ -926,7 +926,7 @@ const ReportSection = () => {
         </div>
 
         {/* ================= SUB TABS ================= */}
-        <div className="bg-gray-50 rounded-xl p-2 flex gap-2 mb-6">
+        <div className="bg-gray-50 dark:bg-gray-800 rounded-xl p-2 flex gap-2 mb-6 overflow-x-auto">
           {subTabs.map((tab) => (
             <button
               key={tab.id}
@@ -935,7 +935,7 @@ const ReportSection = () => {
                 if (loading) return;
                 setActiveSubTab(tab.id);
               }}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg
+              className={`flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg whitespace-nowrap shrink-0 text-sm
     ${activeSubTab === tab.id
                   ? "bg-white text-blue-600 shadow"
                   : "text-gray-500"
@@ -1151,7 +1151,7 @@ const ReportSection = () => {
 
             {/* 2. CR-002: 7 Summary Metric KPI Cards */}
             <div>
-              <div className="flex items-center justify-between mb-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                 <h3 className="text-sm font-bold text-gray-700 dark:text-gray-200 uppercase tracking-wider flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-blue-500"></span>
                   Summary Indicators
@@ -1501,7 +1501,7 @@ const ReportSection = () => {
             ))}
 
             {!loading && charts?.length === 0 && (
-              <div className="col-span-3 text-center text-gray-500">
+              <div className="md:col-span-3 text-center text-gray-500">
                 No charts data found
               </div>
             )}

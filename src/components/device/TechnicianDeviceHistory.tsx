@@ -428,8 +428,9 @@ export const TechnicianDeviceHistory: React.FC = () => {
 
       {/* QR Code Modal for Device Verification */}
       {showQrModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm animate-fade-in">
-          <div className="relative w-full max-w-sm bg-white dark:bg-gray-900 rounded-3xl p-6 shadow-2xl border border-gray-100 dark:border-gray-800 text-center">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-slate-950/60 backdrop-blur-sm animate-fade-in">
+          <div className="relative w-full max-w-sm bg-white dark:bg-gray-900 rounded-t-[28px] sm:rounded-3xl p-5 sm:p-6 max-h-[90dvh] overflow-y-auto shadow-2xl border border-gray-100 dark:border-gray-800 text-center pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+            <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-gray-300 dark:bg-gray-700 sm:hidden" />
             <button
               type="button"
               onClick={() => setShowQrModal(false)}

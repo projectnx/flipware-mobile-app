@@ -904,7 +904,9 @@ export const DayPlannerPage: React.FC<DayPlannerPageProps> = ({
   const [routeLoading, setRouteLoading] = useState<boolean>(false);
   const [focusCoords, setFocusCoords] = useState<[number, number] | null>(null);
   const [isItineraryOpen, setIsItineraryOpen] = useState<boolean>(true);
-  const [isDirectionsOpen, setIsDirectionsOpen] = useState<boolean>(true);
+  const [isDirectionsOpen, setIsDirectionsOpen] = useState<boolean>(() =>
+    typeof window !== "undefined" ? window.innerWidth >= 640 : true
+  );
   const [isDirectionsMinimized, setIsDirectionsMinimized] = useState<boolean>(false);
   const lastRouteKeyRef = useRef<string>("");
   const mapInstanceRef = useRef<L.Map | null>(null);
@@ -1865,7 +1867,7 @@ export const DayPlannerPage: React.FC<DayPlannerPageProps> = ({
           toast.success(
             `Day Route: ${result.totalDistKm} km • ~${formatDuration(
               result.totalDurMin
-            )} across ${ordered.length} stops!`
+            )} across ${jobsToRoute.length} stops!`
           );
         }
       } catch (err) {
@@ -2657,7 +2659,7 @@ export const DayPlannerPage: React.FC<DayPlannerPageProps> = ({
                 {/* Date Range Start & End */}
                 {Number(period) === DayPlannerPeriod.DateRange && (
                   <>
-                    <div className="w-full sm:w-auto min-w-[130px] max-w-[150px] flex-shrink-0">
+                    <div className="w-full sm:w-auto min-w-0 sm:min-w-[130px] sm:max-w-[150px] flex-shrink-0">
                       <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1">
                         Start Date
                       </label>
@@ -2669,7 +2671,7 @@ export const DayPlannerPage: React.FC<DayPlannerPageProps> = ({
                       />
                     </div>
 
-                    <div className="w-full sm:w-auto min-w-[130px] max-w-[150px] flex-shrink-0">
+                    <div className="w-full sm:w-auto min-w-0 sm:min-w-[130px] sm:max-w-[150px] flex-shrink-0">
                       <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1">
                         End Date
                       </label>
@@ -2685,7 +2687,7 @@ export const DayPlannerPage: React.FC<DayPlannerPageProps> = ({
 
                 {/* Vendor Dropdown */}
                 {showVendorDropdown && (
-                  <div className="w-full sm:w-auto min-w-[150px] max-w-[210px] flex-1 sm:flex-initial">
+                  <div className="w-full sm:w-auto min-w-0 sm:min-w-[150px] sm:max-w-[210px] flex-1 sm:flex-initial">
                     <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1">
                       Vendor
                     </label>
@@ -2709,7 +2711,7 @@ export const DayPlannerPage: React.FC<DayPlannerPageProps> = ({
 
                 {/* Field Agent Dropdown - Only filled when vendor is selected */}
                 {!isFieldTech && (
-                  <div className="w-full sm:w-auto min-w-[150px] max-w-[210px] flex-1 sm:flex-initial">
+                  <div className="w-full sm:w-auto min-w-0 sm:min-w-[150px] sm:max-w-[210px] flex-1 sm:flex-initial">
                     <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 flex items-center justify-between mb-1">
                       <span>Field Agent</span>
                       {agentsLoading && (
@@ -2736,7 +2738,7 @@ export const DayPlannerPage: React.FC<DayPlannerPageProps> = ({
                 )}
 
                 {/* Priority Dropdown */}
-                <div className="w-full sm:w-auto min-w-[110px] max-w-[140px] flex-shrink-0">
+                <div className="w-full sm:w-auto min-w-0 sm:min-w-[110px] sm:max-w-[140px] flex-shrink-0">
                   <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 block mb-1">
                     Priority
                   </label>
@@ -2780,7 +2782,7 @@ export const DayPlannerPage: React.FC<DayPlannerPageProps> = ({
             <div
               className={`day-planner-map-container relative w-full ${isPreparingPrint
                 ? "max-w-[1020px] mx-auto h-[480px]"
-                : "h-[720px] md:h-[800px] lg:h-[850px]"
+                : "h-[440px] sm:h-[620px] md:h-[760px] lg:h-[850px]"
                 }`}
             >
               <MapContainer
@@ -3315,7 +3317,7 @@ export const DayPlannerPage: React.FC<DayPlannerPageProps> = ({
                       </button>
                     </div>
                   ) : (
-                    <div className="w-80 sm:w-88 bg-white/95 dark:bg-gray-800/95 backdrop-blur-md rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-700 overflow-hidden text-xs animate-in fade-in zoom-in-95 duration-150">
+                    <div className="w-[calc(100vw-2.5rem)] max-w-[330px] sm:w-88 bg-white/95 dark:bg-gray-800/95 backdrop-blur-md rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-700 overflow-hidden text-xs animate-in fade-in zoom-in-95 duration-150">
                       {/* Panel Header */}
                       <div className="p-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white flex items-center justify-between">
                         <div className="flex items-center gap-1.5 font-bold text-sm">
@@ -3726,7 +3728,7 @@ export const DayPlannerPage: React.FC<DayPlannerPageProps> = ({
           {/* 🖨️ PRINT-ONLY JOBS REFERENCE SHEET */}
           {visibleJobsOnMap.length > 0 && (
             <div className="hidden print:block mt-4 print-table">
-              <div className="flex items-center justify-between mb-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                 <h4 className="text-xs font-bold text-gray-800 uppercase tracking-wide">
                   Mapped Jobs Reference Sheet ({visibleJobsOnMap.length} Jobs)
                 </h4>
@@ -3840,7 +3842,7 @@ export const DayPlannerPage: React.FC<DayPlannerPageProps> = ({
           {/* ── 👥 Active Field Agents Status Bar (for Admin & Vendor with Multiple Agents) ── */}
           {uniqueAgents.length > 0 && (
             <div className="p-3.5 bg-slate-50/80 dark:bg-slate-900/60 border-b border-gray-200 dark:border-gray-700">
-              <div className="flex items-center justify-between mb-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                 <div className="flex items-center gap-1.5">
                   <User className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                   <span className="font-bold text-[11px] text-gray-800 dark:text-gray-200 uppercase tracking-wider">
@@ -4359,7 +4361,7 @@ export const DayPlannerPage: React.FC<DayPlannerPageProps> = ({
               {/* ⭐ CUSTOMER RATING & PERFORMANCE (FOR COMPLETED / RATED JOBS) */}
               {isCompletedJob(selectedDetailJob) && (
                 <div className="p-3.5 bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-950/40 dark:to-orange-950/30 rounded-xl border border-amber-200 dark:border-amber-800/60 shadow-xs">
-                  <div className="flex items-center justify-between mb-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                     <span className="text-xs font-bold text-amber-900 dark:text-amber-200 flex items-center gap-1.5">
                       <Star className="w-4 h-4 fill-amber-400 text-amber-500" />
                       <span>Customer Rating & Performance</span>
@@ -4400,7 +4402,7 @@ export const DayPlannerPage: React.FC<DayPlannerPageProps> = ({
                   {(selectedDetailJob.onTimeRate != null ||
                     selectedDetailJob.costingRate != null ||
                     selectedDetailJob.professionalismRate != null) && (
-                      <div className="grid grid-cols-3 gap-2 pt-2 border-t border-amber-200/70 dark:border-amber-800/50 text-[11px]">
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-amber-200/70 dark:border-amber-800/50 text-[11px]">
                         {selectedDetailJob.onTimeRate != null && (
                           <div className="p-1.5 bg-white/80 dark:bg-slate-900/70 rounded-lg text-center border border-amber-100 dark:border-amber-900/40">
                             <span className="text-gray-500 dark:text-gray-400 block text-[10px]">On-Time</span>

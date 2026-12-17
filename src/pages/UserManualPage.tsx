@@ -1,12 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import ThemeToggle from "../components/ThemeToggle";
-import { Link } from "react-router-dom";
-import Logo from "../components/PublicLogo";
-import logo2 from "../../public/logo2.png";
 import { apiService } from "../services/api";
-import JoinUsButton from "../services/joinsUsbutton";
-import { Menu, X } from "lucide-react";
 import Footer from "../components/Footer";
+import PublicMobileHeader from "../components/PublicMobileHeader";
+import { Menu } from "lucide-react";
+import logo2 from "../../public/logo2.png";
 
 /**
  * GitBook Style Docs UI (Single Component)
@@ -787,411 +784,411 @@ const MANUAL_DATA = [
   },
 
   {
-  group: "Branch Admin User Manual",
-  items: [
-    {
-      id: "ba-dashboard",
-      title: "Dashboard",
-      content: [
-        { type: "h1", text: "Branch Admin — Dashboard" },
-        {
-          type: "ul",
-          items: [
-            "Branch-level job overview",
-            "Products and operational summary"
-          ]
-        }
-      ]
-    },
+    group: "Branch Admin User Manual",
+    items: [
+      {
+        id: "ba-dashboard",
+        title: "Dashboard",
+        content: [
+          { type: "h1", text: "Branch Admin — Dashboard" },
+          {
+            type: "ul",
+            items: [
+              "Branch-level job overview",
+              "Products and operational summary"
+            ]
+          }
+        ]
+      },
 
-    {
-      id: "ba-product",
-      title: "Product Management",
-      content: [
-        { type: "h1", text: "Product Management" },
-        {
-          type: "ul",
-          items: [
-            "View branch products",
-            "Manage branch product availability"
-          ]
-        }
-      ]
-    },
+      {
+        id: "ba-product",
+        title: "Product Management",
+        content: [
+          { type: "h1", text: "Product Management" },
+          {
+            type: "ul",
+            items: [
+              "View branch products",
+              "Manage branch product availability"
+            ]
+          }
+        ]
+      },
 
-    {
-      id: "ba-job",
-      title: "Job Management (View Only)",
-      content: [
-        { type: "h1", text: "Job Management" },
-        {
-          type: "ul",
-          items: [
-            "View branch jobs and status"
-          ]
-        }
-      ]
-    },
+      {
+        id: "ba-job",
+        title: "Job Management (View Only)",
+        content: [
+          { type: "h1", text: "Job Management" },
+          {
+            type: "ul",
+            items: [
+              "View branch jobs and status"
+            ]
+          }
+        ]
+      },
 
-    {
-      id: "ba-visibility",
-      title: "Branch Visibility",
-      content: [
-        { type: "h1", text: "Branch Visibility" },
-        {
-          type: "ul",
-          items: [
-            "View branch-related vendors and customers"
-          ]
-        }
-      ]
-    },
+      {
+        id: "ba-visibility",
+        title: "Branch Visibility",
+        content: [
+          { type: "h1", text: "Branch Visibility" },
+          {
+            type: "ul",
+            items: [
+              "View branch-related vendors and customers"
+            ]
+          }
+        ]
+      },
 
-    {
-      id: "ba-support",
-      title: "Support Management",
-      content: [
-        { type: "h1", text: "Support Management" },
-        {
-          type: "ul",
-          items: [
-            "Create and manage support tickets"
-          ]
-        }
-      ]
-    },
+      {
+        id: "ba-support",
+        title: "Support Management",
+        content: [
+          { type: "h1", text: "Support Management" },
+          {
+            type: "ul",
+            items: [
+              "Create and manage support tickets"
+            ]
+          }
+        ]
+      },
 
-    {
-      id: "ba-settings",
-      title: "Settings",
-      content: [
-        { type: "h1", text: "Settings" },
-        {
-          type: "ul",
-          items: [
-            "Update profile",
-            "Change password"
-          ]
-        }
-      ]
-    }
-  ]
-},
+      {
+        id: "ba-settings",
+        title: "Settings",
+        content: [
+          { type: "h1", text: "Settings" },
+          {
+            type: "ul",
+            items: [
+              "Update profile",
+              "Change password"
+            ]
+          }
+        ]
+      }
+    ]
+  },
 
-{
-  group: "Branch Manager User Manual",
-  items: [
-    {
-      id: "bm-dashboard",
-      title: "Dashboard",
-      content: [
-        { type: "h1", text: "Branch Manager — Dashboard" },
-        {
-          type: "ul",
-          items: [
-            "Branch performance indicators",
-            "Job and productivity summary"
-          ]
-        }
-      ]
-    },
+  {
+    group: "Branch Manager User Manual",
+    items: [
+      {
+        id: "bm-dashboard",
+        title: "Dashboard",
+        content: [
+          { type: "h1", text: "Branch Manager — Dashboard" },
+          {
+            type: "ul",
+            items: [
+              "Branch performance indicators",
+              "Job and productivity summary"
+            ]
+          }
+        ]
+      },
 
-    {
-      id: "bm-job",
-      title: "Job Management",
-      content: [
-        { type: "h1", text: "Job Management" },
-        {
-          type: "ul",
-          items: [
-            "View jobs assigned to the branch",
-            "Monitor job progress"
-          ]
-        }
-      ]
-    },
+      {
+        id: "bm-job",
+        title: "Job Management",
+        content: [
+          { type: "h1", text: "Job Management" },
+          {
+            type: "ul",
+            items: [
+              "View jobs assigned to the branch",
+              "Monitor job progress"
+            ]
+          }
+        ]
+      },
 
-    {
-      id: "bm-product",
-      title: "Product Management",
-      content: [
-        { type: "h1", text: "Product Management" },
-        {
-          type: "ul",
-          items: [
-            "View branch product list"
-          ]
-        }
-      ]
-    },
+      {
+        id: "bm-product",
+        title: "Product Management",
+        content: [
+          { type: "h1", text: "Product Management" },
+          {
+            type: "ul",
+            items: [
+              "View branch product list"
+            ]
+          }
+        ]
+      },
 
-    {
-      id: "bm-monitoring",
-      title: "Branch Monitoring",
-      content: [
-        { type: "h1", text: "Branch Monitoring" },
-        {
-          type: "ul",
-          items: [
-            "Track branch workload and efficiency"
-          ]
-        }
-      ]
-    },
+      {
+        id: "bm-monitoring",
+        title: "Branch Monitoring",
+        content: [
+          { type: "h1", text: "Branch Monitoring" },
+          {
+            type: "ul",
+            items: [
+              "Track branch workload and efficiency"
+            ]
+          }
+        ]
+      },
 
-    {
-      id: "bm-support",
-      title: "Support Management",
-      content: [
-        { type: "h1", text: "Support Management" },
-        {
-          type: "ul",
-          items: [
-            "Create and manage support tickets"
-          ]
-        }
-      ]
-    },
+      {
+        id: "bm-support",
+        title: "Support Management",
+        content: [
+          { type: "h1", text: "Support Management" },
+          {
+            type: "ul",
+            items: [
+              "Create and manage support tickets"
+            ]
+          }
+        ]
+      },
 
-    {
-      id: "bm-settings",
-      title: "Settings",
-      content: [
-        { type: "h1", text: "Settings" },
-        {
-          type: "ul",
-          items: [
-            "Update profile",
-            "Change password"
-          ]
-        }
-      ]
-    }
-  ]
-},
+      {
+        id: "bm-settings",
+        title: "Settings",
+        content: [
+          { type: "h1", text: "Settings" },
+          {
+            type: "ul",
+            items: [
+              "Update profile",
+              "Change password"
+            ]
+          }
+        ]
+      }
+    ]
+  },
 
-{
-  group: "Field Technician (Mobile User) Manual",
-  items: [
-    {
-      id: "tech-dashboard",
-      title: "Mobile Dashboard",
-      content: [
-        { type: "h1", text: "Mobile Dashboard" },
-        {
-          type: "ul",
-          items: [
-            "List of assigned jobs",
-            "Job priority and status overview"
-          ]
-        }
-      ]
-    },
+  {
+    group: "Field Technician (Mobile User) Manual",
+    items: [
+      {
+        id: "tech-dashboard",
+        title: "Mobile Dashboard",
+        content: [
+          { type: "h1", text: "Mobile Dashboard" },
+          {
+            type: "ul",
+            items: [
+              "List of assigned jobs",
+              "Job priority and status overview"
+            ]
+          }
+        ]
+      },
 
-    {
-      id: "tech-job",
-      title: "Job Management",
-      content: [
-        { type: "h1", text: "Job Management" },
-        {
-          type: "ul",
-          items: [
-            "View job details",
-            "Update job status in real time",
-            "Add job remarks and notes"
-          ]
-        }
-      ]
-    },
+      {
+        id: "tech-job",
+        title: "Job Management",
+        content: [
+          { type: "h1", text: "Job Management" },
+          {
+            type: "ul",
+            items: [
+              "View job details",
+              "Update job status in real time",
+              "Add job remarks and notes"
+            ]
+          }
+        ]
+      },
 
-    {
-      id: "tech-tracking",
-      title: "Live Tracking",
-      content: [
-        { type: "h1", text: "Live Tracking" },
-        {
-          type: "ul",
-          items: [
-            "Enable live location tracking during jobs"
-          ]
-        }
-      ]
-    },
+      {
+        id: "tech-tracking",
+        title: "Live Tracking",
+        content: [
+          { type: "h1", text: "Live Tracking" },
+          {
+            type: "ul",
+            items: [
+              "Enable live location tracking during jobs"
+            ]
+          }
+        ]
+      },
 
-    {
-      id: "tech-media",
-      title: "Media Upload",
-      content: [
-        { type: "h1", text: "Media Upload" },
-        {
-          type: "ul",
-          items: [
-            "Upload job photos, videos, and documents"
-          ]
-        }
-      ]
-    },
+      {
+        id: "tech-media",
+        title: "Media Upload",
+        content: [
+          { type: "h1", text: "Media Upload" },
+          {
+            type: "ul",
+            items: [
+              "Upload job photos, videos, and documents"
+            ]
+          }
+        ]
+      },
 
-    {
-      id: "tech-settings",
-      title: "Settings",
-      content: [
-        { type: "h1", text: "Settings" },
-        {
-          type: "ul",
-          items: [
-            "Update profile",
-            "Change password"
-          ]
-        }
-      ]
-    }
-  ]
-},
+      {
+        id: "tech-settings",
+        title: "Settings",
+        content: [
+          { type: "h1", text: "Settings" },
+          {
+            type: "ul",
+            items: [
+              "Update profile",
+              "Change password"
+            ]
+          }
+        ]
+      }
+    ]
+  },
 
-{
-  group: "Customer User Manual",
-  items: [
-    {
-      id: "cust-dashboard",
-      title: "Dashboard",
-      content: [
-        { type: "h1", text: "Customer Dashboard" },
-        {
-          type: "ul",
-          items: [
-            "Overview of created jobs",
-            "Job status tracking"
-          ]
-        }
-      ]
-    },
+  {
+    group: "Customer User Manual",
+    items: [
+      {
+        id: "cust-dashboard",
+        title: "Dashboard",
+        content: [
+          { type: "h1", text: "Customer Dashboard" },
+          {
+            type: "ul",
+            items: [
+              "Overview of created jobs",
+              "Job status tracking"
+            ]
+          }
+        ]
+      },
 
-    {
-      id: "cust-job",
-      title: "Job Management",
-      content: [
-        { type: "h1", text: "Job Management" },
-        {
-          type: "ul",
-          items: [
-            "Create new job requests",
-            "View job details",
-            "Track job progress"
-          ]
-        }
-      ]
-    },
+      {
+        id: "cust-job",
+        title: "Job Management",
+        content: [
+          { type: "h1", text: "Job Management" },
+          {
+            type: "ul",
+            items: [
+              "Create new job requests",
+              "View job details",
+              "Track job progress"
+            ]
+          }
+        ]
+      },
 
-    {
-      id: "cust-product",
-      title: "Product View",
-      content: [
-        { type: "h1", text: "Product View" },
-        {
-          type: "ul",
-          items: [
-            "View available products"
-          ]
-        }
-      ]
-    },
+      {
+        id: "cust-product",
+        title: "Product View",
+        content: [
+          { type: "h1", text: "Product View" },
+          {
+            type: "ul",
+            items: [
+              "View available products"
+            ]
+          }
+        ]
+      },
 
-    {
-      id: "cust-support",
-      title: "Support Management",
-      content: [
-        { type: "h1", text: "Support Management" },
-        {
-          type: "ul",
-          items: [
-            "Create support tickets",
-            "Track support resolution"
-          ]
-        }
-      ]
-    },
+      {
+        id: "cust-support",
+        title: "Support Management",
+        content: [
+          { type: "h1", text: "Support Management" },
+          {
+            type: "ul",
+            items: [
+              "Create support tickets",
+              "Track support resolution"
+            ]
+          }
+        ]
+      },
 
-    {
-      id: "cust-settings",
-      title: "Settings",
-      content: [
-        { type: "h1", text: "Settings" },
-        {
-          type: "ul",
-          items: [
-            "Update profile",
-            "Change password"
-          ]
-        }
-      ]
-    }
-  ]
-},
+      {
+        id: "cust-settings",
+        title: "Settings",
+        content: [
+          { type: "h1", text: "Settings" },
+          {
+            type: "ul",
+            items: [
+              "Update profile",
+              "Change password"
+            ]
+          }
+        ]
+      }
+    ]
+  },
 
-{
-  group: "Client User Manual",
-  items: [
-    {
-      id: "client-dashboard",
-      title: "Dashboard",
-      content: [
-        { type: "h1", text: "Client Dashboard" },
-        {
-          type: "ul",
-          items: [
-            "Overview of assigned jobs"
-          ]
-        }
-      ]
-    },
+  {
+    group: "Client User Manual",
+    items: [
+      {
+        id: "client-dashboard",
+        title: "Dashboard",
+        content: [
+          { type: "h1", text: "Client Dashboard" },
+          {
+            type: "ul",
+            items: [
+              "Overview of assigned jobs"
+            ]
+          }
+        ]
+      },
 
-    {
-      id: "client-job",
-      title: "Job Management",
-      content: [
-        { type: "h1", text: "Job Management" },
-        {
-          type: "ul",
-          items: [
-            "View job list and details",
-            "Track job completion status"
-          ]
-        }
-      ]
-    },
+      {
+        id: "client-job",
+        title: "Job Management",
+        content: [
+          { type: "h1", text: "Job Management" },
+          {
+            type: "ul",
+            items: [
+              "View job list and details",
+              "Track job completion status"
+            ]
+          }
+        ]
+      },
 
-    {
-      id: "client-feedback",
-      title: "Feedback & Ratings",
-      content: [
-        { type: "h1", text: "Feedback & Ratings" },
-        {
-          type: "ul",
-          items: [
-            "Submit feedback for completed jobs",
-            "Rate service quality"
-          ]
-        }
-      ]
-    },
+      {
+        id: "client-feedback",
+        title: "Feedback & Ratings",
+        content: [
+          { type: "h1", text: "Feedback & Ratings" },
+          {
+            type: "ul",
+            items: [
+              "Submit feedback for completed jobs",
+              "Rate service quality"
+            ]
+          }
+        ]
+      },
 
-    {
-      id: "client-settings",
-      title: "Settings",
-      content: [
-        { type: "h1", text: "Settings" },
-        {
-          type: "ul",
-          items: [
-            "Update profile",
-            "Change password"
-          ]
-        }
-      ]
-    }
-  ]
-},
+      {
+        id: "client-settings",
+        title: "Settings",
+        content: [
+          { type: "h1", text: "Settings" },
+          {
+            type: "ul",
+            items: [
+              "Update profile",
+              "Change password"
+            ]
+          }
+        ]
+      }
+    ]
+  },
   /* =========================
      4) PUBLIC FLOWS
      ========================= */
@@ -1540,7 +1537,7 @@ export default function UserManualDocs() {
   const [query, setQuery] = useState("");
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [pdfBlobUrl, setPdfBlobUrl] = useState("");
-    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const mainScrollRef = useRef(null);
   const lastScroll = useRef(0);
@@ -1705,35 +1702,51 @@ export default function UserManualDocs() {
 
     if (block.type === "table") {
       return (
-        <div
-          key={idx}
-          className="overflow-auto rounded-2xl border border-gray-200 bg-white"
-        >
-          <table className="min-w-[900px] w-full text-sm">
-            <thead className="bg-gray-50 border-b border-gray-200">
-              <tr>
-                {block.columns.map((c) => (
-                  <th
-                    key={c}
-                    className="text-left px-4 py-3 font-bold text-gray-700"
-                  >
-                    {c}
-                  </th>
+        <div key={idx}>
+          {/* Mobile Card Fallback */}
+          <div className="md:hidden space-y-2.5">
+            {block.rows.map((r, ri) => (
+              <div
+                key={ri}
+                className="rounded-2xl border border-gray-200 bg-white p-3.5 space-y-1.5 shadow-xs"
+              >
+                {r.map((cell, ci) => (
+                  <div key={ci} className="flex items-start justify-between gap-2 text-xs">
+                    <span className="font-semibold text-gray-500 shrink-0">{block.columns[ci]}:</span>
+                    <span className="text-gray-800 text-right">{cell}</span>
+                  </div>
                 ))}
-              </tr>
-            </thead>
-            <tbody>
-              {block.rows.map((r, ri) => (
-                <tr key={ri} className="border-b last:border-b-0">
-                  {r.map((cell, ci) => (
-                    <td key={ci} className="px-4 py-3 text-gray-700">
-                      {cell}
-                    </td>
+              </div>
+            ))}
+          </div>
+
+          <div className="hidden md:block overflow-auto rounded-2xl border border-gray-200 bg-white">
+            <table className="min-w-[900px] w-full text-sm">
+              <thead className="bg-gray-50 border-b border-gray-200">
+                <tr>
+                  {block.columns.map((c) => (
+                    <th
+                      key={c}
+                      className="text-left px-4 py-3 font-bold text-gray-700"
+                    >
+                      {c}
+                    </th>
                   ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {block.rows.map((r, ri) => (
+                  <tr key={ri} className="border-b last:border-b-0">
+                    {r.map((cell, ci) => (
+                      <td key={ci} className="px-4 py-3 text-gray-700">
+                        {cell}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       );
     }
@@ -1760,154 +1773,154 @@ export default function UserManualDocs() {
                 </p>
               </div>
 
-             <div className="space-y-1">
-  {g.items.map((it) => {
+              <div className="space-y-1">
+                {g.items.map((it) => {
 
-    const isParent = !!it.children?.length;
-    const isExpanded = !!expanded[it.id];
-const isActiveParent = it.id === activeId;
-const isActiveChild = isParent && it.children?.some((c) => c.id === activeId);
+                  const isParent = !!it.children?.length;
+                  const isExpanded = !!expanded[it.id];
+                  const isActiveParent = it.id === activeId;
+                  const isActiveChild = isParent && it.children?.some((c) => c.id === activeId);
 
-// Parent highlight
-const isActive = isActiveParent || isActiveChild;
+                  // Parent highlight
+                  const isActive = isActiveParent || isActiveChild;
 
-    return (
-      <div key={it.id}>
+                  return (
+                    <div key={it.id}>
 
-        {/* Parent Row */}
-        <div
-          onClick={(e) => {
-            e.preventDefault();
+                      {/* Parent Row */}
+                      <div
+                        onClick={(e) => {
+                          e.preventDefault();
 
-            sidebarScroll.current =
-              sidebarRef.current?.scrollTop || 0;
+                          sidebarScroll.current =
+                            sidebarRef.current?.scrollTop || 0;
 
-            if (isParent) {
-              setExpanded((prev) => ({
-                ...prev,
-                [it.id]: !prev[it.id],
-              }));
+                          if (isParent) {
+                            setExpanded((prev) => ({
+                              ...prev,
+                              [it.id]: !prev[it.id],
+                            }));
 
-              setActiveId(it.id); // parent active
-            } else {
-              setActiveId(it.id);
-              setMobileNavOpen(false);
-            }
-          }}
-          className={cn(
-            "cursor-pointer group w-full flex items-center justify-between gap-3 px-3 py-2 rounded-xl transition",
-            isActive
-              ? "bg-blue-50 text-blue-800"
-              : "text-gray-700 hover:bg-gray-50"
-          )}
-        >
+                            setActiveId(it.id); // parent active
+                          } else {
+                            setActiveId(it.id);
+                            setMobileNavOpen(false);
+                          }
+                        }}
+                        className={cn(
+                          "cursor-pointer group w-full flex items-center justify-between gap-3 px-3 py-2 rounded-xl transition",
+                          isActive
+                            ? "bg-blue-50 text-blue-800"
+                            : "text-gray-700 hover:bg-gray-50"
+                        )}
+                      >
 
-          <div className="flex items-center gap-3 min-w-0">
+                        <div className="flex items-center gap-3 min-w-0">
 
-            <span
-              className={cn(
-                "h-6 w-[3px] rounded-full",
-                isActive ? "bg-blue-600" : "bg-transparent"
-              )}
-            />
+                          <span
+                            className={cn(
+                              "h-6 w-[3px] rounded-full",
+                              isActive ? "bg-blue-600" : "bg-transparent"
+                            )}
+                          />
 
-            <span
-              className={cn(
-                "text-[14px] truncate",
-                isActive ? "font-semibold" : "font-medium"
-              )}
-            >
-              {it.title}
-            </span>
+                          <span
+                            className={cn(
+                              "text-[14px] truncate",
+                              isActive ? "font-semibold" : "font-medium"
+                            )}
+                          >
+                            {it.title}
+                          </span>
 
-          </div>
+                        </div>
 
-          {isParent && (
-            <span
-              className={cn(
-                "text-gray-400 text-base transition-transform",
-                isExpanded ? "rotate-90" : ""
-              )}
-            >
-              ›
-            </span>
-          )}
+                        {isParent && (
+                          <span
+                            className={cn(
+                              "text-gray-400 text-base transition-transform",
+                              isExpanded ? "rotate-90" : ""
+                            )}
+                          >
+                            ›
+                          </span>
+                        )}
 
-        </div>
+                      </div>
 
-        {/* Children */}
-        {isParent && isExpanded && (
-          <div className="ml-6 mt-1 pl-3 border-l border-gray-200 space-y-1">
+                      {/* Children */}
+                      {isParent && isExpanded && (
+                        <div className="ml-6 mt-1 pl-3 border-l border-gray-200 space-y-1">
 
-            {it.children.map((ch) => {
+                          {it.children.map((ch) => {
 
-              const isActiveChildItem = ch.id === activeId;
+                            const isActiveChildItem = ch.id === activeId;
 
-              return (
-                <button
-                  key={ch.id}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
+                            return (
+                              <button
+                                key={ch.id}
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  e.stopPropagation();
 
-                    sidebarScroll.current =
-                      sidebarRef.current?.scrollTop || 0;
+                                  sidebarScroll.current =
+                                    sidebarRef.current?.scrollTop || 0;
 
-                    setActiveId(ch.id);
-                    setMobileNavOpen(false);
+                                  setActiveId(ch.id);
+                                  setMobileNavOpen(false);
 
-                    setExpanded((prev) => ({
-                      ...prev,
-                      [it.id]: true,
-                    }));
-                  }}
-                  className={cn(
-                    "w-full flex items-center justify-between gap-3 px-3 py-2 rounded-xl transition",
-                    isActiveChildItem
-                      ? "bg-blue-50 text-blue-800"
-                      : "text-gray-600 hover:bg-gray-50"
-                  )}
-                >
+                                  setExpanded((prev) => ({
+                                    ...prev,
+                                    [it.id]: true,
+                                  }));
+                                }}
+                                className={cn(
+                                  "w-full flex items-center justify-between gap-3 px-3 py-2 rounded-xl transition",
+                                  isActiveChildItem
+                                    ? "bg-blue-50 text-blue-800"
+                                    : "text-gray-600 hover:bg-gray-50"
+                                )}
+                              >
 
-                  <div className="flex items-center gap-3 min-w-0">
+                                <div className="flex items-center gap-3 min-w-0">
 
-                    <span
-                      className={cn(
-                        "h-5 w-[3px] rounded-full",
-                        isActiveChildItem
-                          ? "bg-blue-600"
-                          : "bg-transparent"
+                                  <span
+                                    className={cn(
+                                      "h-5 w-[3px] rounded-full",
+                                      isActiveChildItem
+                                        ? "bg-blue-600"
+                                        : "bg-transparent"
+                                    )}
+                                  />
+
+                                  <span
+                                    className={cn(
+                                      "text-[13px] truncate",
+                                      isActiveChildItem
+                                        ? "font-semibold"
+                                        : "font-medium"
+                                    )}
+                                  >
+                                    {ch.title}
+                                  </span>
+
+                                </div>
+
+                                <span className="text-gray-300 text-base">
+                                  ›
+                                </span>
+
+                              </button>
+                            );
+                          })}
+
+                        </div>
                       )}
-                    />
 
-                    <span
-                      className={cn(
-                        "text-[13px] truncate",
-                        isActiveChildItem
-                          ? "font-semibold"
-                          : "font-medium"
-                      )}
-                    >
-                      {ch.title}
-                    </span>
-
-                  </div>
-
-                  <span className="text-gray-300 text-base">
-                    ›
-                  </span>
-
-                </button>
-              );
-            })}
-
-          </div>
-        )}
-
-      </div>
-    );
-  })}
-</div>
+                    </div>
+                  );
+                })}
+              </div>
 
             </div>
           ))}
@@ -1963,174 +1976,8 @@ const isActive = isActiveParent || isActiveChild;
 
 
   return (
-    <div className="bg-gray-50 min-h-screen">
-      {/* MAIN HEADER */}
-        <header className="bg-white dark:bg-gray-800 custom:bg-custom-surface shadow-professional border-b border-gray-200 dark:border-gray-700 custom:border-gray-300 sticky top-0 z-50">
-                     <div className="container-responsive">
-                         <div className="flex items-center justify-between h-16">
-                             {/* Logo */}
-                             <div
-                                 className="flex items-center cursor-pointer"
-                                 onClick={() => {
-                                     window.scrollTo({
-                                         top: 0,
-                                         behavior: "smooth", // enables smooth scrolling
-                                     });
-                                 }}
-                             >
-                                 <Link to="/">
-                                     <Logo />
-                                 </Link>
-                             </div>
-     
-                             {/* Desktop Nav */}
-                             <nav className="hidden lg:flex space-x-6">
-                                 <Link
-                                     to="/service-request"
-                                     className="block text-gray-700 dark:text-gray-300 custom:text-custom-text hover:text-blue-600 dark:hover:text-blue-400 custom:hover:text-custom-primary"
-                                 >
-                                     Raise a Complaint
-                                 </Link>
-                                 <a
-                                     href="#services"
-                                     className="text-gray-700 dark:text-gray-300 custom:text-custom-text hover:text-blue-600 dark:hover:text-blue-400 custom:hover:text-custom-primary transition-colors"
-                                 >
-                                     Services
-                                 </a>
-                                 <a
-                                     href="#features"
-                                     className="text-gray-700 dark:text-gray-300 custom:text-custom-text hover:text-blue-600 dark:hover:text-blue-400 custom:hover:text-custom-primary transition-colors"
-                                 >
-                                     Features
-                                 </a>
-                                 <a
-                                     href="#testimonials"
-                                     className="text-gray-700 dark:text-gray-300 custom:text-custom-text hover:text-blue-600 dark:hover:text-blue-400 custom:hover:text-custom-primary transition-colors"
-                                 >
-                                     Testimonials
-                                 </a>
-                                 <Link
-                                     to="/pricing"
-                                     className="text-gray-700 dark:text-gray-300 custom:text-custom-text hover:text-blue-600 dark:hover:text-blue-400 custom:hover:text-custom-primary transition-colors"
-                                 >
-                                     Pricing
-                                 </Link>
-                                 <Link
-                                     to="/support"
-                                     className="text-gray-700 dark:text-gray-300 custom:text-custom-text hover:text-blue-600 dark:hover:text-blue-400 custom:hover:text-custom-primary transition-colors"
-                                 >
-                                     Contact
-                                 </Link>
-                                 <a
-                                     href="/#about"
-                                     className="text-gray-700 dark:text-gray-300 custom:text-custom-text hover:text-blue-600 dark:hover:text-blue-400 custom:hover:text-custom-primary transition-colors"
-                                 >
-                                     About Us
-                                 </a>
-                             </nav>
-     
-                             {/* Desktop Buttons */}
-                             <div className="hidden lg:flex items-center space-x-4">
-                                 <ThemeToggle />
-                                 <Link
-                                     to="/login"
-                                     className="text-gray-700 dark:text-gray-300 custom:text-custom-text hover:text-blue-600 dark:hover:text-blue-400 custom:hover:text-custom-primary transition-colors"
-                                 >
-                                     Sign In
-                                 </Link>
-                                 <JoinUsButton />
-                             </div>
-     
-                             {/* Mobile menu toggle */}
-                             <div className="lg:hidden">
-                                 <button
-                                     onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                                     className="text-gray-700 dark:text-gray-300 custom:text-custom-text"
-                                 >
-                                     {mobileMenuOpen ? (
-                                         <X className="w-6 h-6" />
-                                     ) : (
-                                         <Menu className="w-6 h-6" />
-                                     )}
-                                 </button>
-                             </div>
-                         </div>
-                     </div>
-     
-                     {/* Mobile Menu */}
-                     {mobileMenuOpen && (
-                         <div className="lg:hidden bg-white dark:bg-gray-800 custom:bg-custom-surface border-t border-gray-200 dark:border-gray-700 custom:border-gray-300 px-4 py-5 space-y-2 shadow-professional">
-                             {/* Theme */}
-                             <div className="flex justify-center pb-3">
-                                 <ThemeToggle />
-                             </div>
-     
-                             {/* Links */}
-                             <nav className="flex flex-col divide-y divide-gray-100 dark:divide-gray-700">
-                                 <Link
-                                     to="/service-request"
-                                     className="py-3 text-gray-700 dark:text-gray-300"
-                                 >
-                                     Raise a Complaint
-                                 </Link>
-     
-                                 <a
-                                     href="#services"
-                                     className="py-3 text-gray-700 dark:text-gray-300"
-                                 >
-                                     Services
-                                 </a>
-     
-                                 <a
-                                     href="#features"
-                                     className="py-3 text-gray-700 dark:text-gray-300"
-                                 >
-                                     Features
-                                 </a>
-     
-                                 <a
-                                     href="#testimonials"
-                                     className="py-3 text-gray-700 dark:text-gray-300"
-                                 >
-                                     Testimonials
-                                 </a>
-     
-                                 <Link
-                                     to="/pricing"
-                                     className="py-3 text-gray-700 dark:text-gray-300"
-                                 >
-                                     Pricing
-                                 </Link>
-     
-                                 <Link
-                                     to="/support"
-                                     className="py-3 text-gray-700 dark:text-gray-300"
-                                 >
-                                     Contact
-                                 </Link>
-     
-                                 <a
-                                     href="/#about"
-                                     className="py-3 text-gray-700 dark:text-gray-300"
-                                 >
-                                     About Us
-                                 </a>
-                             </nav>
-     
-                             {/* Auth */}
-                             <div className="pt-4 space-y-3">
-                                 <Link
-                                     to="/login"
-                                     className="block py-3 text-gray-700 dark:text-gray-300"
-                                 >
-                                     Sign In
-                                 </Link>
-     
-                                 <JoinUsButton />
-                             </div>
-                         </div>
-                     )}
-                 </header>
+    <div className="bg-gray-50 min-h-screen dark:bg-slate-950">
+      <PublicMobileHeader title="User Manual" />
 
       {/* MAIN LAYOUT */}
       <div className="max-w-[1400px] mx-auto grid grid-cols-1 md:grid-cols-[360px_1fr]">
@@ -2140,7 +1987,19 @@ const isActive = isActiveParent || isActiveChild;
         </aside>
 
         {/* Content */}
-        <main ef={mainScrollRef} className="px-4 md:px-8 py-6 md:py-10">
+        <main ref={mainScrollRef} className="px-4 md:px-8 py-5 md:py-10">
+          {/* Mobile Topics Trigger */}
+          <div className="md:hidden mb-4 flex items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => setMobileNavOpen(true)}
+              className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-3.5 py-2 text-sm font-semibold text-gray-800 shadow-xs active:scale-95"
+            >
+              <Menu className="h-4 w-4 text-blue-600" />
+              <span>Browse Topics</span>
+            </button>
+          </div>
+
           {/* Breadcrumb */}
           <div className="mb-4">
             <div className="flex items-center gap-2 text-xs text-gray-500">
@@ -2208,7 +2067,7 @@ const isActive = isActiveParent || isActiveChild;
             </div>
           </div>
         </main>
-        
+
       </div>
 
       {/* Mobile Drawer */}
@@ -2225,7 +2084,7 @@ const isActive = isActiveParent || isActiveChild;
           </div>
         </div>
       )}
-      <Footer/>
+      <Footer />
     </div>
 
 

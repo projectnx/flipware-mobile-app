@@ -417,7 +417,7 @@ const AdminSettings = () => {
           />
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+          <label className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-2">
             Last Name
           </label>
           <input
@@ -426,12 +426,12 @@ const AdminSettings = () => {
             onChange={(e) =>
               setProfileData({ ...profileData, lastName: e.target.value })
             }
-            className="w-full px-4 py-2 border border-gray-300 dark:bg-gray-700 dark:text-white rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+            className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
           />
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+          <label className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-2">
             Phone
           </label>
           <div className="relative">
@@ -540,15 +540,15 @@ const AdminSettings = () => {
                   type="file"
                   accept="image/*"
                   className="hidden"
-                  onChange={(e) =>
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
                     setDisplayData({
                       ...displayData,
-                      display_Logo_Preview: URL.createObjectURL(
-                        e.target.files[0],
-                      ),
-                      display_Logo: e.target.files[0],
-                    })
-                  }
+                      display_Logo_Preview: URL.createObjectURL(file),
+                      display_Logo: file,
+                    });
+                  }}
                 />
               </label>
             </div>
@@ -566,14 +566,15 @@ const AdminSettings = () => {
                   type="file"
                   accept="image/*"
                   className="hidden"
-                  onChange={(e) =>
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
                     setDisplayData({
                       ...displayData,
-                      display_Logo_Preview: URL.createObjectURL(
-                        e.target.files[0],
-                      ),
-                    })
-                  }
+                      display_Logo_Preview: URL.createObjectURL(file),
+                      display_Logo: file,
+                    });
+                  }}
                 />
               </label>
             </div>
@@ -622,15 +623,15 @@ const AdminSettings = () => {
                   type="file"
                   accept="image/*"
                   className="hidden"
-                  onChange={(e) =>
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
                     setDisplayData({
                       ...displayData,
-                      display_DarkLogo_Preview: URL.createObjectURL(
-                        e.target.files[0],
-                      ),
-                      display_DarkLogo: e.target.files[0],
-                    })
-                  }
+                      display_DarkLogo_Preview: URL.createObjectURL(file),
+                      display_DarkLogo: file,
+                    });
+                  }}
                 />
               </label>
             </div>
@@ -650,15 +651,15 @@ const AdminSettings = () => {
                   type="file"
                   accept="image/*"
                   className="hidden"
-                  onChange={(e) =>
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
                     setDisplayData({
                       ...displayData,
-                      display_DarkLogo_Preview: URL.createObjectURL(
-                        e.target.files[0],
-                      ),
-                      display_DarkLogo: e.target.files[0],
-                    })
-                  }
+                      display_DarkLogo_Preview: URL.createObjectURL(file),
+                      display_DarkLogo: file,
+                    });
+                  }}
                 />
               </label>
             </div>
@@ -706,15 +707,15 @@ const AdminSettings = () => {
                   type="file"
                   accept="image/*"
                   className="hidden"
-                  onChange={(e) =>
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
                     setDisplayData({
                       ...displayData,
-                      display_CustomLogo_Preview: URL.createObjectURL(
-                        e.target.files[0],
-                      ),
-                      display_CustomLogo: e.target.files[0],
-                    })
-                  }
+                      display_CustomLogo_Preview: URL.createObjectURL(file),
+                      display_CustomLogo: file,
+                    });
+                  }}
                 />
               </label>
             </div>
@@ -734,15 +735,15 @@ const AdminSettings = () => {
                   type="file"
                   accept="image/*"
                   className="hidden"
-                  onChange={(e) =>
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
                     setDisplayData({
                       ...displayData,
-                      display_CustomLogo_Preview: URL.createObjectURL(
-                        e.target.files[0],
-                      ),
-                      display_CustomLogo: e.target.files[0],
-                    })
-                  }
+                      display_CustomLogo_Preview: URL.createObjectURL(file),
+                      display_CustomLogo: file,
+                    });
+                  }}
                 />
               </label>
             </div>
@@ -1041,15 +1042,15 @@ const AdminSettings = () => {
       </div>
 
       <div>
-        <h3 className="text-lg font-medium text-gray-900 mb-4">
+        <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-4">
           Two-Factor Authentication
         </h3>
-        <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+        <div className="flex items-center justify-between gap-3 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
           <div>
-            <label className="text-sm font-medium text-gray-700">
+            <label className="text-sm font-medium text-gray-700 dark:text-gray-200">
               Enable Two-Factor Authentication
             </label>
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-gray-500 dark:text-gray-400">
               Add an extra layer of security to your account
             </p>
           </div>

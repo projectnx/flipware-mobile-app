@@ -1,19 +1,13 @@
 import React, { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { Eye, EyeOff, Menu, X } from "lucide-react"; // ✅ FIXED (added Menu, X)
-import { useAuth } from "../contexts/AuthContext";
-import LoadingSpinner from "../components/LoadingSpinner";
-import Logo from "../components/PublicLogo";
-import ThemeToggle from "../components/ThemeToggle";
-import PrivateFooter from "../components/Privatefooter";
-import JoinUsButton from "../services/joinsUsbutton";
+import { Eye, EyeOff } from "lucide-react";
 import { apiService } from "../services/api";
 import { showSuccess } from "../services/toast";
+import PublicMobileHeader from "../components/PublicMobileHeader";
 
 const ResetPasswordPage = () => {
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false); // ✅ FIXED
 
   const [formData, setFormData] = useState({
     email: "",
@@ -89,149 +83,20 @@ const ResetPasswordPage = () => {
 
   return (
     <>
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
-        {/* Header */}
-        <header className="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700 sticky top-0 z-50">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex justify-between items-center h-16">
-              {/* Logo */}
-              <div className="flex items-center">
-                <Link to="/">
-                  <Logo />
-                </Link>
-              </div>
-
-              {/* Desktop Nav */}
-              <nav className="hidden lg:flex space-x-6">
-                <Link
-                  to="/service-request"
-                  className="block text-gray-700 dark:text-gray-300 custom:text-custom-text hover:text-blue-600 dark:hover:text-blue-400 custom:hover:text-custom-primary"
-                >
-                  Raise a Complaint
-                </Link>
-                <a
-                  href="/#services"
-                  className="text-gray-700 hover:text-blue-600 transition-colors"
-                >
-                  Services
-                </a>
-                <a
-                  href="/#features"
-                  className="text-gray-700 dark:text-gray-300 custom:text-custom-text hover:text-blue-600 dark:hover:text-blue-400 custom:hover:text-custom-primary transition-colors"
-                >
-                  Features
-                </a>
-                <a
-                  href="/#testimonials"
-                  className="text-gray-700 dark:text-gray-300 custom:text-custom-text hover:text-blue-600 dark:hover:text-blue-400 custom:hover:text-custom-primary transition-colors"
-                >
-                  Testimonials
-                </a>
-                <Link
-                  to="/pricing"
-                  className="text-gray-700 dark:text-gray-300 custom:text-custom-text hover:text-blue-600 dark:hover:text-blue-400 custom:hover:text-custom-primary transition-colors"
-                >
-                  Pricing
-                </Link>
-                <Link
-                  to="/support"
-                  className="text-gray-700 dark:text-gray-300 custom:text-custom-text hover:text-blue-600 dark:hover:text-blue-400 custom:hover:text-custom-primary transition-colors"
-                >
-                  Contact
-                </Link>
-              </nav>
-
-              {/* Desktop Buttons */}
-              <div className="hidden lg:flex items-center space-x-4">
-                <ThemeToggle />
-                <Link
-                  to="/"
-                  className="text-gray-700 dark:text-gray-300 custom:text-custom-text hover:text-blue-600 dark:hover:text-blue-400 custom:hover:text-custom-primary transition-colors"
-                >
-                  Home
-                </Link>
-                <JoinUsButton />
-              </div>
-
-              {/* Mobile menu toggle */}
-              <div className="lg:hidden">
-                <button
-                  onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                  className="text-gray-700 dark:text-gray-300 custom:text-custom-text"
-                >
-                  {mobileMenuOpen ? (
-                    <X className="w-6 h-6" />
-                  ) : (
-                    <Menu className="w-6 h-6" />
-                  )}
-                </button>
-              </div>
-            </div>
-          </div>
-        </header>
-        {mobileMenuOpen && (
-          <div className="lg:hidden bg-white dark:bg-gray-800 custom:bg-custom-surface border-t border-gray-200 dark:border-gray-700 custom:border-gray-300 px-4 pt-4 pb-6 space-y-4 shadow-lg">
-            <div className="flex justify-center mb-4">
-              <ThemeToggle />
-            </div>
-            <Link
-              to="/service-request"
-              className="block text-gray-700 dark:text-gray-300 custom:text-custom-text hover:text-blue-600 dark:hover:text-blue-400 custom:hover:text-custom-primary"
-            >
-              Raise a Complaint
-            </Link>
-            <a
-              href="/#services"
-              className="block text-gray-700 dark:text-gray-300 custom:text-custom-text hover:text-blue-600 dark:hover:text-blue-400 custom:hover:text-custom-primary"
-            >
-              Services
-            </a>
-            <a
-              href="/#features"
-              className="block text-gray-700 dark:text-gray-300 custom:text-custom-text hover:text-blue-600 dark:hover:text-blue-400 custom:hover:text-custom-primary"
-            >
-              Features
-            </a>
-            <a
-              href="/#testimonials"
-              className="block text-gray-700 dark:text-gray-300 custom:text-custom-text hover:text-blue-600 dark:hover:text-blue-400 custom:hover:text-custom-primary"
-            >
-              Testimonials
-            </a>
-            <Link
-              to="/pricing"
-              className="block text-gray-700 dark:text-gray-300 custom:text-custom-text hover:text-blue-600 dark:hover:text-blue-400 custom:hover:text-custom-primary transition-colors"
-            >
-              Pricing
-            </Link>
-            <Link
-              to="/support"
-              className="text-gray-700 dark:text-gray-300 custom:text-custom-text hover:text-blue-600 dark:hover:text-blue-400 custom:hover:text-custom-primary transition-colors"
-            >
-              Contact
-            </Link>
-            <hr className="border-gray-200 dark:border-gray-700 custom:border-gray-300" />
-            <Link
-              to="/"
-              className="block text-gray-700 dark:text-gray-300 custom:text-custom-text hover:text-blue-600 dark:hover:text-blue-400 custom:hover:text-custom-primary"
-            >
-              Home
-            </Link>
-            <JoinUsButton />
-          </div>
-        )}
+      <div className="min-h-screen bg-[#f5f7fb] dark:bg-slate-950 transition-colors duration-300">
+        <PublicMobileHeader title="Reset Password" />
         {/* Main */}
-        <div className="flex justify-center items-center py-10 px-4">
+        <div className="flex justify-center items-center py-6 sm:py-10 px-4">
           <div className="max-w-md w-full">
-            <h2 className="text-3xl font-bold text-center text-gray-900  mb-4 dark:text-white">
+            <h2 className="text-2xl sm:text-3xl font-bold text-center text-gray-900 mb-2 sm:mb-4 dark:text-white">
               Reset Your Password
             </h2>
-            <p className="text-center text-sm text-gray-600 dark:text-gray-400 mb-8">
+            <p className="text-center text-xs sm:text-sm text-gray-600 dark:text-gray-400 mb-5 sm:mb-8">
               Enter your email and set your new password
             </p>
 
             {/* Card */}
-            <div className="bg-white dark:bg-gray-800 p-8 dark:text-gray-700 shadow-lg rounded-xl border border-gray-200 dark:border-gray-700">
+            <div className="bg-white dark:bg-slate-900 p-5 sm:p-8 text-gray-900 dark:text-gray-100 shadow-lg rounded-3xl border border-gray-200 dark:border-slate-800">
               {successMessage && (
                 <div className="mb-4 p-4 bg-green-50 border border-green-200 rounded-lg text-green-700">
                   {successMessage}

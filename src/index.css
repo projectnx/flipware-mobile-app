@@ -62,6 +62,17 @@
 
 /* Professional color variables */
 :root {
+  --app-bg: #f4f7fc;
+  --app-surface: #ffffff;
+  --app-elevated: #f8fafc;
+  --app-line: #e2e8f0;
+  --app-text: #0f172a;
+  --app-muted: #64748b;
+  --app-primary: #2563eb;
+  --app-primary-soft: #eff6ff;
+  --app-success: #16a34a;
+  --app-warning: #d97706;
+  --app-danger: #dc2626;
   --primary-50: #f0f9ff;
   --primary-100: #e0f2fe;
   --primary-200: #bae6fd;
@@ -120,6 +131,17 @@
 
 /* Dark theme variables */
 .dark {
+  --app-bg: #020617;
+  --app-surface: #0f172a;
+  --app-elevated: #1e293b;
+  --app-line: #1e293b;
+  --app-text: #f8fafc;
+  --app-muted: #94a3b8;
+  --app-primary: #3b82f6;
+  --app-primary-soft: rgba(59, 130, 246, 0.16);
+  --app-success: #22c55e;
+  --app-warning: #f59e0b;
+  --app-danger: #ef4444;
   --primary-50: #0c4a6e;
   --primary-100: #075985;
   --primary-200: #0369a1;

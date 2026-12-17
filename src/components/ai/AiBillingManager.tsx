@@ -283,7 +283,7 @@ export const AiBillingManager: React.FC<AiBillingManagerProps> = ({
   return (
     <div className={`flex flex-col bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 ${isModal ? "h-full" : "min-h-screen"}`}>
       {/* Top Header / Nav */}
-      <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-800 flex items-center justify-between shrink-0 bg-white dark:bg-gray-900">
+      <div className="px-4 sm:px-6 py-4 border-b border-gray-200 dark:border-gray-800 flex flex-wrap items-center justify-between gap-3 shrink-0 bg-white dark:bg-gray-900">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 flex items-center justify-center shadow-xs">
             <Coins className="w-5 h-5" />
@@ -348,7 +348,7 @@ export const AiBillingManager: React.FC<AiBillingManagerProps> = ({
       </div>
 
       {/* Tabs Bar */}
-      <div className="px-6 border-b border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-900/50 flex items-center gap-2">
+      <div className="px-3 sm:px-6 border-b border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-900/50 flex items-center gap-2 overflow-x-auto no-scrollbar whitespace-nowrap">
         <button
           type="button"
           onClick={() => setActiveTab("plans")}
@@ -405,7 +405,7 @@ export const AiBillingManager: React.FC<AiBillingManagerProps> = ({
       </div>
 
       {/* Main Tab Content */}
-      <div className="flex-1 overflow-y-auto p-6 space-y-6 custom-scrollbar bg-gray-50/30 dark:bg-gray-950/30">
+      <div className="flex-1 overflow-y-auto p-3.5 sm:p-6 space-y-5 sm:space-y-6 custom-scrollbar bg-gray-50/30 dark:bg-gray-950/30">
         {loading && (
           <div className="py-6 flex items-center justify-center gap-2 text-xs text-gray-500">
             <Loader2 className="w-4 h-4 animate-spin text-blue-600" />

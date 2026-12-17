@@ -74,8 +74,8 @@ const DataTable = ({ columns, rows, pageSize = 8, loading, emptyMessage = "No re
     };
 
     return (
-        <div className="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden">
-            <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 gap-3">
+        <div className="bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-700 rounded-xl shadow-sm overflow-hidden">
+            <div className="flex flex-wrap items-center justify-between px-4 py-3 border-b border-gray-100 dark:border-slate-800 gap-3">
                 <div className="relative flex-1 max-w-xs">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 dark:text-slate-500" />          <input
                         value={query}
@@ -106,11 +106,11 @@ const DataTable = ({ columns, rows, pageSize = 8, loading, emptyMessage = "No re
             </div>
 
             {/* Mobile Card View */}
-            <div className="block md:hidden divide-y divide-gray-100">
+            <div className="block md:hidden divide-y divide-gray-100 dark:divide-slate-800">
                 {loading ? (
                     <div className="p-4 space-y-3 animate-pulse">
                         {Array.from({ length: 4 }).map((_, i) => (
-                            <div key={i} className="h-20 rounded-xl bg-gray-100" />
+                            <div key={i} className="h-20 rounded-xl bg-gray-100 dark:bg-slate-800" />
                         ))}
                     </div>
                 ) : paged.length === 0 ? (
@@ -122,8 +122,8 @@ const DataTable = ({ columns, rows, pageSize = 8, loading, emptyMessage = "No re
                         <div key={i} className="p-4 space-y-2">
                             {columns.map((c) => (
                                 <div key={c.key} className="flex items-start justify-between gap-3 text-xs">
-                                    <span className="font-medium text-gray-500 shrink-0">{c.label}</span>
-                                    <span className="text-gray-800 font-medium text-right break-words min-w-0">
+                                    <span className="font-medium text-gray-500 dark:text-slate-400 shrink-0">{c.label}</span>
+                                    <span className="text-gray-800 dark:text-slate-100 font-medium text-right break-words min-w-0">
                                         {c.render ? c.render(row) : String(row[c.key] ?? "--")}
                                     </span>
                                 </div>

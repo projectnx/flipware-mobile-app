@@ -387,7 +387,7 @@ const ClientDashboard = () => {
                                 Recent Jobs
                             </h3>
                             <Link
-                                to="/vendor/jobs"
+                                to="/client/jobs"
                                 className="text-sm text-green-600 hover:text-green-700 font-medium"
                             >
                                 View all →
@@ -493,37 +493,18 @@ const ClientDashboard = () => {
                 {/* Quick Actions */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <Link
-                        to="/vendor/users"
-                        className="bg-white rounded-xl shadow-sm p-6 border border-gray-200 hover:shadow-md transition-shadow duration-200"
-                    >
-                        <div className="flex items-center">
-                            <div className="bg-green-100 p-3 rounded-lg">
-                                <UserPlus className="w-6 h-6 text-green-600" />
-                            </div>
-                            <div className="ml-4">
-                                <h3 className="text-lg font-semibold text-gray-900">
-                                    Add Team Member
-                                </h3>
-                                <p className="text-sm text-gray-600">
-                                    Invite new technicians to your team
-                                </p>
-                            </div>
-                        </div>
-                    </Link>
-
-                    <Link
-                        to="/vendor/jobs"
-                        className="bg-white rounded-xl shadow-sm p-6 border border-gray-200 hover:shadow-md transition-shadow duration-200"
+                        to="/client/jobs"
+                        className="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-6 border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow duration-200"
                     >
                         <div className="flex items-center">
                             <div className="bg-blue-100 p-3 rounded-lg">
                                 <Briefcase className="w-6 h-6 text-blue-600" />
                             </div>
                             <div className="ml-4">
-                                <h3 className="text-lg font-semibold text-gray-900">
+                                <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
                                     View All Jobs
                                 </h3>
-                                <p className="text-sm text-gray-600">
+                                <p className="text-sm text-gray-600 dark:text-gray-300">
                                     Manage and track job progress
                                 </p>
                             </div>
@@ -531,19 +512,38 @@ const ClientDashboard = () => {
                     </Link>
 
                     <Link
-                        to="/vendor/teams"
-                        className="bg-white rounded-xl shadow-sm p-6 border border-gray-200 hover:shadow-md transition-shadow duration-200"
+                        to="/client/invoices"
+                        className="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-6 border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow duration-200"
+                    >
+                        <div className="flex items-center">
+                            <div className="bg-green-100 p-3 rounded-lg">
+                                <Receipt className="w-6 h-6 text-green-600" />
+                            </div>
+                            <div className="ml-4">
+                                <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+                                    Invoices
+                                </h3>
+                                <p className="text-sm text-gray-600 dark:text-gray-300">
+                                    Review your billing and invoices
+                                </p>
+                            </div>
+                        </div>
+                    </Link>
+
+                    <Link
+                        to="/client/settings"
+                        className="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-6 border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow duration-200"
                     >
                         <div className="flex items-center">
                             <div className="bg-purple-100 p-3 rounded-lg">
-                                <Users className="w-6 h-6 text-purple-600" />
+                                <Settings className="w-6 h-6 text-purple-600" />
                             </div>
                             <div className="ml-4">
-                                <h3 className="text-lg font-semibold text-gray-900">
-                                    Manage Teams
+                                <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+                                    Settings
                                 </h3>
-                                <p className="text-sm text-gray-600">
-                                    Organize and assign team members
+                                <p className="text-sm text-gray-600 dark:text-gray-300">
+                                    Update profile and security settings
                                 </p>
                             </div>
                         </div>

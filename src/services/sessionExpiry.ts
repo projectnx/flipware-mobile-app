@@ -1,4 +1,7 @@
-import { clearAuthSession } from "./mobileStorage";
+// src/services/sessionExpiry.ts
+// Central place that decides WHEN a session is considered expired.
+// api.ts (401 responses) and AuthContext (logout) both call this.
+// It shows a popup for 5 seconds, then hard-redirects to /login.
 
 type Listener = () => void;
 
@@ -6,32 +9,6 @@ let listeners: Listener[] = [];
 let isHandling = false;
 
 export const SESSION_EXPIRED_REDIRECT_MS = 5000;
-
-const PUBLIC_AUTH_PATHS = new Set([
-  "/",
-  "/home",
-  "/login",
-  "/reset-password",
-  "/vendor-application",
-  "/customer-application",
-]);
-
-const wipeAuthStorageSync = () => {
-  try {
-    localStorage.removeItem("authToken");
-    localStorage.removeItem("userData");
-    localStorage.removeItem("token");
-    localStorage.removeItem("CapacitorStorage.authToken");
-    localStorage.removeItem("CapacitorStorage.userData");
-    localStorage.removeItem("CapacitorStorage.token");
-  } catch {}
-  try {
-    sessionStorage.removeItem("authToken");
-    sessionStorage.removeItem("userData");
-    sessionStorage.removeItem("token");
-    sessionStorage.removeItem("expiryWarningDismissed");
-  } catch {}
-};
 
 /** Subscribe to session-expired events (used by the modal component). */
 export const onSessionExpired = (listener: Listener) => {
@@ -41,16 +18,12 @@ export const onSessionExpired = (listener: Listener) => {
   };
 };
 
-/** Clear stored credentials (localStorage, sessionStorage & Capacitor Preferences) and fire the session-expired popup. */
+/** Clear stored credentials and fire the session-expired popup. */
 export const triggerSessionExpired = (redirectPath: string = "/login") => {
-  wipeAuthStorageSync();
-  const clearPromise = clearAuthSession().catch(() => {});
-
-  const currentPath =
-    typeof window !== "undefined" ? window.location.pathname : "";
-
-  // Do not show session-expired modal if the user is already on a public/login page
-  if (PUBLIC_AUTH_PATHS.has(currentPath)) {
+  // Do not show session-expired modal if the user is already on the login or landing page
+  if (typeof window !== "undefined" && (window.location.pathname === "/login" || window.location.pathname === "/")) {
+    localStorage.removeItem("authToken");
+    localStorage.removeItem("userData");
     return;
   }
 
@@ -58,17 +31,15 @@ export const triggerSessionExpired = (redirectPath: string = "/login") => {
   if (isHandling) return;
   isHandling = true;
 
-  listeners.forEach((listener) => {
-    try {
-      listener();
-    } catch {}
-  });
+  // Wipe auth data immediately so no further request carries a dead token.
+  localStorage.removeItem("authToken");
+  localStorage.removeItem("userData");
 
-  setTimeout(async () => {
-    wipeAuthStorageSync();
-    await clearPromise;
+  listeners.forEach((listener) => listener());
+
+  setTimeout(() => {
     isHandling = false;
-    window.location.replace(redirectPath);
+    window.location.href = redirectPath;
   }, SESSION_EXPIRED_REDIRECT_MS);
 };
 

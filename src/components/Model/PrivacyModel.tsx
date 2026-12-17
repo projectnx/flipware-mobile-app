@@ -156,7 +156,7 @@ const PrivacyPolicyModal = ({ isOpen, onClose }) => {
             <h3 className="font-semibold text-gray-900">13. Contact</h3>
             <p>
               📧 support@flipware.org <br />
-              🌐 http://flipware.org/
+              🌐 https://flipware.org/
             </p>
           </section>
 

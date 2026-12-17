@@ -801,7 +801,8 @@ const CustomerManagment = () => {
       {/* Vendor Modal */}
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-sm sm:items-center sm:p-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-11/12 md:w-3/4 lg:w-2/3 max-h-[90vh] flex flex-col animate-fadeIn relative">
+          <div className="bg-white dark:bg-gray-900 rounded-t-[28px] sm:rounded-2xl shadow-2xl w-full sm:w-11/12 md:w-3/4 lg:w-2/3 max-h-[92dvh] sm:max-h-[90vh] flex flex-col animate-fadeIn relative pb-[env(safe-area-inset-bottom)]">
+            <div className="mx-auto mt-2.5 mb-0.5 h-1.5 w-12 shrink-0 rounded-full bg-gray-300 dark:bg-gray-700 sm:hidden" />
 
             {/* ===== Loading Overlay ===== */}
             {loadingModel && (
@@ -832,11 +833,11 @@ const CustomerManagment = () => {
             </div>
 
             {/* Body */}
-            <div className="flex-1 overflow-y-auto p-6 space-y-8">
+            <div className="flex-1 overflow-y-auto p-3 sm:p-6 space-y-5 sm:space-y-8">
 
               {modalType === "view" ? (
                 <>
-                  <div className="flex-1 overflow-y-auto p-6 space-y-8">
+                  <div className="flex-1 overflow-y-auto space-y-5 sm:space-y-8">
 
                     {/* ====== Company Info ====== */}
                     <div className="bg-gray-50 p-4 rounded-lg shadow-sm mb-6">
@@ -951,8 +952,8 @@ const CustomerManagment = () => {
                             className="bg-white shadow-md rounded-xl p-4 border relative"
                           >
                             {/* --- Top Section (Summary) --- */}
-                            <div className="flex justify-between items-start">
-                              <div className="grid grid-cols-2 md:grid-cols-5 gap-4 w-full">
+                            <div className="flex flex-col sm:flex-row justify-between items-start gap-3">
+                              <div className="grid grid-cols-2 md:grid-cols-5 gap-3 sm:gap-4 w-full">
 
                                 {/* Job Number */}
                                 <div>
@@ -1250,7 +1251,7 @@ const CustomerManagment = () => {
 
                       <button
                         onClick={() => setOpenDoc(false)}
-                        className="text-white hover:bg-white/20 rounded-full p-2 transition-colors"
+                        className="text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full p-2 transition-colors"
                       >
                         ✕
                       </button>
@@ -1272,7 +1273,7 @@ const CustomerManagment = () => {
                         />
                       ) : /\.(doc|docx)$/i.test(currentDoc?.uri) ? (
                         <iframe
-                          src={`http://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(
+                          src={`https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(
                             currentDoc?.uri
                           )}`}
                           title="Word Preview"
@@ -1540,7 +1541,7 @@ const CustomerManagment = () => {
 
             </div>
             {modalType === "view" && (
-              <div className="sticky bottom-0 left-0 w-full bg-gray-50 border-t border-gray-200 px-6 py-6 rounded-b-2xl flex justify-end gap-8 z-20">
+              <div className="sticky bottom-0 left-0 w-full bg-gray-50 dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700 px-4 sm:px-6 py-3.5 sm:py-5 rounded-b-2xl flex flex-wrap justify-end gap-3 sm:gap-4 z-20">
 
                 {/* Close Button */}
                 <button

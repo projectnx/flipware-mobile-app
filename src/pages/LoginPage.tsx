@@ -38,6 +38,7 @@ const LoginPage = () => {
     otp: "",
     rememberMe: false,
     contactCountryCode: "+91",
+    contactPhone: "",
   });
   const [showPassword, setShowPassword] = useState(false);
   const [loginMethod, setLoginMethod] = useState<"password" | "otp" | "forgot">(
@@ -286,7 +287,9 @@ const LoginPage = () => {
                   : require2FA
                     ? "Please enter the OTP sent to your email"
                     : loginMethod === "otp"
-                      ? "We'll send a one-time password to your email"
+                      ? otpMethod === "mobile"
+                        ? "We'll send a one-time password to your mobile number"
+                        : "We'll send a one-time password to your email"
                       : "Access your Ops Management System dashboard"}
                 </p>
               </div>
@@ -396,17 +399,17 @@ const LoginPage = () => {
                       Choose OTP Method
                     </label>
 
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
                       {/* Mobile Option */}
                       <label
-                        className={`flex min-h-14 cursor-pointer items-center justify-between rounded-2xl border p-4 transition-all duration-200 
+                        className={`flex min-h-12 cursor-pointer items-center justify-between gap-2 rounded-2xl border px-3 py-3 transition-all duration-200 sm:min-h-14 sm:p-4
         ${
           otpMethod === "mobile"
-            ? "border-blue-500 bg-blue-50 text-blue-700 dark:border-blue-400 dark:bg-blue-950/40 dark:text-blue-200"
+            ? "border-blue-500 bg-blue-50 text-blue-700 shadow-xs dark:border-blue-400 dark:bg-blue-950/40 dark:text-blue-200"
             : "border-gray-300 bg-white text-gray-700 hover:border-blue-300 dark:border-gray-700 dark:bg-gray-950 dark:text-gray-200"
         }`}
                       >
-                        <div className="flex items-center space-x-3">
+                        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
                           <input
                             type="radio"
                             name="otpMethod"
@@ -415,38 +418,41 @@ const LoginPage = () => {
                             onChange={() => {
                               (setOtpMethod("mobile"), setShowOtp(false));
                             }}
-                            className="h-5 w-5 text-blue-600"
+                            className="h-4 w-4 shrink-0 text-blue-600 sm:h-5 sm:w-5"
                           />
-                          <span className="font-semibold">
+                          <span className="truncate text-sm font-semibold">
                             Mobile
                           </span>
                         </div>
-                        <Phone className="h-5 w-5 text-gray-400 dark:text-gray-400" />
+                        <Phone className="h-4 w-4 shrink-0 text-gray-400 dark:text-gray-400 sm:h-5 sm:w-5" />
                       </label>
 
                       {/* Email Option */}
                       <label
-                        className={`flex min-h-14 cursor-pointer items-center justify-between rounded-2xl border p-4 transition-all duration-200 
+                        className={`flex min-h-12 cursor-pointer items-center justify-between gap-2 rounded-2xl border px-3 py-3 transition-all duration-200 sm:min-h-14 sm:p-4
         ${
           otpMethod === "email"
-            ? "border-blue-500 bg-blue-50 text-blue-700 dark:border-blue-400 dark:bg-blue-950/40 dark:text-blue-200"
+            ? "border-blue-500 bg-blue-50 text-blue-700 shadow-xs dark:border-blue-400 dark:bg-blue-950/40 dark:text-blue-200"
             : "border-gray-300 bg-white text-gray-700 hover:border-blue-300 dark:border-gray-700 dark:bg-gray-950 dark:text-gray-200"
         }`}
                       >
-                        <div className="flex items-center space-x-3">
+                        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
                           <input
                             type="radio"
                             name="otpMethod"
                             value="email"
                             checked={otpMethod === "email"}
-                            onChange={() => setOtpMethod("email")}
-                            className="h-5 w-5 text-blue-600"
+                            onChange={() => {
+                              setOtpMethod("email");
+                              setShowOtp(false);
+                            }}
+                            className="h-4 w-4 shrink-0 text-blue-600 sm:h-5 sm:w-5"
                           />
-                          <span className="font-semibold">
+                          <span className="truncate text-sm font-semibold">
                             Email
                           </span>
                         </div>
-                        <Mail className="h-5 w-5 text-gray-400 dark:text-gray-400" />
+                        <Mail className="h-4 w-4 shrink-0 text-gray-400 dark:text-gray-400 sm:h-5 sm:w-5" />
                       </label>
                     </div>
 
@@ -481,15 +487,15 @@ const LoginPage = () => {
                           <input
                             type="tel"
                             name="contactPhone"
-                            value={formData.mobile}
+                            value={formData.contactPhone}
                             onChange={handleInputChange}
-                            className="h-12 min-w-0 flex-1 bg-transparent px-3 text-sm outline-none"
+                            className="h-12 min-w-0 flex-1 bg-transparent px-3 text-sm text-gray-900 outline-none dark:text-white"
                             placeholder="111234567"
                           />
                         </div>
-                        {errors.mobile && (
+                        {errors.contactPhone && (
                           <p className="mt-1 text-sm text-red-600">
-                            {errors.mobile}
+                            {errors.contactPhone}
                           </p>
                         )}
                       </div>
@@ -656,7 +662,7 @@ const LoginPage = () => {
                   <div>
                     <button
                       type="submit"
-                      disabled={isLoading}
+                      disabled={loading || isLoading}
                       className={primaryButtonClass}
                     >
                       {loading ? (

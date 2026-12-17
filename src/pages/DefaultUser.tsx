@@ -209,36 +209,36 @@ const DefaultUserDashboard = () => {
         };
 
         return (
-            <div className="">
+            <div className="space-y-4">
                 {/* Welcome Section */}
-                <div className="bg-gradient-to-r from-green-600 to-emerald-700 rounded-xl p-6 text-white">
-                    <h1 className="text-2xl font-bold mb-2">
+                <div className="bg-gradient-to-r from-green-600 to-emerald-700 rounded-xl p-4 sm:p-6 text-white">
+                    <h1 className="text-xl sm:text-2xl font-bold mb-1 sm:mb-2">
                         Welcome back, {user?.firstName}!
                     </h1>
-                    <p className="text-green-100">
+                    <p className="text-sm sm:text-base text-green-100">
                         Here's your team's performance overview for today.
                     </p>
                 </div>
 
                 {/* Stats Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mt-4">
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
                     {stats.map((stat) => (
                         <div
                             key={stat.name}
-                            className="bg-white rounded-xl shadow-sm p-6 border border-gray-200"
+                            className="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-3.5 sm:p-6 border border-gray-200 dark:border-gray-700"
                         >
-                            <div className="flex items-center">
+                            <div className="flex items-center gap-2.5 sm:gap-4">
                                 <div className="flex-shrink-0">
-                                    <div className="bg-green-100 p-3 rounded-lg">
-                                        <stat.icon className="w-6 h-6 text-green-600" />
+                                    <div className="bg-green-100 p-2 sm:p-3 rounded-lg">
+                                        <stat.icon className="w-5 h-5 sm:w-6 sm:h-6 text-green-600" />
                                     </div>
                                 </div>
-                                <div className="ml-4">
-                                    <p className="text-sm font-medium text-gray-600">
+                                <div className="min-w-0">
+                                    <p className="text-xs sm:text-sm font-medium text-gray-600 dark:text-gray-300 truncate">
                                         {stat.name}
                                     </p>
-                                    <div className="flex items-baseline">
-                                        <p className="text-2xl font-semibold text-gray-900">
+                                    <div className="flex flex-wrap items-baseline gap-1 sm:gap-2">
+                                        <p className="text-xl sm:text-2xl font-semibold text-gray-900 dark:text-white">
                                             {stat.value}
                                         </p>
                                         <p
@@ -312,10 +312,7 @@ const DefaultUserDashboard = () => {
                                     cx="50%"
                                     cy="50%"
                                     labelLine={false}
-                                    label={({ name, percent }) =>
-                                        `${name}: ${(percent * 100).toFixed(0)}%`
-                                    }
-                                    outerRadius={80}
+                                    outerRadius={70}
                                     fill="#8884d8"
                                     dataKey="value"
                                 >
@@ -384,10 +381,10 @@ const DefaultUserDashboard = () => {
                                 Recent Jobs
                             </h3>
                             <Link
-                                to="/vendor/jobs"
+                                to="/settings"
                                 className="text-sm text-green-600 hover:text-green-700 font-medium"
                             >
-                                View all →
+                                Settings →
                             </Link>
                         </div>
                     </div>
@@ -490,57 +487,19 @@ const DefaultUserDashboard = () => {
                 {/* Quick Actions */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-4">
                     <Link
-                        to="/vendor/users"
-                        className="bg-white rounded-xl shadow-sm p-6 border border-gray-200 hover:shadow-md transition-shadow duration-200"
-                    >
-                        <div className="flex items-center">
-                            <div className="bg-green-100 p-3 rounded-lg">
-                                <UserPlus className="w-6 h-6 text-green-600" />
-                            </div>
-                            <div className="ml-4">
-                                <h3 className="text-lg font-semibold text-gray-900">
-                                    Add Team Member
-                                </h3>
-                                <p className="text-sm text-gray-600">
-                                    Invite new technicians to your team
-                                </p>
-                            </div>
-                        </div>
-                    </Link>
-
-                    <Link
-                        to="/vendor/jobs"
-                        className="bg-white rounded-xl shadow-sm p-6 border border-gray-200 hover:shadow-md transition-shadow duration-200"
+                        to="/settings"
+                        className="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-6 border border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow duration-200"
                     >
                         <div className="flex items-center">
                             <div className="bg-blue-100 p-3 rounded-lg">
-                                <Briefcase className="w-6 h-6 text-blue-600" />
+                                <Settings className="w-6 h-6 text-blue-600" />
                             </div>
                             <div className="ml-4">
-                                <h3 className="text-lg font-semibold text-gray-900">
-                                    View All Jobs
+                                <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+                                    Account Settings
                                 </h3>
-                                <p className="text-sm text-gray-600">
-                                    Manage and track job progress
-                                </p>
-                            </div>
-                        </div>
-                    </Link>
-
-                    <Link
-                        to="/vendor/teams"
-                        className="bg-white rounded-xl shadow-sm p-6 border border-gray-200 hover:shadow-md transition-shadow duration-200"
-                    >
-                        <div className="flex items-center">
-                            <div className="bg-purple-100 p-3 rounded-lg">
-                                <Users className="w-6 h-6 text-purple-600" />
-                            </div>
-                            <div className="ml-4">
-                                <h3 className="text-lg font-semibold text-gray-900">
-                                    Manage Teams
-                                </h3>
-                                <p className="text-sm text-gray-600">
-                                    Organize and assign team members
+                                <p className="text-sm text-gray-600 dark:text-gray-300">
+                                    Update your profile and security
                                 </p>
                             </div>
                         </div>

@@ -94,14 +94,14 @@ const getStatusFromKey = (key) => {
         <div className="">
             {/* Header */}
             <div>
-                <h1 className="text-2xl font-bold text-gray-900">Global Search</h1>
-                <p className="text-sm text-gray-600 mt-1">
+                <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">Global Search</h1>
+                <p className="text-sm text-gray-600 dark:text-gray-300 mt-1">
                     Showing complete search details.
                 </p>
             </div>
 
             {/* Summary Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8 auto-rows-fr">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 mt-5 sm:mt-8 auto-rows-fr">
     {summarySections.map((section, idx) => {
 
         const Icon = section.icon;
@@ -116,21 +116,21 @@ const getStatusFromKey = (key) => {
         return (
             <div
                 key={idx}
-                className="p-6 border rounded-2xl bg-white h-full shadow-sm 
+                className="p-4 sm:p-6 border border-gray-200 dark:border-gray-700 rounded-2xl bg-white dark:bg-gray-800 h-full shadow-sm 
                 hover:shadow-lg hover:border-blue-500 transition-all duration-300 flex flex-col"
             >
                 {/* Section Title */}
                 <div className="flex items-center gap-3 mb-4">
-                    <div className="p-3 bg-blue-50 rounded-xl">
-                        <Icon className="w-6 h-6 text-blue-600" />
+                    <div className="p-3 bg-blue-50 dark:bg-blue-900/30 rounded-xl">
+                        <Icon className="w-6 h-6 text-blue-600 dark:text-blue-400" />
                     </div>
-                    <h2 className="text-lg font-semibold text-gray-900">
+                    <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
                         {section.title}
                     </h2>
                 </div>
 
                 {/* Detail Summary */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                <div className="grid grid-cols-2 gap-3 sm:gap-4 mt-2 sm:mt-4">
                     {section.data &&
                         Object.entries(section.data).map(([key, value]) => {
                             const status = getStatusFromKey(key);
@@ -140,17 +140,17 @@ const getStatusFromKey = (key) => {
                                     to={section.link}
                                     key={key}
                                     state={{ query: state?.query, status }}
-                                    className="p-4 rounded-xl border border-gray-300 bg-gray-50 shadow-sm 
+                                    className="p-3.5 sm:p-4 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/60 shadow-sm 
                                         hover:shadow-md transition-all
-                                        h-[90px] flex flex-col justify-between"
+                                        min-h-[84px] flex flex-col justify-between gap-2"
                                 >
-                                    <span className="text-xs text-gray-500 font-medium">
+                                    <span className="text-xs text-gray-500 dark:text-gray-400 font-medium break-words">
                                         {key
                                             .replace(/([A-Z])/g, " $1")
                                             .replace(/^\w/, c => c.toUpperCase())}
                                     </span>
 
-                                    <span className="text-2xl font-bold text-gray-900 leading-none">
+                                    <span className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white leading-none">
                                         {value}
                                     </span>
                                 </Link>

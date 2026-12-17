@@ -213,36 +213,36 @@ const TeamLeadDashboard = () => {
     };
 
     return (
-      <div className="">
+      <div className="space-y-4">
         {/* Welcome Section */}
-        <div className="bg-gradient-to-r from-green-600 to-emerald-700 rounded-xl p-6 text-white">
-          <h1 className="text-2xl font-bold mb-2">
+        <div className="bg-gradient-to-r from-green-600 to-emerald-700 rounded-xl p-4 sm:p-6 text-white">
+          <h1 className="text-xl sm:text-2xl font-bold mb-1 sm:mb-2">
             Welcome back, {user?.firstName}!
           </h1>
-          <p className="text-green-100">
+          <p className="text-sm sm:text-base text-green-100">
             Here's your team's performance overview for today.
           </p>
         </div>
 
         {/* Stats Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mt-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
           {stats.map((stat) => (
             <div
               key={stat.name}
-              className="bg-white rounded-xl shadow-sm p-6 border border-gray-200"
+              className="bg-white rounded-xl shadow-sm p-3.5 sm:p-6 border border-gray-200"
             >
-              <div className="flex items-center">
+              <div className="flex items-center gap-2.5 sm:gap-4">
                 <div className="flex-shrink-0">
-                  <div className="bg-green-100 p-3 rounded-lg">
-                    <stat.icon className="w-6 h-6 text-green-600" />
+                  <div className="bg-green-100 p-2 sm:p-3 rounded-lg">
+                    <stat.icon className="w-5 h-5 sm:w-6 sm:h-6 text-green-600" />
                   </div>
                 </div>
-                <div className="ml-4">
-                  <p className="text-sm font-medium text-gray-600">
+                <div className="min-w-0">
+                  <p className="text-xs sm:text-sm font-medium text-gray-600 truncate">
                     {stat.name}
                   </p>
-                  <div className="flex items-baseline">
-                    <p className="text-2xl font-semibold text-gray-900">
+                  <div className="flex flex-wrap items-baseline gap-1 sm:gap-2">
+                    <p className="text-xl sm:text-2xl font-semibold text-gray-900">
                       {stat.value}
                     </p>
                     <p
@@ -318,10 +318,7 @@ const TeamLeadDashboard = () => {
                   cx="50%"
                   cy="50%"
                   labelLine={false}
-                  label={({ name, percent }) =>
-                    `${name}: ${(percent * 100).toFixed(0)}%`
-                  }
-                  outerRadius={80}
+                  outerRadius={70}
                   fill="#8884d8"
                   dataKey="value"
                 >
@@ -389,12 +386,13 @@ const TeamLeadDashboard = () => {
               <h3 className="text-lg font-semibold text-gray-900">
                 Recent Jobs
               </h3>
-              <Link
-                to="/vendor/jobs"
-                className="text-sm text-green-600 hover:text-green-700 font-medium"
-              >
-                View all →
-              </Link>
+          {/* Recent Jobs header */}
+                <Link
+                  to="/team-lead/device"
+                  className="text-sm text-green-600 hover:text-green-700 font-medium"
+                >
+                  View device →
+                </Link>
             </div>
           </div>
           <div className="block md:hidden divide-y divide-gray-100">

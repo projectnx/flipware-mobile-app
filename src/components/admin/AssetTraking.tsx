@@ -1210,7 +1210,7 @@ const AssetTracking = () => {
         </div>
 
         {/* Right */}
-        <div className="flex items-center space-x-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() =>
               handlePageChange(activeTab, currentFilters.PageNumber - 1)
@@ -1274,7 +1274,7 @@ const AssetTracking = () => {
                 Number(e.target.value)
               )
             }
-            className="ml-3 px-3 py-2 border rounded-xl text-sm bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 border-gray-300 dark:border-gray-700"
+            className="sm:ml-2 px-3 py-2 border rounded-xl text-sm bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 border-gray-300 dark:border-gray-700"
           >
             {[5, 10, 20, 50].map((size) => (
               <option key={size} value={size}>
@@ -1763,8 +1763,8 @@ const AssetTracking = () => {
 
     {/* ===================== IMPORT MODAL ===================== */}
     {isModalOpen && (
-      <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-sm sm:items-center sm:px-3">
-        <div className="bg-white dark:bg-gray-900 w-full max-w-lg rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 p-6">
+      <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-sm p-3 sm:items-center sm:p-4">
+        <div className="bg-white dark:bg-gray-900 w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 p-5 sm:p-6">
           {/* Header */}
           <div className="flex justify-between items-center border-b border-gray-200 dark:border-gray-700 pb-3 mb-5">
             <h2 className="text-lg font-semibold text-gray-800 dark:text-white flex items-center gap-2">

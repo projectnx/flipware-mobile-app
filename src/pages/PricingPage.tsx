@@ -1,171 +1,25 @@
-import { Check, ArrowRight, Menu, X } from "lucide-react";
+import { Check, ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
-import JoinUsButton from "../services/joinsUsbutton";
-import ThemeToggle from "../components/ThemeToggle";
-import Logo from "../components/PublicLogo";
-import { useState } from "react";
+import PublicMobileHeader from "../components/PublicMobileHeader";
+import Footer from "../components/Footer";
 
 export default function Pricing() {
-      const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-    
   return (
-     <div className="min-h-screen bg-white">
-     <header className="bg-white dark:bg-gray-800 custom:bg-custom-surface shadow-professional border-b border-gray-200 dark:border-gray-700 custom:border-gray-300 sticky top-0 z-50">
-        <div className="container-responsive">
-          <div className="flex justify-between items-center h-16">
-            {/* Logo */}
-            <div
-              className="flex items-center cursor-pointer"
-              onClick={() => {
-                window.scrollTo({
-                  top: 0,
-                  behavior: "smooth", // enables smooth scrolling
-                });
-              }}
-            >
-              <Link to="/">
-                <Logo />
-              </Link>
-            </div>
-
-
-            {/* Desktop Nav */}
-            <nav className="hidden lg:flex space-x-6">
-              <Link
-                to="/service-request"
-                className="block text-gray-700 dark:text-gray-300 custom:text-custom-text hover:text-blue-600 dark:hover:text-blue-400 custom:hover:text-custom-primary"
-              >
-                Raise a Complaint
-              </Link>
-              <a
-                href="#services"
-                className="text-gray-700 dark:text-gray-300 custom:text-custom-text hover:text-blue-600 dark:hover:text-blue-400 custom:hover:text-custom-primary transition-colors"
-              >
-                Services
-              </a>
-              <a
-                href="#features"
-                className="text-gray-700 dark:text-gray-300 custom:text-custom-text hover:text-blue-600 dark:hover:text-blue-400 custom:hover:text-custom-primary transition-colors"
-              >
-                Features
-              </a>
-              <a
-                href="#testimonials"
-                className="text-gray-700 dark:text-gray-300 custom:text-custom-text hover:text-blue-600 dark:hover:text-blue-400 custom:hover:text-custom-primary transition-colors"
-              >
-                Testimonials
-              </a>
-              <Link
-                to="/pricing"
-                className="text-gray-700 dark:text-gray-300 custom:text-custom-text hover:text-blue-600 dark:hover:text-blue-400 custom:hover:text-custom-primary transition-colors"
-              >
-                Pricing
-              </Link>
-              <Link
-                to="/support"
-                className="text-gray-700 dark:text-gray-300 custom:text-custom-text hover:text-blue-600 dark:hover:text-blue-400 custom:hover:text-custom-primary transition-colors"
-              >
-                Contact
-              </Link>
-              
-            </nav>
-
-            {/* Desktop Buttons */}
-            <div className="hidden lg:flex items-center space-x-4">
-              <ThemeToggle />
-              <Link
-                to="/login"
-                className="text-gray-700 dark:text-gray-300 custom:text-custom-text hover:text-blue-600 dark:hover:text-blue-400 custom:hover:text-custom-primary transition-colors"
-              >
-                Sign In
-              </Link>
-              <JoinUsButton />
-            </div>
-
-            {/* Mobile menu toggle */}
-            <div className="lg:hidden">
-              <button
-                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="text-gray-700 dark:text-gray-300 custom:text-custom-text"
-              >
-                {mobileMenuOpen ? (
-                  <X className="w-6 h-6" />
-                ) : (
-                  <Menu className="w-6 h-6" />
-                )}
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Mobile Menu */}
-        {mobileMenuOpen && (
-          <div className="lg:hidden bg-white dark:bg-gray-800 custom:bg-custom-surface border-t border-gray-200 dark:border-gray-700 custom:border-gray-300 px-4 pt-4 pb-6 space-y-4 shadow-professional">
-            <div className="flex justify-center mb-4">
-              <ThemeToggle />
-            </div>
-            <Link
-              to="/service-request"
-              className="block text-gray-700 dark:text-gray-300 custom:text-custom-text hover:text-blue-600 dark:hover:text-blue-400 custom:hover:text-custom-primary"
-            >
-              Raise a Complaint
-            </Link>
-            <a
-              href="#services"
-              className="block text-gray-700 dark:text-gray-300 custom:text-custom-text hover:text-blue-600 dark:hover:text-blue-400 custom:hover:text-custom-primary"
-            >
-              Services
-            </a>
-            <a
-              href="#features"
-              className="block text-gray-700 dark:text-gray-300 custom:text-custom-text hover:text-blue-600 dark:hover:text-blue-400 custom:hover:text-custom-primary"
-            >
-              Features
-            </a>
-            <a
-              href="#testimonials"
-              className="block text-gray-700 dark:text-gray-300 custom:text-custom-text hover:text-blue-600 dark:hover:text-blue-400 custom:hover:text-custom-primary"
-            >
-              Testimonials
-            </a>
-             <Link
-              to="/pricing"
-              className=" block text-gray-700  dark:text-gray-300 custom:text-custom-text hover:text-blue-600 dark:hover:text-blue-400 custom:hover:text-custom-primary transition-colors"
-            >
-              Pricing
-            </Link>
-            <Link
-              to="/support"
-              className="block text-gray-700 dark:text-gray-300 custom:text-custom-text hover:text-blue-600 dark:hover:text-blue-400 custom:hover:text-custom-primary"
-            >
-              Contact
-            </Link>
-
-           
-            <hr className="border-gray-200 dark:border-gray-700 custom:border-gray-300" />
-            <Link
-              to="/login"
-              className="block text-gray-700 dark:text-gray-300 custom:text-custom-text hover:text-blue-600 dark:hover:text-blue-400 custom:hover:text-custom-primary"
-            >
-              Sign In
-            </Link>
-            <JoinUsButton />
-          </div>
-        )}
-      </header>
-      {/* HERO SECTION — same style as homepage */}
+     <div className="min-h-screen bg-white dark:bg-slate-950">
+      <PublicMobileHeader title="Pricing & Plans" />
+      {/* HERO SECTION */}
       <section
         id="pricing-hero"
-        className="bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-800 dark:to-gray-900 py-20"
+        className="bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-slate-900 dark:to-slate-950 py-8 sm:py-16"
       >
         <div className="container-responsive text-center">
-          <h1 className="text-3xl sm:text-4xl lg:text-6xl font-bold text-gray-900 dark:text-white mb-4">
+          <h1 className="text-2xl sm:text-4xl lg:text-5xl font-bold text-gray-900 dark:text-white mb-3">
             Flexible Pricing for Every Business
             <span className="block text-blue-600 dark:text-blue-400">
               Flipware Ops Management
             </span>
           </h1>
-          <p className="text-lg sm:text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto px-4">
+          <p className="text-sm sm:text-lg text-gray-600 dark:text-gray-300 max-w-3xl mx-auto px-2">
             Choose a deployment model that matches your security, compliance,
             and performance needs.
           </p>
@@ -210,11 +64,11 @@ export default function Pricing() {
                 </li>
               </ul>
 
-              <div className="mt-auto pt-6 flex gap-3">
-                <button className="btn-primary flex-1 py-3 text-lg">
+              <div className="mt-auto pt-6 flex flex-col sm:flex-row gap-2.5 sm:gap-3">
+                <button className="btn-primary flex-1 py-2.5 sm:py-3 text-base sm:text-lg">
                   Start Free Trial
                 </button>
-                <button className="btn-secondary flex-1 py-3 text-lg">
+                <button className="btn-secondary flex-1 py-2.5 sm:py-3 text-base sm:text-lg">
                   Compare
                 </button>
               </div>
@@ -250,11 +104,11 @@ export default function Pricing() {
                 <li className="flex items-center gap-2"><Check className="text-green-500"/> 25+ integrations</li>
               </ul>
 
-              <div className="mt-auto pt-6 flex gap-3">
-                <button className="btn-primary flex-1 py-3 text-lg">
+              <div className="mt-auto pt-6 flex flex-col sm:flex-row gap-2.5 sm:gap-3">
+                <button className="btn-primary flex-1 py-2.5 sm:py-3 text-base sm:text-lg">
                   Request Quote
                 </button>
-                <button className="btn-secondary flex-1 py-3 text-lg">
+                <button className="btn-secondary flex-1 py-2.5 sm:py-3 text-base sm:text-lg">
                   Architecture
                 </button>
               </div>
@@ -288,11 +142,11 @@ export default function Pricing() {
                 <li className="flex items-center gap-2"><Check className="text-green-500"/> Optional support</li>
               </ul>
 
-              <div className="mt-auto pt-6 flex gap-3">
-                <button className="btn-primary flex-1 py-3 text-lg">
+              <div className="mt-auto pt-6 flex flex-col sm:flex-row gap-2.5 sm:gap-3">
+                <button className="btn-primary flex-1 py-2.5 sm:py-3 text-base sm:text-lg">
                   Contact Sales
                 </button>
-                <button className="btn-secondary flex-1 py-3 text-lg">
+                <button className="btn-secondary flex-1 py-2.5 sm:py-3 text-base sm:text-lg">
                   Download Spec
                 </button>
               </div>
@@ -304,20 +158,53 @@ export default function Pricing() {
       </section>
 {/* Feature Comparison */}
 {/* Enhanced Feature Comparison */}
-<section className=" bg-white dark:bg-gray-950">
+<section className="py-10 sm:py-16 bg-white dark:bg-gray-950">
   <div className="container-responsive">
     {/* Header */}
-    <div className="text-center mb-16">
-      <h2 className="text-4xl font-bold text-gray-900 dark:text-white">
+    <div className="text-center mb-8 sm:mb-16">
+      <h2 className="text-2xl sm:text-4xl font-bold text-gray-900 dark:text-white">
         Compare All Plans
       </h2>
-      <p className="text-gray-500 dark:text-gray-400 mt-3 text-lg">
+      <p className="text-gray-500 dark:text-gray-400 mt-2 sm:mt-3 text-sm sm:text-lg">
         Choose the deployment model that fits your scale, compliance, and performance needs.
       </p>
     </div>
 
-    {/* Table Wrapper */}
-    <div className="overflow-x-auto rounded-3xl border border-gray-200 dark:border-gray-700 shadow-[0_10px_40px_rgba(0,0,0,0.06)]">
+    {/* Mobile Cards View */}
+    <div className="grid grid-cols-1 gap-3 md:hidden">
+      {[
+        { label: "Tenancy", standard: "Multi-tenant", dedicated: "Single-tenant", onprem: "Your infra" },
+        { label: "Support", standard: "Business hours", dedicated: "Priority 24×5", onprem: "Optional SLA" },
+        { label: "Backups", standard: "Monthly", dedicated: "Daily", onprem: "Customer-managed" },
+        { label: "Data Residency", standard: "Flipware Cloud", dedicated: "Regional Cloud", onprem: "On-site" },
+        { label: "Customisation", standard: "Limited", dedicated: "High", onprem: "Full" },
+        { label: "Integrations", standard: "5", dedicated: "25+", onprem: "Unlimited" },
+      ].map((row) => (
+        <div
+          key={row.label}
+          className="rounded-2xl border border-gray-200 dark:border-gray-700 bg-gray-50/70 dark:bg-gray-900 p-4 space-y-2.5"
+        >
+          <p className="text-sm font-bold text-gray-900 dark:text-white">{row.label}</p>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+            <div className="rounded-xl bg-white dark:bg-gray-800 p-2 border border-gray-100 dark:border-gray-700">
+              <span className="block text-[10px] text-gray-500 dark:text-gray-400">Standard</span>
+              <span className="font-semibold text-gray-800 dark:text-gray-200">{row.standard}</span>
+            </div>
+            <div className="rounded-xl bg-blue-50 dark:bg-blue-900/30 p-2 border border-blue-200 dark:border-blue-700">
+              <span className="block text-[10px] text-blue-600 dark:text-blue-300">Dedicated</span>
+              <span className="font-bold text-blue-700 dark:text-blue-200">{row.dedicated}</span>
+            </div>
+            <div className="rounded-xl bg-white dark:bg-gray-800 p-2 border border-gray-100 dark:border-gray-700">
+              <span className="block text-[10px] text-gray-500 dark:text-gray-400">On-Prem</span>
+              <span className="font-semibold text-gray-800 dark:text-gray-200">{row.onprem}</span>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+
+    {/* Desktop Table Wrapper */}
+    <div className="hidden md:block overflow-x-auto rounded-3xl border border-gray-200 dark:border-gray-700 shadow-[0_10px_40px_rgba(0,0,0,0.06)]">
       <table className="w-full border-collapse text-left">
         {/* Header Row */}
         <thead>
@@ -403,24 +290,25 @@ export default function Pricing() {
 
 
       {/* CTA — Same as homepage */}
-      <section className="py-20 bg-blue-600">
+      <section className="py-8 sm:py-16 bg-blue-600">
         <div className="container-responsive text-center">
-          <h2 className="text-3xl sm:text-4xl font-bold text-white mb-4">
+          <h2 className="text-2xl sm:text-4xl font-bold text-white mb-3">
             Want to Discuss Enterprise Pricing?
           </h2>
-          <p className="text-lg text-blue-100 mb-8 max-w-2xl mx-auto">
+          <p className="text-sm sm:text-lg text-blue-100 mb-6 max-w-2xl mx-auto">
             Our experts will help you choose the right deployment and customize pricing.
           </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link to="/support" className="bg-white text-blue-600 px-8 py-4 rounded-lg text-lg font-medium hover:bg-gray-100">
+          <div className="flex flex-col sm:flex-row gap-3 justify-center">
+            <Link to="/support" className="bg-white text-blue-600 px-6 py-3.5 rounded-2xl text-sm sm:text-base font-semibold hover:bg-gray-100">
               Contact Support
             </Link>
-            <Link to="/login" className="border-2 border-white text-white px-8 py-4 rounded-lg text-lg hover:bg-blue-800">
+            <Link to="/login" className="border-2 border-white text-white px-6 py-3.5 rounded-2xl text-sm sm:text-base font-semibold hover:bg-blue-800">
               Start Now
             </Link>
           </div>
         </div>
       </section>
+      <Footer />
     </div>
   );
 }

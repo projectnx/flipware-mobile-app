@@ -89,12 +89,12 @@ const GanttChart = ({ data, height = 320 }: Props) => {
                 className="flex items-center border-b border-gray-50 hover:bg-blue-50/30"
                 style={{ height: Math.max(34, height / data.length) }}
               >
-                <div className="w-44 pr-3 truncate text-xs text-gray-600 font-medium" title={item.name}>
+                <div className="w-32 sm:w-44 pr-2 sm:pr-3 truncate text-xs text-gray-600 dark:text-gray-300 font-medium" title={item.name}>
                   {item.name}
                 </div>
                 <div className="relative flex-1 h-5">
                   <div
-                    className="absolute top-0.5 h-4 rounded-md overflow-hidden bg-gray-200"
+                    className="absolute top-0.5 h-4 rounded-md overflow-hidden bg-gray-200 dark:bg-gray-700"
                     style={{ left: `${left}%`, width: `${width}%` }}
                   >
                     <div
@@ -103,8 +103,8 @@ const GanttChart = ({ data, height = 320 }: Props) => {
                     />
                   </div>
                   <span
-                    className="absolute top-0.5 text-[10px] font-semibold text-gray-700"
-                    style={{ left: `calc(${left}% + ${width}% + 4px)` }}
+                    className="absolute top-0.5 text-[10px] font-semibold text-gray-700 dark:text-gray-200 whitespace-nowrap"
+                    style={{ left: `${Math.min(left + width + 1, 90)}%` }}
                   >
                     {completed}%
                   </span>

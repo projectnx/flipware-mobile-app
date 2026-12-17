@@ -333,7 +333,7 @@ const SLAInstanceMonitor: React.FC<SLAInstanceMonitorProps> = ({ onRefreshStats 
               setSelectedPolicyId(e.target.value);
               setPageNumber(1);
             }}
-            className="px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+            className="w-full sm:w-auto max-w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-gray-100"
           >
             <option value="all">All Policies</option>
             {policies.map((p) => (
@@ -351,7 +351,7 @@ const SLAInstanceMonitor: React.FC<SLAInstanceMonitorProps> = ({ onRefreshStats 
               setStatusFilter(e.target.value);
               setPageNumber(1);
             }}
-            className="px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-gray-100 disabled:opacity-50"
+            className="w-full sm:w-auto max-w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-gray-100 disabled:opacity-50"
           >
             <option value="all">All Statuses</option>
             {slaStatusList && slaStatusList.length > 0 ? (
@@ -698,7 +698,7 @@ const SLAInstanceMonitor: React.FC<SLAInstanceMonitorProps> = ({ onRefreshStats 
 
         {/* Pagination */}
         {instances.length > 0 && !breachedOnly && (
-          <div className="p-4 border-t border-gray-200 dark:border-gray-700 flex justify-between items-center text-sm text-gray-600 dark:text-gray-300">
+          <div className="p-4 border-t border-gray-200 dark:border-gray-700 flex flex-wrap justify-between items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
             <div>
               Showing {instances.length} of {totalCount} SLA instances
             </div>

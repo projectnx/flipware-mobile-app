@@ -85,7 +85,7 @@ const SLAManagement = () => {
       {/* Tabs */}
       <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 mt-4">
         <div className="border-b border-gray-200 dark:border-gray-700">
-          <nav className="-mb-px flex space-x-8 px-6 overflow-x-auto">
+          <nav className="-mb-px flex space-x-5 sm:space-x-8 px-3 sm:px-6 overflow-x-auto no-scrollbar">
             {tabs.map((tab) => {
               const Icon = tab.icon;
               return (
@@ -107,7 +107,7 @@ const SLAManagement = () => {
         </div>
 
         {/* Tab Content */}
-        <div className="p-6">{renderTabContent()}</div>
+        <div className="p-3 sm:p-6">{renderTabContent()}</div>
       </div>
     </div>
   );

@@ -455,18 +455,18 @@ const SupportManagement = () => {
   return (
     <div className="">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">
+          <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
             Support Management
           </h1>
-          <p className="text-gray-600">
+          <p className="text-sm text-gray-600 dark:text-gray-300">
             Manage field supports and their assignments
           </p>
         </div>
        {!user?.SuperAdminMode ?  <button
           onClick={handleAddTeam}
-          className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center"
+          className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center justify-center w-full sm:w-auto"
         >
           <Plus className="w-4 h-4 mr-2" />
           Create Ticket
@@ -691,10 +691,10 @@ const SupportManagement = () => {
             </div>
           )}
         </div>
-        <div className="flex items-center justify-between border-t border-gray-200 bg-white px-4 py-3 sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-3 sm:px-6">
           {/* Left side: Showing entries */}
           <div className="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between">
-            <p className="text-sm text-gray-700">
+            <p className="text-sm text-gray-700 dark:text-gray-300">
               Showing{" "}
               <span className="font-medium">
                 {(pageNumber - 1) * pageSize + 1}
@@ -708,7 +708,7 @@ const SupportManagement = () => {
           </div>
 
           {/* Right side: Pagination Controls */}
-          <div className="flex items-center space-x-2">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
             <button
               onClick={() => setPageNumber((prev) => Math.max(prev - 1, 1))}
               disabled={pageNumber === 1}
@@ -762,7 +762,7 @@ const SupportManagement = () => {
                 setPageNumber(1);
                 setPageSize(Number(e.target.value));
               }}
-              className="ml-3 px-3 py-2 border rounded-md text-sm  dark:text-white dark:bg-gray-700"
+              className="sm:ml-3 px-3 py-2 border rounded-md text-sm dark:text-white dark:bg-gray-700"
             >
               <option value={5}>5 / page</option>
               <option value={10}>10 / page</option>
@@ -773,8 +773,8 @@ const SupportManagement = () => {
       </div> }
 
       {openModal && deleteTeamId !== null && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-2xl shadow-lg p-6 w-full max-w-md">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3 sm:p-4">
+          <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-lg p-5 sm:p-6 w-full max-w-md max-h-[90dvh] overflow-y-auto">
             <h2 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
               🗑️ Delete Ticket
             </h2>

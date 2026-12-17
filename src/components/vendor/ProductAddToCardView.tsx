@@ -84,7 +84,7 @@ const AmazonStyleCart = () => {
   const convertedTotal = total * user?.currentConversionRate;
 
   return (
-    <div className="w-full bg-gray-50 min-h-screen p-6 flex flex-col lg:flex-row gap-8">
+    <div className="w-full bg-gray-50 dark:bg-gray-900 min-h-screen p-3.5 sm:p-6 flex flex-col lg:flex-row gap-5 sm:gap-8">
       {/* 🛒 Cart Items */}
       <div className="flex-1">
         <h2 className="text-2xl font-semibold text-gray-800 mb-5 dark:text-white">
@@ -111,10 +111,10 @@ const AmazonStyleCart = () => {
           cart.map((item) => (
             <div
               key={item.id}
-              className="flex flex-col sm:flex-row bg-white rounded-2xl shadow-md border border-gray-200 mb-5 overflow-hidden hover:shadow-lg transition-shadow"
+              className="flex flex-col sm:flex-row bg-white dark:bg-gray-800 rounded-2xl shadow-md border border-gray-200 dark:border-gray-700 mb-5 overflow-hidden hover:shadow-lg transition-shadow"
             >
               {/* Product Image */}
-              <div className="w-56 h-72 bg-gray-100 rounded-xl overflow-hidden shadow-md">
+              <div className="w-full sm:w-56 h-52 sm:h-72 bg-gray-100 dark:bg-gray-700 sm:rounded-xl overflow-hidden shadow-md shrink-0">
                 <img
                   src={`${BASE_URL}/${item?.productImage}`}
                   alt={item.productName}
@@ -124,9 +124,9 @@ const AmazonStyleCart = () => {
 
 
               {/* Product Info */}
-              <div className="flex-1 p-5 flex flex-col justify-between">
+              <div className="flex-1 p-4 sm:p-5 flex flex-col justify-between">
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-900 hover:text-blue-700 transition-colors ">
+                  <h3 className="text-lg font-semibold text-gray-900 dark:text-white hover:text-blue-700 transition-colors ">
                     {item.productName}
                   </h3>
 
@@ -139,7 +139,7 @@ const AmazonStyleCart = () => {
                         {user?.currencySymbol} {item.unitPrice?.toLocaleString() || 0}
                         {item.convertedUnitPrice ? (
                           <span className="ml-2 text-xs text-green-600">
-                            ({user?.MainCurrencySymbol}: ₹{item.convertedUnitPrice?.toLocaleString()})
+                            ({user?.MainCurrencySymbol} {item.convertedUnitPrice?.toLocaleString()})
                           </span>
                         ) : null}
                       </span>
@@ -152,7 +152,7 @@ const AmazonStyleCart = () => {
                         {user?.currencySymbol} {item.courierCharge?.toLocaleString() || 0}
                         {item.convertedCourierCharge ? (
                           <span className="ml-2 text-xs text-green-600">
-                            ({user?.MainCurrencySymbol}: ₹{item.convertedCourierCharge?.toLocaleString()})
+                            ({user?.MainCurrencySymbol} {item.convertedCourierCharge?.toLocaleString()})
                           </span>
                         ) : null}
                       </span>
@@ -165,7 +165,7 @@ const AmazonStyleCart = () => {
                         {user?.currencySymbol} {item.extraCharge?.toLocaleString() || 0}
                         {item.convertedExtraCharge ? (
                           <span className="ml-2 text-xs text-green-600">
-                            ({user?.MainCurrencySymbol}: ₹{item.convertedExtraCharge?.toLocaleString()})
+                            ({user?.MainCurrencySymbol} {item.convertedExtraCharge?.toLocaleString()})
                           </span>
                         ) : null}
                       </span>
@@ -178,7 +178,7 @@ const AmazonStyleCart = () => {
                         {user?.currencySymbol} {item.taxAmount?.toLocaleString() || 0}
                         {item.convertedTaxAmount ? (
                           <span className="ml-2 text-xs text-green-600">
-                            ({user?.MainCurrencySymbol}: ₹{item.convertedTaxAmount?.toLocaleString()})
+                            ({user?.MainCurrencySymbol} {item.convertedTaxAmount?.toLocaleString()})
                           </span>
                         ) : null}
                       </span>

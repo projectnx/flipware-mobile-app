@@ -1,4 +1,4 @@
-﻿
+
 // ProjectsPage.tsx
 // Tailwind + Lucide + Dummy Data
 // FlipAware Style Project Management
@@ -292,14 +292,14 @@ export default function ProjectsPage() {
     },
     {
       title: "Total Budget",
-      value: `â‚¹${summery?.totalBudget ?? 0}`,
+      value: `${user?.currencySymbol || "R"}${summery?.totalBudget ?? 0}`,
       icon: IndianRupee,
       bg: "bg-cyan-100",
       color: "text-cyan-600",
     },
     {
       title: "Allocated Budget",
-      value: `â‚¹${summery?.allocatedBudget ?? 0}`,
+      value: `${user?.currencySymbol || "R"}${summery?.allocatedBudget ?? 0}`,
       icon: Wallet,
       bg: "bg-indigo-100",
       color: "text-indigo-600",
@@ -635,13 +635,13 @@ export default function ProjectsPage() {
     <div className="">
 
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">
+          <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">
             Project Management
           </h1>
 
-          <p className="text-slate-500 mt-1">
+          <p className="text-sm text-slate-500 dark:text-gray-400 mt-1">
             Manage projects, budgets and progress
           </p>
         </div>
@@ -652,7 +652,7 @@ export default function ProjectsPage() {
             setProjectData({})
             setOpenDialog(true);
           }}
-          className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl flex items-center gap-2"
+          className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl flex items-center justify-center gap-2 w-full sm:w-auto"
         >
           <Plus size={18} />
           New Project
@@ -660,25 +660,25 @@ export default function ProjectsPage() {
       </div>
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6 mt-4">
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-6 mt-4">
         {dashboardCards.map((card) => {
           const Icon = card.icon;
 
           return (
             <div
               key={card.title}
-              className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 hover:shadow-md transition-all duration-200"
+              className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm p-3.5 sm:p-5 hover:shadow-md transition-all duration-200"
             >
-              <div className="flex items-center gap-4">
+              <div className="flex items-center gap-3 sm:gap-4">
                 <div
-                  className={`${card.bg} h-14 w-14 rounded-xl flex items-center justify-center`}
+                  className={`${card.bg} h-11 w-11 sm:h-14 sm:w-14 shrink-0 rounded-xl flex items-center justify-center`}
                 >
-                  <Icon className={`h-7 w-7 ${card.color}`} />
+                  <Icon className={`h-5 w-5 sm:h-7 sm:w-7 ${card.color}`} />
                 </div>
 
-                <div>
-                  <p className="text-sm text-gray-500">{card.title}</p>
-                  <p className="text-2xl font-bold text-gray-900">
+                <div className="min-w-0">
+                  <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-300 truncate">{card.title}</p>
+                  <p className="text-lg sm:text-2xl font-bold text-gray-900 dark:text-white">
                     {card.value}
                   </p>
                 </div>
@@ -693,10 +693,10 @@ export default function ProjectsPage() {
         <TableSkeleton />
       ) : (
         <div className="card mt-4">
-          <div className="flex flex-col lg:flex-row gap-4 items-end mb-6">
+          <div className="flex flex-col lg:flex-row gap-4 items-stretch lg:items-end mb-6">
 
             {/* Search */}
-            <div className="flex-1 max-w-sm">
+            <div className="w-full lg:flex-1 lg:max-w-sm">
               <label className="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">
                 Search
               </label>
@@ -882,10 +882,10 @@ export default function ProjectsPage() {
               </div>
             )}
           </div>
-          <div className="flex items-center justify-between border-t border-gray-200 bg-white px-4 py-3 sm:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-3 sm:px-6">
             {/* Left side: Showing entries */}
             <div className="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between">
-              <p className="text-sm text-gray-700">
+              <p className="text-sm text-gray-700 dark:text-gray-300">
                 Showing{" "}
                 <span className="font-medium">
                   {(pageNumber - 1) * pageSize + 1}
@@ -899,7 +899,7 @@ export default function ProjectsPage() {
             </div>
 
             {/* Right side: Pagination Controls */}
-            <div className="flex items-center space-x-2">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
               <button
                 onClick={() => setPageNumber((prev) => Math.max(prev - 1, 1))}
                 disabled={pageNumber === 1}
@@ -953,7 +953,7 @@ export default function ProjectsPage() {
                   setPageNumber(1);
                   setPageSize(Number(e.target.value));
                 }}
-                className="ml-3 px-3 py-2 border rounded-md text-sm  dark:text-white dark:bg-gray-700"
+                className="sm:ml-3 px-3 py-2 border rounded-md text-sm dark:text-white dark:bg-gray-700 dark:border-gray-600"
               >
                 <option value={5}>5 / page</option>
                 <option value={10}>10 / page</option>
@@ -1032,7 +1032,7 @@ export default function ProjectsPage() {
                   <div>
                     <p className="text-sm text-gray-500">Total Budget</p>
                     <p className="mt-1 font-semibold text-gray-900">
-                      â‚¹ {projectData.totalBudget || 0}
+                      {user?.currencySymbol || "R"} {projectData.totalBudget || 0}
                     </p>
                   </div>
 

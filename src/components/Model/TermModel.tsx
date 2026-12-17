@@ -30,7 +30,7 @@ const TermsModal = ({ isOpen, onClose }) => {
             <h3 className="font-semibold text-gray-900">1. Introduction</h3>
             <p>
               Welcome to <b>Flipware Operations Management Platform</b> (“Flipware”), a SaaS-based service management platform.
-              By using <b>http://flipware.org/</b>, you agree to these Terms.
+              By using <b>https://flipware.org/</b>, you agree to these Terms.
             </p>
           </section>
 
@@ -157,7 +157,7 @@ const TermsModal = ({ isOpen, onClose }) => {
             <h3 className="font-semibold text-gray-900">17. Contact</h3>
             <p>
               📧 support@flipware.org <br />
-              🌐 http://flipware.org/
+              🌐 https://flipware.org/
             </p>
           </section>
 

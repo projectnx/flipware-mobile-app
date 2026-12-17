@@ -1203,13 +1203,13 @@ const InvoiceManagement = () => {
 
       {/* CREATE / UPDATE MODAL */}
       {showFormModal && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-sm sm:items-center sm:p-4">
-          <div className="bg-white w-full max-w-xl rounded-2xl p-6 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-sm p-3 sm:items-center sm:p-4">
+          <div className="bg-white dark:bg-gray-800 text-gray-900 dark:text-white w-full max-w-xl max-h-[90dvh] overflow-y-auto rounded-2xl p-5 sm:p-6 shadow-2xl">
             <h2 className="text-lg font-semibold mb-4">
               {isEdit ? "Update Invoice" : "Create Invoice"}
             </h2>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {/* Vendor */}
               {!user?.vendorId && (
                 <div>
@@ -1404,7 +1404,8 @@ const InvoiceManagement = () => {
 
       {showInvoiceStatusModal && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-sm sm:items-center sm:p-4">
-          <div className="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
+          <div className="bg-white dark:bg-gray-900 w-full max-w-md rounded-t-[28px] sm:rounded-2xl max-h-[90dvh] overflow-y-auto shadow-2xl pb-[env(safe-area-inset-bottom)]">
+            <div className="mx-auto mt-3 mb-1 h-1.5 w-12 rounded-full bg-gray-300 dark:bg-gray-700 sm:hidden" />
             {/* Header */}
             <div className="px-6 py-4 border-b bg-blue-50 dark:bg-blue-200">
               <h3 className="text-lg font-semibold text-blue-800">
@@ -1474,7 +1475,8 @@ const InvoiceManagement = () => {
 
       {showPaymentStatusModal && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-sm sm:items-center sm:p-4">
-          <div className="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
+          <div className="bg-white dark:bg-gray-900 w-full max-w-md rounded-t-[28px] sm:rounded-2xl max-h-[90dvh] overflow-y-auto shadow-2xl pb-[env(safe-area-inset-bottom)]">
+            <div className="mx-auto mt-3 mb-1 h-1.5 w-12 rounded-full bg-gray-300 dark:bg-gray-700 sm:hidden" />
             {/* Header */}
             <div className="px-6 py-4 border-b bg-green-50 dark:bg-green-200">
               <h3 className="text-lg font-semibold text-green-800">
@@ -1548,7 +1550,8 @@ const InvoiceManagement = () => {
         ) : (
           selectedInvoice && (
             <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-sm sm:items-center sm:p-4">
-              <div className="bg-white dark:bg-gray-900 w-full max-w-4xl max-h-[85vh] rounded-xl shadow-xl overflow-hidden flex flex-col">
+              <div className="bg-white dark:bg-gray-900 w-full max-w-4xl max-h-[92dvh] sm:max-h-[85vh] rounded-t-[28px] sm:rounded-xl shadow-xl overflow-hidden flex flex-col pb-[env(safe-area-inset-bottom)]">
+                <div className="mx-auto mt-2.5 mb-0.5 h-1.5 w-12 shrink-0 rounded-full bg-gray-300 dark:bg-gray-700 sm:hidden" />
                 {/* ================= HEADER ================= */}
                 <div className="flex justify-between items-center px-5 py-3 border-b bg-gray-100 dark:bg-gray-800">
                   <div>
@@ -1582,12 +1585,12 @@ const InvoiceManagement = () => {
                 <div className="overflow-y-auto">
                   <div
                     id="invoice-print-area"
-                    className="p-8 text-sm text-gray-800 dark:text-gray-200 bg-white dark:bg-gray-900"
+                    className="p-4 sm:p-8 text-sm text-gray-800 dark:text-gray-200 bg-white dark:bg-gray-900"
                   >
                     {/* ================= INVOICE HEADER ================= */}
-                    <div className="flex justify-between items-start border-b border-gray-200 dark:border-gray-700 pb-6 mb-5">
+                    <div className="flex flex-wrap justify-between items-start gap-3 border-b border-gray-200 dark:border-gray-700 pb-5 mb-5">
                       <div>
-                        <h1 className="text-3xl font-bold text-gray-800 dark:text-white">
+                        <h1 className="text-2xl sm:text-3xl font-bold text-gray-800 dark:text-white">
                           INVOICE
                         </h1>
                         {selectedInvoice.invoiceNumber && (
@@ -1622,7 +1625,7 @@ const InvoiceManagement = () => {
                     </div>
 
                     {/* ================= PARTY DETAILS ================= */}
-                    <div className="grid grid-cols-2 gap-10 mb-7">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-10 mb-6">
                       {/* Vendor */}
                       {selectedInvoice.vendorName && (
                         <div>
@@ -1663,7 +1666,7 @@ const InvoiceManagement = () => {
                     </div>
 
                     {/* ================= STATUS ================= */}
-                    <div className="grid grid-cols-2 gap-6 mb-7">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 mb-6">
                       {selectedInvoice.paymentStatusName && (
                         <div className="border border-gray-200 dark:border-gray-700 rounded-lg p-4 bg-gray-50 dark:bg-gray-800">
                           <p className="text-gray-500 dark:text-gray-400 text-xs uppercase mb-1">
@@ -1879,7 +1882,8 @@ const InvoiceManagement = () => {
 
       {showDeleteModal && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-sm sm:items-center sm:p-4">
-          <div className="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden">
+          <div className="bg-white dark:bg-gray-900 w-full max-w-md rounded-t-[28px] sm:rounded-2xl max-h-[90dvh] overflow-y-auto shadow-2xl pb-[env(safe-area-inset-bottom)]">
+            <div className="mx-auto mt-3 mb-1 h-1.5 w-12 rounded-full bg-gray-300 dark:bg-gray-700 sm:hidden" />
             {/* ================= HEADER ================= */}
             <div className="px-6 py-4 border-b bg-red-50">
               <h3 className="text-lg font-semibold text-red-700">
@@ -1944,7 +1948,8 @@ const InvoiceManagement = () => {
 
       {showPaymentModal && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-sm sm:items-center sm:p-4">
-          <div className="bg-white w-full max-w-md rounded-2xl shadow-xl p-6">
+          <div className="bg-white dark:bg-gray-900 w-full max-w-md rounded-t-[28px] sm:rounded-2xl max-h-[90dvh] overflow-y-auto shadow-xl p-5 sm:p-6 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+            <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-gray-300 dark:bg-gray-700 sm:hidden" />
             {/* 🔥 LOADING STATE */}
             {docLoading ? (
               <div className="animate-pulse space-y-4">
@@ -2242,7 +2247,8 @@ const InvoiceManagement = () => {
 
       {showModalClient && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-sm sm:items-center sm:p-4">
-          <div className="relative bg-white w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden">
+          <div className="relative bg-white dark:bg-gray-900 w-full max-w-2xl rounded-t-[28px] sm:rounded-2xl max-h-[92dvh] overflow-y-auto shadow-2xl pb-[env(safe-area-inset-bottom)]">
+            <div className="mx-auto mt-3 mb-1 h-1.5 w-12 rounded-full bg-gray-300 dark:bg-gray-700 sm:hidden" />
             {/* ================= GLOBAL LOADER ================= */}
             {docLoading && (
               <div className="absolute inset-0 z-50 flex items-center justify-center bg-white/70 backdrop-blur-sm">

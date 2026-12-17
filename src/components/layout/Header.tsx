@@ -45,9 +45,15 @@ const Header = ({
   const [globalSerchList, setGlobalSerchList] = useState([]);
   const [query, setQuery] = useState("");
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [formData] = useState<any>({});
   const { user, logout } = useAuth();
   const menus = roleSidebarConfig[user?.userRoleName] || [];
-  const existingUser = JSON.parse(sessionStorage.getItem("userData")) || {};
+  let existingUser: any = {};
+  try {
+    existingUser = JSON.parse(sessionStorage.getItem("userData") || "{}") || {};
+  } catch {
+    existingUser = {};
+  }
   const notificationMenuRef = useRef(null);
   const [cartItems, setCartItems] = useState([]);
   const [jobs, setJobs] = useState([]);
@@ -79,6 +85,22 @@ const Header = ({
     setActiveTab(tab);
   };
 
+  const getNotificationTargetRoute = () => {
+    const role = user?.userRoleName || "";
+    if (role === "SuperAdmin" || role === "TenantAdmin") return "/admin/client";
+    if (role === "VendorAdmin") return "/vendor/client";
+    if (role === "CallCenterSupport") return "/call-center-support/client";
+    if (role === "BranchAdmin") return "/branch-Admin/jobs";
+    if (role === "BranchManager") return "/branch-Manager/jobs";
+    if (role === "FieldTechnician") return "/technician/jobs";
+    if (role === "Client") return "/client/jobs";
+    if (role === "Customer") return "/customer/jobs";
+    if (role === "Supervisor") return "/supervisor/jobs";
+    if (role === "Auditor") return "/auditor/jobs";
+    if (role === "ProjectManager") return "/project-manager/projects";
+    return roleRoutes[role] || "/vendor/jobs";
+  };
+
   const handleNotificationClick = async (note) => {
     if (!note?.isRead) {
       try {
@@ -88,7 +110,7 @@ const Header = ({
           setMobileNotificationOpen(false);
           setOpen(false);
 
-          navigate(`${roleRoutes[user?.userRoleName]}/client`, {
+          navigate(getNotificationTargetRoute(), {
             state: { jobId: note?.jobId ? note?.jobId : note.referenceId },
           });
         }
@@ -99,7 +121,7 @@ const Header = ({
       setMobileNotificationOpen(false);
       setOpen(false);
 
-      navigate(`${roleRoutes[user?.userRoleName]}/client`, {
+      navigate(getNotificationTargetRoute(), {
         state: { jobId: note?.jobId ? note?.jobId : note.referenceId },
       });
     }
@@ -133,7 +155,13 @@ const Header = ({
     setOpenSearch(false);
     setMobileSearchOpen(false);
 
-    navigate("/admin/global-search", {
+    const role = user?.userRoleName || "";
+    const targetPath =
+      role === "SuperAdmin" || role === "TenantAdmin"
+        ? "/admin/global-search"
+        : getNotificationTargetRoute();
+
+    navigate(targetPath, {
       state: {
         list: globalSerchList,
         query: query,
@@ -321,11 +349,11 @@ const Header = ({
     lg:hidden
     w-10 h-10
     rounded-xl
-    bg-app-surface
-    border border-app-line
+    bg-slate-100 dark:bg-slate-800
+    border border-slate-200 dark:border-slate-700
     shadow-sm
     hover:shadow-md
-    hover:bg-app-primary-soft
+    hover:bg-slate-200 dark:hover:bg-slate-700
     flex items-center justify-center
     transition-all duration-200
     active:scale-95
@@ -633,8 +661,8 @@ const Header = ({
 
       {/* ================= MOBILE SEARCH SCREEN ================= */}
       {mobileSearchOpen && (
-        <div className="fixed inset-0 z-[80] bg-white dark:bg-gray-950">
-          <div className="h-16 px-4 flex items-center gap-3 border-b border-gray-200 dark:border-gray-800">
+        <div className="fixed inset-0 z-[80] flex flex-col bg-white dark:bg-gray-950 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
+          <div className="h-16 px-4 flex items-center gap-3 border-b border-gray-200 dark:border-gray-800 shrink-0">
             <button
               onClick={() => setMobileSearchOpen(false)}
               className="w-10 h-10 rounded-2xl hover:bg-gray-100 dark:hover:bg-gray-900 flex items-center justify-center"
@@ -693,9 +721,9 @@ const Header = ({
 
       {/* ================= MOBILE NOTIFICATION SCREEN ================= */}
       {mobileNotificationOpen && (
-        <div className="fixed inset-0 z-[90] bg-white dark:bg-gray-950">
+        <div className="fixed inset-0 z-[90] flex flex-col bg-white dark:bg-gray-950 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
           {/* Header */}
-          <div className="h-16 px-4 flex items-center justify-between border-b border-gray-200 dark:border-gray-800">
+          <div className="h-16 px-4 flex items-center justify-between border-b border-gray-200 dark:border-gray-800 shrink-0">
             <div>
               <p className="text-lg font-semibold text-gray-900 dark:text-white">
                 Notifications
@@ -731,7 +759,7 @@ const Header = ({
           </div>
 
           {/* List */}
-          <div className="px-3 pb-6 overflow-y-auto h-[calc(100vh-128px)]">
+          <div className="flex-1 min-h-0 px-3 pb-6 overflow-y-auto">
             {loadingNotification && (
               <div className="p-4 space-y-3">
                 {[1, 2, 3, 4, 5].map((i) => (
@@ -748,8 +776,8 @@ const Header = ({
 
             {!loadingNotification &&
               notifications?.length > 0 &&
-              notifications
-                .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+              [...notifications]
+                .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
                 .map((note) => (
                   <button
                     key={note.id}
@@ -839,8 +867,8 @@ const Header = ({
 
             {!loadingNotification &&
               notifications?.length > 0 &&
-              notifications
-                .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+              [...notifications]
+                .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
                 .map((note) => (
                   <div
                     key={note.id}
@@ -894,7 +922,7 @@ const Header = ({
       {/* ================= SCHEDULE JOB DETAIL MODAL (same UI) ================= */}
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-sm sm:items-center sm:p-4">
-          <div className="bg-white dark:bg-gray-950 rounded-3xl shadow-2xl w-full max-w-3xl p-6 overflow-y-auto max-h-[90vh] border border-gray-200 dark:border-gray-800">
+          <div className="bg-white dark:bg-gray-950 rounded-t-3xl sm:rounded-3xl shadow-2xl w-full max-w-3xl p-5 sm:p-6 overflow-y-auto max-h-[90dvh] border border-gray-200 dark:border-gray-800">
             <div className="flex justify-between items-center mb-6 border-b border-gray-100 dark:border-gray-800 pb-4">
               <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
                 Schedule Job Detail

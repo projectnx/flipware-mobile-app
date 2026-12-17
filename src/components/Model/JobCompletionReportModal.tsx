@@ -601,13 +601,14 @@ export const JobCompletionReportModal: React.FC<JobCompletionReportModalProps> =
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm sm:p-4 overflow-y-auto animate-in fade-in duration-200"
       onClick={onClose}
     >
       <div
-        className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-4xl max-h-[92vh] flex flex-col border border-gray-200 dark:border-gray-700 overflow-hidden"
+        className="bg-white dark:bg-gray-800 rounded-t-[28px] sm:rounded-2xl shadow-2xl w-full max-w-4xl max-h-[92dvh] sm:max-h-[92vh] flex flex-col border border-gray-200 dark:border-gray-700 overflow-hidden pb-[env(safe-area-inset-bottom)]"
         onClick={(e) => e.stopPropagation()}
       >
+        <div className="mx-auto mt-3 mb-1 h-1.5 w-12 shrink-0 rounded-full bg-gray-300 dark:bg-gray-600 sm:hidden" />
         {/* Modal Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 dark:border-gray-700 bg-gradient-to-r from-blue-50/70 via-white to-indigo-50/60 dark:from-gray-800 dark:to-gray-800">
           <div className="flex items-center gap-3">
@@ -640,7 +641,7 @@ export const JobCompletionReportModal: React.FC<JobCompletionReportModalProps> =
         </div>
 
         {/* Tab Navigation */}
-        <div className="flex border-b border-gray-200 dark:border-gray-700 px-6 bg-gray-50 dark:bg-gray-900/40">
+        <div className="flex overflow-x-auto no-scrollbar border-b border-gray-200 dark:border-gray-700 px-3 sm:px-6 bg-gray-50 dark:bg-gray-900/40 whitespace-nowrap">
           <button
             type="button"
             onClick={() => setActiveTab("quick")}
@@ -675,7 +676,7 @@ export const JobCompletionReportModal: React.FC<JobCompletionReportModalProps> =
         </div>
 
         {/* Modal Body */}
-        <div className="p-6 overflow-y-auto flex-1 space-y-6">
+        <div className="p-4 sm:p-6 overflow-y-auto flex-1 space-y-5 sm:space-y-6">
           {/* TAB 1: QUICK EXPORT */}
           {activeTab === "quick" && (
             <div className="space-y-6">
@@ -1087,7 +1088,7 @@ export const JobCompletionReportModal: React.FC<JobCompletionReportModalProps> =
                           alt="Before Work"
                           className="max-h-full max-w-full object-contain"
                         />
-                        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center gap-2">
+                        <div className="absolute inset-0 bg-black/40 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition flex items-center justify-center gap-2">
                           <button
                             type="button"
                             onClick={() => beforeFileInputRef.current?.click()}
@@ -1191,7 +1192,7 @@ export const JobCompletionReportModal: React.FC<JobCompletionReportModalProps> =
                           alt="After Work"
                           className="max-h-full max-w-full object-contain"
                         />
-                        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center gap-2">
+                        <div className="absolute inset-0 bg-black/40 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition flex items-center justify-center gap-2">
                           <button
                             type="button"
                             onClick={() => afterFileInputRef.current?.click()}
@@ -1310,7 +1311,7 @@ export const JobCompletionReportModal: React.FC<JobCompletionReportModalProps> =
                           alt="Logo 1 Preview"
                           className="max-h-24 max-w-full object-contain"
                         />
-                        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center gap-2">
+                        <div className="absolute inset-0 bg-black/40 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition flex items-center justify-center gap-2">
                           <button
                             type="button"
                             onClick={() => logo1FileInputRef.current?.click()}
@@ -1395,7 +1396,7 @@ export const JobCompletionReportModal: React.FC<JobCompletionReportModalProps> =
                           alt="Logo 2 Preview"
                           className="max-h-24 max-w-full object-contain"
                         />
-                        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center gap-2">
+                        <div className="absolute inset-0 bg-black/40 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition flex items-center justify-center gap-2">
                           <button
                             type="button"
                             onClick={() => logo2FileInputRef.current?.click()}
@@ -1452,7 +1453,7 @@ export const JobCompletionReportModal: React.FC<JobCompletionReportModalProps> =
         </div>
 
         {/* Modal Footer */}
-        <div className="flex items-center justify-between px-6 py-4 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/60 rounded-b-2xl">
+        <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3 px-4 sm:px-6 py-4 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/60 rounded-b-2xl">
           <button
             type="button"
             onClick={onClose}
@@ -1461,7 +1462,7 @@ export const JobCompletionReportModal: React.FC<JobCompletionReportModalProps> =
             Cancel
           </button>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3">
             {activeTab === "custom" && (
               <>
                 <button

@@ -23,7 +23,7 @@ const SessionExpiredModal = () => {
     });
   }, []);
 
-  // 5 second countdown; sessionExpiry handles clearing Preferences + redirecting cleanly
+  // 5 second countdown, then redirect to /login
   useEffect(() => {
     if (!open) return;
 
@@ -31,6 +31,7 @@ const SessionExpiredModal = () => {
       setSecondsLeft((prev) => {
         if (prev <= 1) {
           clearInterval(timer);
+          window.location.href = "/login";
           return 0;
         }
         return prev - 1;

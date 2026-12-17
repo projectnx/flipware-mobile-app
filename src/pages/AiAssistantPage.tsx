@@ -55,6 +55,7 @@ export const AiAssistantPage: React.FC = () => {
   const [showBillingModal, setShowBillingModal] = useState(false);
   const [billingModalTab, setBillingModalTab] = useState<"plans" | "wallet">("plans");
   const [isBillingError, setIsBillingError] = useState(false);
+  const [showMobileHistory, setShowMobileHistory] = useState(false);
 
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
@@ -309,29 +310,37 @@ export const AiAssistantPage: React.FC = () => {
   const usagePercent = Math.min(Math.round((totalReqs / limitReqs) * 100), 100);
 
   return (
-    <div className="h-[calc(100vh-12rem)] lg:h-[calc(100vh-8.5rem)] mb-16 lg:mb-0 flex flex-col rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 overflow-hidden shadow-sm">
+    <div className="h-[calc(100dvh-10.5rem)] lg:h-[calc(100vh-8.5rem)] mb-2 lg:mb-0 flex flex-col rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 overflow-hidden shadow-sm">
       {/* Top Workspace Header */}
-      <div className="h-14 px-6 border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 flex items-center justify-between shrink-0">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-sm">
+      <div className="min-h-14 px-3 sm:px-6 py-2.5 border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <button
+            type="button"
+            onClick={() => setShowMobileHistory((prev) => !prev)}
+            title="Toggle conversation history"
+            className="md:hidden p-2 rounded-lg border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800"
+          >
+            <FileText className="w-4 h-4" />
+          </button>
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
             <Sparkles className="w-5 h-5" />
           </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-sm font-bold text-gray-900 dark:text-white">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-sm font-bold text-gray-900 dark:text-white truncate">
                 Flipware Generative AI & RAG Assistant
               </h1>
-              <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+              <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
                 <CheckCircle2 className="w-3 h-3" /> RAG Knowledge Base Active
               </span>
             </div>
-            <p className="text-[11px] text-gray-500 dark:text-gray-400">
+            <p className="hidden sm:block text-[11px] text-gray-500 dark:text-gray-400">
               Context-aware retrieval from company docs, SLAs, jobs & operational logs
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {/* Wallet Balance Pill - only for non-SuperAdmin */}
           {!isSuperAdmin && (
             <button
@@ -384,9 +393,13 @@ export const AiAssistantPage: React.FC = () => {
       </div>
 
       {/* Main Workspace: Left Conversations Sidebar + Right Chat Canvas */}
-      <div className="flex-1 flex overflow-hidden">
-        {/* Left Sidebar */}
-        <div className="w-80 border-r border-gray-200 dark:border-gray-800 bg-gray-50/70 dark:bg-gray-900/60 flex flex-col shrink-0">
+      <div className="relative flex-1 flex overflow-hidden">
+        {/* Left Sidebar (drawer on mobile, static on md+) */}
+        <div
+          className={`${
+            showMobileHistory ? "flex absolute inset-y-0 left-0 z-20 w-72 shadow-xl bg-white dark:bg-gray-900" : "hidden"
+          } md:flex md:static md:w-72 lg:w-80 border-r border-gray-200 dark:border-gray-800 bg-gray-50/95 dark:bg-gray-900/95 flex-col shrink-0`}
+        >
           {/* New Chat Button */}
           <div className="p-3 border-b border-gray-200 dark:border-gray-800">
             <button
@@ -429,7 +442,10 @@ export const AiAssistantPage: React.FC = () => {
                 return (
                   <div
                     key={conv.id}
-                    onClick={() => setActiveConversationId(conv.id)}
+                    onClick={() => {
+                      setActiveConversationId(conv.id);
+                      setShowMobileHistory(false);
+                    }}
                     className={`group flex items-center justify-between p-3 rounded-xl cursor-pointer text-xs transition ${
                       isSelected
                         ? "bg-blue-50 text-blue-700 font-semibold dark:bg-blue-900/40 dark:text-blue-300 border border-blue-200 dark:border-blue-800"
@@ -448,7 +464,7 @@ export const AiAssistantPage: React.FC = () => {
                       type="button"
                       onClick={(e) => handleDeleteConversation(e, conv.id)}
                       title="Delete Conversation"
-                      className="opacity-0 group-hover:opacity-100 p-1.5 rounded hover:bg-rose-50 dark:hover:bg-rose-900/30 text-gray-400 hover:text-rose-600 dark:hover:text-rose-400 transition"
+                      className="opacity-100 sm:opacity-0 sm:group-hover:opacity-100 p-1.5 rounded hover:bg-rose-50 dark:hover:bg-rose-900/30 text-gray-400 hover:text-rose-600 dark:hover:text-rose-400 transition"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -488,26 +504,26 @@ export const AiAssistantPage: React.FC = () => {
         {/* Right Chat Canvas */}
         <div className="flex-1 flex flex-col bg-gray-50/50 dark:bg-gray-950/50 overflow-hidden">
           {/* Chat Canvas Header */}
-          <div className="h-12 px-6 border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 flex items-center justify-between shrink-0">
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold text-gray-800 dark:text-gray-200">
+          <div className="min-h-12 px-3 sm:px-6 py-2 border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 flex flex-wrap items-center justify-between gap-2 shrink-0">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="text-xs font-semibold text-gray-800 dark:text-gray-200 truncate">
                 {activeConv ? activeConv.title || `Conversation #${activeConv.id}` : "New Conversation"}
               </span>
               {messages.length > 0 && (
-                <span className="text-[11px] text-gray-400">
+                <span className="text-[11px] text-gray-400 shrink-0">
                   ({messages.length} messages)
                 </span>
               )}
             </div>
 
-            <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
+            <div className="hidden sm:flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400 shrink-0">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
               <span>Enterprise Grounded Answers</span>
             </div>
           </div>
 
           {/* Messages Scroll Area */}
-          <div className="flex-1 overflow-y-auto p-6 space-y-5 custom-scrollbar">
+          <div className="flex-1 overflow-y-auto p-3.5 sm:p-6 space-y-4 sm:space-y-5 custom-scrollbar">
             {loadingMessages ? (
               <div className="h-full flex flex-col items-center justify-center gap-3 text-gray-400">
                 <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
@@ -735,8 +751,8 @@ export const AiAssistantPage: React.FC = () => {
                 </button>
               </div>
 
-              <div className="flex items-center justify-between mt-2 px-2 text-xs text-gray-500 dark:text-gray-400">
-                <span>Shift + Enter for new line • Enter to send</span>
+              <div className="flex flex-wrap items-center justify-between gap-1 mt-2 px-1 sm:px-2 text-[11px] sm:text-xs text-gray-500 dark:text-gray-400">
+                <span className="hidden sm:inline">Shift + Enter for new line • Enter to send</span>
                 <span>Flipware Generative AI grounded with RAG</span>
               </div>
             </div>

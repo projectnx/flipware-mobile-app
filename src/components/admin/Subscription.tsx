@@ -366,10 +366,10 @@ export default function UpgradePlan() {
   }
 
   return (
-    <div className="container-responsive py-8">
+    <div className="container-responsive py-4 sm:py-8">
       {/* HEADER & TABS */}
-      <div className="text-center mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
+      <div className="text-center mb-6 sm:mb-8">
+        <h1 className="text-xl sm:text-3xl font-bold text-gray-900 dark:text-white">
           Subscription & Add-On Management
         </h1>
         <p className="text-gray-500 mt-2 max-w-2xl mx-auto text-sm sm:text-base">
@@ -413,7 +413,7 @@ export default function UpgradePlan() {
           {isLoading ? (
             <SubscriptionSkeleton />
           ) : (
-            <div className="grid gap-8 lg:grid-cols-4 md:grid-cols-2">
+            <div className="grid gap-5 sm:gap-8 lg:grid-cols-4 md:grid-cols-2">
               {subscriptions
                 ?.filter((plan) =>
                   planOrder.includes(plan.subscriptionPlanTypeName)
@@ -430,10 +430,10 @@ export default function UpgradePlan() {
                   return (
                     <div
                       key={plan.id}
-                      className={`relative rounded-2xl border p-8 flex flex-col
-                    transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl
+                      className={`relative rounded-2xl border p-5 sm:p-8 flex flex-col
+                    transition-all duration-300 sm:hover:-translate-y-2 hover:shadow-2xl
                     ${isPopular
-                          ? "border-indigo-500 shadow-lg scale-105"
+                          ? "border-indigo-500 shadow-lg sm:scale-105"
                           : "border-gray-200 dark:border-gray-700"
                         }
                     bg-blue-900 dark:bg-gray-900`}
@@ -862,8 +862,9 @@ export default function UpgradePlan() {
 
       {/* ==================== CREATE FEATURE PHRASE MODAL ==================== */}
       {phraseModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="bg-white dark:bg-gray-800 rounded-2xl max-w-md w-full p-6 shadow-2xl border border-gray-200 dark:border-gray-700 animate-in fade-in zoom-in-95">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm sm:p-4">
+          <div className="bg-white dark:bg-gray-800 rounded-t-[28px] sm:rounded-2xl max-w-md w-full p-5 sm:p-6 max-h-[90dvh] overflow-y-auto shadow-2xl border border-gray-200 dark:border-gray-700 animate-in fade-in zoom-in-95 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+            <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-gray-300 dark:bg-gray-600 sm:hidden" />
             <div className="flex items-center justify-between pb-3 border-b border-gray-200 dark:border-gray-700">
               <div className="flex items-center gap-2">
                 <Sparkles className="w-5 h-5 text-indigo-600" />
@@ -1006,8 +1007,9 @@ export default function UpgradePlan() {
 
       {/* ==================== CONSUME USAGE MODAL ==================== */}
       {consumeModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="bg-white dark:bg-gray-800 rounded-2xl max-w-md w-full p-6 shadow-2xl border border-gray-200 dark:border-gray-700 animate-in fade-in zoom-in-95">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm sm:p-4">
+          <div className="bg-white dark:bg-gray-800 rounded-t-[28px] sm:rounded-2xl max-w-md w-full p-5 sm:p-6 max-h-[90dvh] overflow-y-auto shadow-2xl border border-gray-200 dark:border-gray-700 animate-in fade-in zoom-in-95 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+            <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-gray-300 dark:bg-gray-600 sm:hidden" />
             <div className="flex items-center justify-between pb-3 border-b border-gray-200 dark:border-gray-700">
               <div className="flex items-center gap-2">
                 <Zap className="w-5 h-5 text-indigo-600" />
@@ -1084,8 +1086,9 @@ export default function UpgradePlan() {
 
       {/* ==================== USAGE HISTORY MODAL ==================== */}
       {historyModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="bg-white dark:bg-gray-800 rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-gray-200 dark:border-gray-700 max-h-[85vh] flex flex-col">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm sm:p-4">
+          <div className="bg-white dark:bg-gray-800 rounded-t-[28px] sm:rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl border border-gray-200 dark:border-gray-700 max-h-[90dvh] sm:max-h-[85vh] flex flex-col pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+            <div className="mx-auto mb-3 h-1.5 w-12 shrink-0 rounded-full bg-gray-300 dark:bg-gray-600 sm:hidden" />
             <div className="flex items-center justify-between pb-3 border-b border-gray-200 dark:border-gray-700 shrink-0">
               <div className="flex items-center gap-2">
                 <History className="w-5 h-5 text-indigo-600" />
@@ -1203,8 +1206,9 @@ export default function UpgradePlan() {
 
       {/* ==================== BUY / ENROLL ADD-ON MODAL ==================== */}
       {buyAddonModalOpen && selectedAddonToBuy && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="bg-white dark:bg-gray-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-gray-200 dark:border-gray-700 animate-in fade-in zoom-in-95">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm sm:p-4">
+          <div className="bg-white dark:bg-gray-800 rounded-t-[28px] sm:rounded-2xl max-w-lg w-full p-5 sm:p-6 max-h-[90dvh] overflow-y-auto shadow-2xl border border-gray-200 dark:border-gray-700 animate-in fade-in zoom-in-95 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+            <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-gray-300 dark:bg-gray-600 sm:hidden" />
             <div className="flex items-center justify-between pb-3 border-b border-gray-200 dark:border-gray-700">
               <div className="flex items-center gap-2">
                 <Sparkles className="w-5 h-5 text-indigo-600" />

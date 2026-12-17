@@ -119,10 +119,10 @@ const ChartBlock = ({ config, loading }: { config: ChartConfig; loading?: boolea
         );
       case "horizontalBar":
         return (
-          <BarChart layout="vertical" data={data} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
+          <BarChart layout="vertical" data={data} margin={{ top: 5, right: 16, left: 4, bottom: 5 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
             <XAxis type="number" stroke="#6b7280" tickFormatter={fmtCompact} tick={{ fontSize: 11 }} />
-            <YAxis type="category" dataKey="name" width={120} stroke="#6b7280" tick={{ fontSize: 11 }} />
+            <YAxis type="category" dataKey="name" width={85} stroke="#6b7280" tick={{ fontSize: 11 }} />
             <Tooltip contentStyle={tooltipStyle} labelStyle={labelStyle} itemStyle={itemStyle} formatter={(v: number) => [fmtCompact(v), "Value"]} />
             <Bar dataKey="value" fill="#2563eb" radius={[0, 6, 6, 0]} />
           </BarChart>
@@ -202,10 +202,9 @@ const ChartBlock = ({ config, loading }: { config: ChartConfig; loading?: boolea
               nameKey="name"
               cx="50%"
               cy="50%"
-              outerRadius={90}
-              innerRadius={type === "donut" ? 50 : 0}
+              outerRadius={70}
+              innerRadius={type === "donut" ? 42 : 0}
               paddingAngle={type === "donut" ? 2 : 0}
-              label={(e: { name?: string }) => e.name || ""}
               labelLine={false}
             >
               {data.map((_, i) => (

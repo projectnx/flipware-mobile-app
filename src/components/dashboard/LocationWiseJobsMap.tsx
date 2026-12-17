@@ -173,7 +173,7 @@ const LocationWiseJobsMap = () => {
               icon={createPriorityIcon(job.priorityName)}
             >
               <Popup>
-                <div className="w-[250px] text-sm">
+                <div className="w-[230px] max-w-[calc(100vw-4rem)] sm:w-[250px] text-sm">
                   <h4 className="font-semibold text-gray-900">
                     {job.title || "Job location"}
                   </h4>

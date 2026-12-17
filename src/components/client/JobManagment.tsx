@@ -1239,7 +1239,7 @@ const VendorJobManagement = () => {
                       results
                     </p>
     
-                    <div className="flex items-center justify-between sm:justify-end gap-2">
+                    <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2">
                       <button
                         onClick={() => setPageNumber((prev) => Math.max(prev - 1, 1))}
                         disabled={pageNumber === 1}
@@ -1992,7 +1992,7 @@ const VendorJobManagement = () => {
                               onChange={(e) =>
                                 setEditingNoteText(e.target.value)
                               }
-                              className="w-60 h-24   text-sm text-gray-800 dark:text-gray-100 bg-transparent border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-none transition"
+                              className="w-full max-w-[240px] sm:w-60 h-24 text-sm text-gray-800 dark:text-gray-100 bg-transparent border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-2 outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-none transition"
                             />
                             <div className="flex justify-end gap-2">
                               <button
@@ -2019,7 +2019,7 @@ const VendorJobManagement = () => {
                         }`}
                           >
                             <p
-                              className={`text-sm leading-relaxed whitespace-pre-wrap  ${isCurrentUser ? "mt-2 w-60" : ""}`}
+                              className={`text-sm leading-relaxed whitespace-pre-wrap ${isCurrentUser ? "mt-2 w-full max-w-[240px] sm:w-60" : ""}`}
                             >
                               {note.note}
                             </p>
@@ -2037,7 +2037,7 @@ const VendorJobManagement = () => {
                             </div>
 
                             {isCurrentUser && (
-                              <div className="absolute top-2 right-2 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                              <div className="absolute top-2 right-2 flex gap-2 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
                                 <button
                                   onClick={() => {
                                     setEditingNoteId(note.id);

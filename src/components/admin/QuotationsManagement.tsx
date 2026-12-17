@@ -859,10 +859,10 @@ const QuotationsManagement = () => {
               </div>
             )}
           </div>
-          <div className="flex items-center justify-between border-t border-gray-200 bg-white px-4 py-3 sm:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-3 sm:px-6">
             {/* Left side: Showing entries */}
             <div className="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between">
-              <p className="text-sm text-gray-700">
+              <p className="text-sm text-gray-700 dark:text-gray-300">
                 Showing{" "}
                 <span className="font-medium">
                   {(pageNumber - 1) * pageSize + 1}
@@ -876,7 +876,7 @@ const QuotationsManagement = () => {
             </div>
 
             {/* Right side: Pagination Controls */}
-            <div className="flex items-center space-x-2">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
               <button
                 onClick={() => setPageNumber((prev) => Math.max(prev - 1, 1))}
                 disabled={pageNumber === 1}
@@ -930,7 +930,7 @@ const QuotationsManagement = () => {
                   setPageNumber(1);
                   setPageSize(Number(e.target.value));
                 }}
-                className="ml-3 px-3 py-2 border rounded-md text-sm  dark:text-white dark:bg-gray-700"
+                className="sm:ml-3 px-3 py-2 border rounded-md text-sm  dark:text-white dark:bg-gray-700"
               >
                 <option value={5}>5 / page</option>
                 <option value={10}>10 / page</option>
@@ -943,11 +943,11 @@ const QuotationsManagement = () => {
 
       {/* User Modal */}
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-          <div className="bg-white rounded-2xl shadow-2xl w-11/12 md:w-3/4 lg:w-2/3 max-h-[90vh] flex flex-col">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-3 sm:p-4">
+          <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-full sm:w-11/12 md:w-3/4 lg:w-2/3 max-h-[90dvh] flex flex-col">
             {/* ===== Header (Fixed) ===== */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 rounded-t-2xl sticky top-0 bg-white z-10">
-              <h3 className="text-xl font-semibold text-gray-900">
+            <div className="flex items-center justify-between px-4 sm:px-6 py-4 border-b border-gray-200 dark:border-gray-700 rounded-t-2xl sticky top-0 bg-white dark:bg-gray-900 z-10">
+              <h3 className="text-lg sm:text-xl font-semibold text-gray-900 dark:text-white">
                 {modalType === "add"
                   ? "Add New Quotation"
                   : modalType === "edit"
@@ -980,10 +980,10 @@ const QuotationsManagement = () => {
                       key={q.jobAssignmentId}
                       className={`relative rounded-2xl shadow-lg border p-6 flex flex-col transition hover:scale-[1.03] hover:shadow-xl
         ${q.range === "Low"
-                          ? "border-green-500 bg-white"
+                          ? "border-green-500 bg-white dark:bg-gray-800"
                           : q.range === "Medium"
-                            ? "border-blue-500 bg-white"
-                            : "border-orange-500 bg-white"
+                            ? "border-blue-500 bg-white dark:bg-gray-800"
+                            : "border-orange-500 bg-white dark:bg-gray-800"
                         }
         ${q.status === 6 ? "opacity-60 pointer-events-none" : ""}
       `}

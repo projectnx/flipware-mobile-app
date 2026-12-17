@@ -1043,15 +1043,15 @@ const VendorSettings = () => {
                   type="file"
                   accept="image/*"
                   className="hidden"
-                  onChange={(e) =>
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
                     setDisplayData({
                       ...displayData,
-                      display_Logo_Preview: URL.createObjectURL(
-                        e.target.files[0],
-                      ),
-                      display_Logo: e.target.files[0],
-                    })
-                  }
+                      display_Logo_Preview: URL.createObjectURL(file),
+                      display_Logo: file,
+                    });
+                  }}
                 />
               </label>
             </div>
@@ -1069,14 +1069,15 @@ const VendorSettings = () => {
                   type="file"
                   accept="image/*"
                   className="hidden"
-                  onChange={(e) =>
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
                     setDisplayData({
                       ...displayData,
-                      display_Logo_Preview: URL.createObjectURL(
-                        e.target.files[0],
-                      ),
-                    })
-                  }
+                      display_Logo_Preview: URL.createObjectURL(file),
+                      display_Logo: file,
+                    });
+                  }}
                 />
               </label>
             </div>
@@ -1125,15 +1126,15 @@ const VendorSettings = () => {
                   type="file"
                   accept="image/*"
                   className="hidden"
-                  onChange={(e) =>
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
                     setDisplayData({
                       ...displayData,
-                      display_DarkLogo_Preview: URL.createObjectURL(
-                        e.target.files[0],
-                      ),
-                      display_DarkLogo: e.target.files[0],
-                    })
-                  }
+                      display_DarkLogo_Preview: URL.createObjectURL(file),
+                      display_DarkLogo: file,
+                    });
+                  }}
                 />
               </label>
             </div>
@@ -1153,15 +1154,15 @@ const VendorSettings = () => {
                   type="file"
                   accept="image/*"
                   className="hidden"
-                  onChange={(e) =>
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
                     setDisplayData({
                       ...displayData,
-                      display_DarkLogo_Preview: URL.createObjectURL(
-                        e.target.files[0],
-                      ),
-                      display_DarkLogo: e.target.files[0],
-                    })
-                  }
+                      display_DarkLogo_Preview: URL.createObjectURL(file),
+                      display_DarkLogo: file,
+                    });
+                  }}
                 />
               </label>
             </div>
@@ -1209,15 +1210,15 @@ const VendorSettings = () => {
                   type="file"
                   accept="image/*"
                   className="hidden"
-                  onChange={(e) =>
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
                     setDisplayData({
                       ...displayData,
-                      display_CustomLogo_Preview: URL.createObjectURL(
-                        e.target.files[0],
-                      ),
-                      display_CustomLogo: e.target.files[0],
-                    })
-                  }
+                      display_CustomLogo_Preview: URL.createObjectURL(file),
+                      display_CustomLogo: file,
+                    });
+                  }}
                 />
               </label>
             </div>
@@ -1237,15 +1238,15 @@ const VendorSettings = () => {
                   type="file"
                   accept="image/*"
                   className="hidden"
-                  onChange={(e) =>
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
                     setDisplayData({
                       ...displayData,
-                      display_CustomLogo_Preview: URL.createObjectURL(
-                        e.target.files[0],
-                      ),
-                      display_CustomLogo: e.target.files[0],
-                    })
-                  }
+                      display_CustomLogo_Preview: URL.createObjectURL(file),
+                      display_CustomLogo: file,
+                    });
+                  }}
                 />
               </label>
             </div>

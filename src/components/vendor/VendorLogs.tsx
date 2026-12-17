@@ -170,24 +170,24 @@ const VendorLogs = () => {
   };
 
   return (
-    <div className="">
+    <div className="space-y-4">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Activity Logs</h1>
-          <p className="text-gray-600">Track team activities and system events</p>
+          <h1 className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white">Activity Logs</h1>
+          <p className="text-sm text-gray-600 dark:text-gray-300">Track team activities and system events</p>
         </div>
-        <div className="flex space-x-2">
+        <div className="flex flex-wrap gap-2">
           <button 
             onClick={handleRefreshLogs} 
-            className="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg flex items-center"
+            className="bg-gray-600 hover:bg-gray-700 text-white px-3.5 sm:px-4 py-2 rounded-lg flex items-center text-sm"
           >
             <RefreshCw className="w-4 h-4 mr-2" />
             Refresh
           </button>
           <button 
             onClick={handleExportLogs} 
-            className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg flex items-center"
+            className="bg-green-600 hover:bg-green-700 text-white px-3.5 sm:px-4 py-2 rounded-lg flex items-center text-sm"
           >
             <Download className="w-4 h-4 mr-2" />
             Export Logs
@@ -196,7 +196,7 @@ const VendorLogs = () => {
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
         <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-200">
           <div className="flex items-center">
             <div className="bg-green-100 p-3 rounded-lg">
@@ -259,11 +259,11 @@ const VendorLogs = () => {
                 />
               </div>
             </div>
-            <div className="flex gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <select
                 value={levelFilter}
                 onChange={(e) => setLevelFilter(e.target.value)}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                className="w-full px-3 sm:px-4 py-2 border border-gray-300 dark:border-gray-700 dark:bg-gray-800 dark:text-white rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent text-sm"
               >
                 <option value="all">All Levels</option>
                 <option value="warning">Warning</option>
@@ -273,7 +273,7 @@ const VendorLogs = () => {
               <select
                 value={categoryFilter}
                 onChange={(e) => setCategoryFilter(e.target.value)}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                className="w-full px-3 sm:px-4 py-2 border border-gray-300 dark:border-gray-700 dark:bg-gray-800 dark:text-white rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent text-sm"
               >
                 <option value="all">All Categories</option>
                 <option value="user_action">User Action</option>
@@ -284,7 +284,7 @@ const VendorLogs = () => {
               <select
                 value={dateRange}
                 onChange={(e) => setDateRange(e.target.value)}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                className="w-full px-3 sm:px-4 py-2 border border-gray-300 dark:border-gray-700 dark:bg-gray-800 dark:text-white rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent text-sm"
               >
                 <option value="today">Today</option>
                 <option value="yesterday">Yesterday</option>
@@ -295,8 +295,48 @@ const VendorLogs = () => {
           </div>
         </div>
 
-        {/* Logs Table */}
-        <div className="overflow-x-auto">
+        {/* Mobile Cards View */}
+        <div className="md:hidden divide-y divide-gray-200 dark:divide-gray-700">
+          {filteredLogs.map((log) => (
+            <div key={log.id} className="p-4 space-y-2.5 bg-white dark:bg-gray-900">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    {getLevelIcon(log.level)}
+                    {getLevelBadge(log.level)}
+                    {getCategoryBadge(log.category)}
+                  </div>
+                  <p className="text-sm font-semibold text-gray-900 dark:text-white mt-2">
+                    {log.action}
+                  </p>
+                </div>
+                <button
+                  onClick={() => handleViewDetails(log)}
+                  className="p-2 rounded-lg text-green-600 hover:bg-green-50 dark:hover:bg-gray-800 shrink-0"
+                  title="View Details"
+                >
+                  <Eye className="w-4 h-4" />
+                </button>
+              </div>
+              <p className="text-xs text-gray-600 dark:text-gray-300 line-clamp-2">
+                {log.description}
+              </p>
+              <div className="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
+                <span className="flex items-center gap-1 truncate">
+                  <User className="w-3.5 h-3.5 shrink-0" />
+                  {log.user}
+                </span>
+                <span className="flex items-center gap-1 shrink-0">
+                  <Calendar className="w-3.5 h-3.5 shrink-0" />
+                  {log.timestamp}
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Logs Table (Desktop) */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="min-w-full divide-y divide-gray-200">
             <thead className="bg-gray-50">
               <tr>

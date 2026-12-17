@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { Capacitor } from "@capacitor/core";
 import { useNavigate } from "react-router-dom";
 import {
   CheckCircle,
@@ -74,7 +75,7 @@ const RequestServicePage = () => {
     jobLocation: "",
     latitude: 0,
     longitude: 0,
-    contactCountryCode: "",
+    contactCountryCode: "+91",
   });
   const [mapCenter, setMapCenter] = React.useState([
     formData.latitude,
@@ -119,11 +120,11 @@ const RequestServicePage = () => {
       )
         .then((res) => res.json())
         .then((data) => {
-          setFormData({
-            ...formData,
+          setFormData((prev) => ({
+            ...prev,
             jobLocation: data.display_name || "Address not found",
-          });
-          setErrors((prev) => ({ ...prev, jobLocation: "" }));
+          }));
+          setErrors((prev: any) => ({ ...prev, jobLocation: "" }));
         })
         .catch(() => console.log("Unable to fetch address"));
     }
@@ -154,7 +155,7 @@ const RequestServicePage = () => {
     if (formData.tenantId) {
       getActiveBranchList();
     }
-  }, [formData]);
+  }, [formData.tenantId]);
 
   const requestCurrentLocation = () => {
     if (navigator.geolocation) {
@@ -276,8 +277,10 @@ const RequestServicePage = () => {
       const data = await apiService.createClinetRequest(payload);
 
       if (data?.isSuccess) {
-        handleCreateJObSubmit(data?.data?.id)
-
+        await handleCreateJObSubmit(data?.data?.id);
+      } else {
+        setLoading(false);
+        setErrors({ general: data?.message || "Failed to submit request. Please try again." });
       }
       // navigate("/");
     } catch (error) {
@@ -405,8 +408,27 @@ const RequestServicePage = () => {
               it efficiently.
             </p>
           </div>
-          <div className="mb-8">
-            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 lg:gap-0">
+          <div className="mb-6 sm:mb-8">
+            {/* Compact Mobile Stepper */}
+            <div className="lg:hidden rounded-2xl border border-blue-100 bg-white p-3.5 shadow-sm">
+              <div className="flex items-center justify-between gap-2 mb-2">
+                <span className="text-xs font-semibold uppercase tracking-wide text-blue-600">
+                  Step {currentStep} of {steps.length}
+                </span>
+                <span className="text-xs font-medium text-gray-500">
+                  {steps[currentStep - 1]?.name}
+                </span>
+              </div>
+              <div className="w-full h-2 rounded-full bg-gray-100 overflow-hidden mb-2">
+                <div
+                  className="h-full bg-blue-600 rounded-full transition-all duration-300"
+                  style={{ width: `${(currentStep / steps.length) * 100}%` }}
+                />
+              </div>
+              <p className="text-xs text-gray-500">{steps[currentStep - 1]?.description}</p>
+            </div>
+
+            <div className="hidden lg:flex lg:flex-row lg:items-center lg:justify-between">
               {steps.map((step, index) => {
                 const isCompleted = step.id < currentStep;
                 const isActive = step.id === currentStep;
@@ -416,48 +438,6 @@ const RequestServicePage = () => {
                     key={step.id}
                     className="flex flex-col lg:flex-row items-start lg:items-center w-full lg:flex-1 relative"
                   >
-                    {/* MOBILE — PREMIUM */}
-                    <div className="lg:hidden flex gap-4 w-full">
-                      {/* Timeline */}
-                      <div className="flex flex-col items-center">
-                        <div
-                          className={`w-10 h-10 rounded-full flex items-center justify-center font-semibold shadow-md
-                  ${isCompleted && "bg-green-600 text-white"}
-                  ${isActive && "bg-blue-600 text-white"}
-                  ${!isCompleted && !isActive && "bg-gray-200 text-gray-500"}
-                `}
-                        >
-                          {isCompleted ? (
-                            <CheckCircle className="w-5 h-5" />
-                          ) : (
-                            step.id
-                          )}
-                        </div>
-
-                        {index < steps.length - 1 && (
-                          <div
-                            className={`w-0.5 h-10 mt-1 rounded-full
-                    ${isCompleted ? "bg-green-600" : "bg-gray-300"}
-                  `}
-                          />
-                        )}
-                      </div>
-
-                      {/* Content */}
-                      <div
-                        className={`flex-1 rounded-xl border p-3 shadow-sm
-                ${isActive ? "border-blue-500 bg-blue-50" : "bg-white"}
-              `}
-                      >
-                        <p className="text-sm font-semibold text-gray-900">
-                          {step.name}
-                        </p>
-                        <p className="text-xs text-gray-500 mt-1">
-                          {step.description}
-                        </p>
-                      </div>
-                    </div>
-
                     {/* DESKTOP — SAME AS YOUR ORIGINAL */}
                     <div className="hidden lg:flex flex-col lg:flex-row items-center w-full relative">
                       <div className="flex flex-col items-center z-10">
@@ -549,7 +529,7 @@ const RequestServicePage = () => {
                               name={field}
                               value={formData[field as keyof FormData]}
                               onChange={handleInputChange}
-                              className={`flex-1 p-2 border-t border-b border-r rounded-r-md dark:bg-gray-800 ${errors[field]
+                              className={`min-w-0 flex-1 p-2 border-t border-b border-r rounded-r-md dark:bg-gray-800 ${errors[field]
                                 ? "border-red-300"
                                 : "border-gray-300"
                                 }`}
@@ -718,7 +698,7 @@ const RequestServicePage = () => {
                             name="longitude"
                             disabled
                             value={formData.longitude}
-                            className={`form-input w-full pr-10 ${errors.longitude ? "border-red-300" : "border-gray-300"}`}
+                            className={`form-input min-w-0 flex-1 pr-3 ${errors.longitude ? "border-red-300" : "border-gray-300"}`}
                             placeholder="+27 11 123 4567"
                           />
 
@@ -742,33 +722,35 @@ const RequestServicePage = () => {
                       </div>
                     </div>
                     <div>
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2 mt-4">
+                      <div className="flex items-center justify-between mb-2 mt-4">
+                        <label className="block text-sm font-medium text-gray-700">
                           Location <span className="text-red-500">*</span>
                         </label>
-                        <textarea
-                          name="businessAddress"
-                          value={formData.jobLocation}
-                          onChange={handleInputChange}
-                          rows={2}
-                          className={`form-input ${errors.jobLocation
-                            ? "border-red-300"
-                            : "border-gray-300"
-                            }`}
-                          placeholder="Complete business address"
-                        />
-                        {errors.jobLocation && (
-                          <p className="mt-1 text-sm text-red-600">
-                            {errors.jobLocation}
-                          </p>
-                        )}
+                        <button
+                          type="button"
+                          onClick={requestCurrentLocation}
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 bg-blue-50 px-2.5 py-1.5 rounded-lg hover:bg-blue-100"
+                        >
+                          <LocateFixed className="h-4 w-4" />
+                          <span>Use GPS</span>
+                        </button>
                       </div>
-                      <button
-                        onClick={requestCurrentLocation}
-                        className="absolute top-3 right-3 z-[9999] bg-white p-2 rounded-full shadow-md hover:bg-gray-100"
-                      >
-                        <LocateFixed className="h-5 w-5 text-blue-600" />
-                      </button>
+                      <textarea
+                        name="jobLocation"
+                        value={formData.jobLocation}
+                        onChange={handleInputChange}
+                        rows={2}
+                        className={`form-input ${errors.jobLocation
+                          ? "border-red-300"
+                          : "border-gray-300"
+                          }`}
+                        placeholder="Complete business address"
+                      />
+                      {errors.jobLocation && (
+                        <p className="mt-1 text-sm text-red-600">
+                          {errors.jobLocation}
+                        </p>
+                      )}
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       <div>
@@ -909,7 +891,7 @@ const RequestServicePage = () => {
               {currentStep === 3 && (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 
-                  <h2 className="text-2xl font-bold text-gray-800 text-center">
+                  <h2 className="md:col-span-2 text-2xl font-bold text-gray-800 text-center">
                     Review Your Request
                   </h2>
 
@@ -1061,12 +1043,12 @@ const RequestServicePage = () => {
             </div>
 
             {/* Navigation */}
-            <div className="bg-gray-50 px-6 py-4 flex justify-between items-center">
+            <div className="bg-gray-50 dark:bg-gray-800/60 px-4 sm:px-6 py-4 flex flex-col-reverse sm:flex-row justify-between items-stretch sm:items-center gap-3">
               <button
                 type="button"
                 onClick={handlePrevious}
                 disabled={currentStep === 1}
-                className="btn-secondary disabled:opacity-50 disabled:cursor-not-allowed dark:hover:bg-gray-500"
+                className="btn-secondary w-full sm:w-auto disabled:opacity-50 disabled:cursor-not-allowed dark:hover:bg-gray-500"
               >
                 Previous
               </button>
@@ -1075,7 +1057,7 @@ const RequestServicePage = () => {
                 <button
                   type="button"
                   onClick={handleNext}
-                  className="btn-primary"
+                  className="btn-primary w-full sm:w-auto"
                 >
                   Next
                 </button>
@@ -1086,8 +1068,8 @@ const RequestServicePage = () => {
                   disabled={loading}
                   className="
       bg-green-500 hover:bg-green-600 text-white font-medium
-      px-6 py-2 rounded-lg shadow-md h-11
-      flex items-center gap-2
+      px-6 py-3 rounded-lg shadow-md min-h-11 w-full sm:w-auto
+      flex items-center justify-center gap-2
       disabled:opacity-50 disabled:cursor-not-allowed
       transition-colors duration-200
     "

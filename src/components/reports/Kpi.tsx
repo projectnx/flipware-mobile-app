@@ -42,8 +42,8 @@ const Kpi = ({
         dark:hover:border-slate-600
       "
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex-1">
+      <div className="flex items-start justify-between gap-2 sm:gap-3">
+        <div className="flex-1 min-w-0">
           <p className="truncate text-xs font-medium text-gray-500 dark:text-slate-400">
             {title || "--"}
           </p>

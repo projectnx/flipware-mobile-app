@@ -939,9 +939,9 @@ export default function ScheduleJobDashboard() {
               </div>
 
               {/* 📌 Pagination */}
-              <div className="flex items-center justify-between border-t border-gray-200 bg-white px-4 py-3 sm:px-6">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 py-3 sm:px-6">
                 <div className="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between">
-                  <p className="text-sm text-gray-700">
+                  <p className="text-sm text-gray-700 dark:text-gray-300">
                     Showing{" "}
                     <span className="font-medium">
                       {(pageNumber - 1) * pageSize + 1}
@@ -954,7 +954,7 @@ export default function ScheduleJobDashboard() {
                   </p>
                 </div>
 
-                <div className="flex items-center space-x-2">
+                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                   <button
                     onClick={() =>
                       setPageNumber((prev) => Math.max(prev - 1, 1))
@@ -1006,7 +1006,7 @@ export default function ScheduleJobDashboard() {
                       setPageNumber(1);
                       setPageSize(Number(e.target.value));
                     }}
-                    className="ml-3 px-3 py-2 border rounded-md text-sm dark:text-white dark:bg-gray-700"
+                    className="sm:ml-3 px-3 py-2 border rounded-md text-sm dark:text-white dark:bg-gray-700"
                   >
                     <option value={5}>5 / page</option>
                     <option value={10}>10 / page</option>
@@ -1024,8 +1024,8 @@ export default function ScheduleJobDashboard() {
             // Loader
             <CalendarSkeleton />
           ) : (
-            <div className="card">
-              <div className="p-4   bg-white dark:bg-gray-700 rounded-lg shadow">
+            <div className="card overflow-x-auto">
+              <div className="p-3 sm:p-4 bg-white dark:bg-gray-700 rounded-lg shadow min-w-[580px] md:min-w-0">
                 <Calendar
                   localizer={localizer}
                   events={jobs.map((job) => ({

@@ -1834,10 +1834,10 @@ const ReportSection = () => {
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 mt-4">
 
         {/* ================= MAIN TABS ================= */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 mb-6">
-          <div className="border-b border-gray-200 flex items-center justify-between px-6">
+        <div className="bg-white dark:bg-gray-900 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 mb-6">
+          <div className="border-b border-gray-200 dark:border-gray-700 flex flex-wrap items-center justify-between gap-2 px-3 sm:px-6">
 
-            <nav className="-mb-px flex space-x-8">
+            <nav className="-mb-px flex space-x-5 sm:space-x-8 overflow-x-auto max-w-full">
               {mainTabs.map((tab) => {
                 const Icon = tab.icon;
 
@@ -1850,7 +1850,7 @@ const ReportSection = () => {
                       setActiveMainTab(tab.id);
                       setActiveSubTab("summary");
                     }}
-                    className={`py-4 px-1 border-b-2 text-sm flex items-center transition
+                    className={`py-3.5 sm:py-4 px-1 border-b-2 text-sm flex items-center whitespace-nowrap shrink-0 transition
               ${activeMainTab === tab.id
                         ? "border-blue-500 text-blue-600 font-semibold"
                         : "border-transparent text-gray-700 hover:text-gray-900 hover:border-gray-300"
@@ -2692,7 +2692,7 @@ const ReportSection = () => {
                 ))}
 
                 {!loading && charts.length === 0 && (
-                  <div className="col-span-3 text-center text-gray-500">
+                  <div className="md:col-span-3 text-center text-gray-500">
                     No charts data found
                   </div>
                 )}
@@ -2718,8 +2718,8 @@ const ReportSection = () => {
         )}
 
         {isExportOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
-            <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-full max-w-2xl p-6 space-y-6">
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-3 sm:p-4">
+            <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90dvh] overflow-y-auto p-5 sm:p-6 space-y-6">
 
               {/* Header */}
               <div className="flex items-center justify-between">
@@ -2739,7 +2739,7 @@ const ReportSection = () => {
               </div>
 
               {/* Report Type & Title */}
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 
                 <div>
                   <label className="block text-sm font-medium text-gray-600 mb-1">
@@ -2824,39 +2824,39 @@ const ReportSection = () => {
                   Export As
                 </label>
 
-                <div className="grid grid-cols-3 gap-4">
+                <div className="grid grid-cols-3 gap-2 sm:gap-4">
 
                   <button
                     onClick={() => setExportType("pdf")}
-                    className={`rounded-xl border p-4 transition ${exportType === "pdf"
-                      ? "border-red-500 bg-red-50"
-                      : "hover:border-red-400"
+                    className={`rounded-xl border p-3 sm:p-4 transition ${exportType === "pdf"
+                      ? "border-red-500 bg-red-50 dark:bg-red-900/30 dark:text-white"
+                      : "hover:border-red-400 dark:border-gray-700"
                       }`}
                   >
-                    <FileText className="mx-auto h-8 w-8 text-red-500" />
-                    <p className="mt-2 font-medium">PDF</p>
+                    <FileText className="mx-auto h-7 w-7 sm:h-8 sm:w-8 text-red-500" />
+                    <p className="mt-2 font-medium text-sm">PDF</p>
                   </button>
 
                   <button
                     onClick={() => setExportType("excel")}
-                    className={`rounded-xl border p-4 transition ${exportType === "excel"
-                      ? "border-green-500 bg-green-50"
-                      : "hover:border-green-400"
+                    className={`rounded-xl border p-3 sm:p-4 transition ${exportType === "excel"
+                      ? "border-green-500 bg-green-50 dark:bg-green-900/30 dark:text-white"
+                      : "hover:border-green-400 dark:border-gray-700"
                       }`}
                   >
-                    <FileSpreadsheet className="mx-auto h-8 w-8 text-green-600" />
-                    <p className="mt-2 font-medium">Excel</p>
+                    <FileSpreadsheet className="mx-auto h-7 w-7 sm:h-8 sm:w-8 text-green-600" />
+                    <p className="mt-2 font-medium text-sm">Excel</p>
                   </button>
 
                   <button
                     onClick={() => setExportType("csv")}
-                    className={`rounded-xl border p-4 transition ${exportType === "csv"
-                      ? "border-blue-500 bg-blue-50"
-                      : "hover:border-blue-400"
+                    className={`rounded-xl border p-3 sm:p-4 transition ${exportType === "csv"
+                      ? "border-blue-500 bg-blue-50 dark:bg-blue-900/30 dark:text-white"
+                      : "hover:border-blue-400 dark:border-gray-700"
                       }`}
                   >
-                    <Table2 className="mx-auto h-8 w-8 text-blue-600" />
-                    <p className="mt-2 font-medium">CSV</p>
+                    <Table2 className="mx-auto h-7 w-7 sm:h-8 sm:w-8 text-blue-600" />
+                    <p className="mt-2 font-medium text-sm">CSV</p>
                   </button>
 
                 </div>
@@ -2871,7 +2871,7 @@ const ReportSection = () => {
 
                 <button
                   onClick={() => setIsExportOpen(false)}
-                  className="px-4 py-2 bg-gray-100 rounded-lg hover:bg-gray-200"
+                  className="px-4 py-2 bg-gray-100 dark:bg-gray-800 dark:text-gray-200 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700"
                 >
                   Cancel
                 </button>

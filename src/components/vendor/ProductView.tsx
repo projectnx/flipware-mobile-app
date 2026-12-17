@@ -592,7 +592,7 @@ const ProductManagement = () => {
 
             {/* Pagination */}
             {totalPages > 1 && (
-              <div className="flex justify-center mt-10 gap-2">
+              <div className="flex flex-wrap justify-center mt-8 gap-2">
                 {Array.from({ length: totalPages }, (_, i) => i + 1).map(
                   (page) => (
                     <button
@@ -615,8 +615,9 @@ const ProductManagement = () => {
 
         {/* Detail Modal */}
         {showDetailModal && selectedProduct && (
-          <div className="fixed inset-0 z-50 flex justify-center items-center bg-black/50 p-3 sm:p-4">
-            <div className="bg-white dark:bg-gray-800 dark:border dark:border-gray-700 rounded-2xl shadow-xl w-full max-w-5xl max-h-[90vh] overflow-y-auto animate-fadeIn">
+          <div className="fixed inset-0 z-50 flex justify-center items-end sm:items-center bg-black/50 sm:p-4">
+            <div className="bg-white dark:bg-gray-800 dark:border dark:border-gray-700 rounded-t-[28px] sm:rounded-2xl shadow-xl w-full max-w-5xl max-h-[92dvh] sm:max-h-[90vh] overflow-y-auto animate-fadeIn pb-[env(safe-area-inset-bottom)]">
+                <div className="mx-auto mt-3 mb-1 h-1.5 w-12 rounded-full bg-gray-300 dark:bg-gray-600 sm:hidden" />
                 {/* Header */}
                 <div className="flex justify-between items-center border-b dark:border-gray-700 px-4 sm:px-6 py-3.5 sm:py-4">
                   <h2 className="text-lg sm:text-xl font-semibold text-gray-800 dark:text-white pr-4 truncate">
@@ -655,7 +656,8 @@ const ProductManagement = () => {
                               key={idx}
                               src={`${BASE_URL}/${img.imageUrl}`}
                               alt={`Thumbnail ${idx + 1}`}
-                              className="w-16 h-16 rounded-lg object-cover border hover:border-blue-500 cursor-pointer transition-transform duration-200 hover:scale-110"
+                              className="w-16 h-16 rounded-lg object-cover border hover:border-blue-500 cursor-pointer transition-transform duration-200 active:scale-95 sm:hover:scale-110"
+                              onClick={() => setMainImage(img.imageUrl)}
                               onMouseEnter={() => setMainImage(img.imageUrl)}
                             />
                           ),

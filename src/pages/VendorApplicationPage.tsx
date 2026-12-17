@@ -280,7 +280,7 @@ const VendorApplicationPage = () => {
     if (formData.tenantId) {
       getActiveBranchList();
     }
-  }, [formData]);
+  }, [formData.tenantId]);
 
   const handleInputChange = (
     e: React.ChangeEvent<
@@ -588,7 +588,7 @@ const VendorApplicationPage = () => {
   };
 
   const handleSubmit = async () => {
-    if (!validateStep(5)) return;
+    if (!validateStep(4)) return;
 
     try {
       setLoading(true);
@@ -807,8 +807,27 @@ const VendorApplicationPage = () => {
         </div>
 
         {/* Progress Steps */}
-       <div className="mb-8">
-  <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 lg:gap-0">
+       <div className="mb-6 sm:mb-8">
+  {/* Compact Mobile Stepper */}
+  <div className="lg:hidden rounded-2xl border border-blue-100 bg-white p-3.5 shadow-sm mb-2">
+    <div className="flex items-center justify-between gap-2 mb-2">
+      <span className="text-xs font-semibold uppercase tracking-wide text-blue-600">
+        Step {currentStep} of {steps.length}
+      </span>
+      <span className="text-xs font-medium text-gray-500">
+        {steps[currentStep - 1]?.name}
+      </span>
+    </div>
+    <div className="w-full h-2 rounded-full bg-gray-100 overflow-hidden mb-2">
+      <div
+        className="h-full bg-blue-600 rounded-full transition-all duration-300"
+        style={{ width: `${(currentStep / steps.length) * 100}%` }}
+      />
+    </div>
+    <p className="text-xs text-gray-500">{steps[currentStep - 1]?.description}</p>
+  </div>
+
+  <div className="hidden lg:flex lg:flex-row lg:items-center lg:justify-between">
 
     {steps.map((step, index) => {
       const isCompleted = step.id < currentStep;
@@ -819,44 +838,6 @@ const VendorApplicationPage = () => {
           key={step.id}
           className="relative flex lg:flex-1"
         >
-          {/* MOBILE VIEW */}
-          <div className="lg:hidden w-full flex gap-4 items-start">
-            {/* Timeline */}
-            <div className="flex flex-col items-center">
-              <div
-                className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-semibold shadow-md
-                  ${isCompleted && "bg-green-600 text-white"}
-                  ${isActive && "bg-blue-600 text-white"}
-                  ${!isCompleted && !isActive && "bg-gray-200 text-gray-500"}
-                `}
-              >
-                {isCompleted ? <CheckCircle className="w-5 h-5" /> : step.id}
-              </div>
-
-              {index < steps.length - 1 && (
-                <div
-                  className={`w-0.5 h-10 mt-1 rounded-full
-                    ${isCompleted ? "bg-green-600" : "bg-gray-300"}
-                  `}
-                />
-              )}
-            </div>
-
-            {/* Content Card */}
-            <div
-              className={`flex-1 rounded-xl border p-3 shadow-sm
-                ${isActive ? "border-blue-500 bg-blue-50" : "bg-white"}
-              `}
-            >
-              <p className="text-sm font-semibold text-gray-900">
-                {step.name}
-              </p>
-              <p className="text-xs text-gray-500 mt-1">
-                {step.description}
-              </p>
-            </div>
-          </div>
-
           {/* DESKTOP VIEW (unchanged) */}
           <div className="hidden lg:flex flex-col lg:flex-row items-center w-full relative">
             <div className="flex flex-col items-center z-10">
@@ -967,6 +948,14 @@ const VendorApplicationPage = () => {
                           </svg>
                         </div>
                       </div>
+
+                      <button
+                        type="button"
+                        onClick={() => document.getElementById("logoInput")?.click()}
+                        className="rounded-xl border border-gray-300 dark:border-gray-600 px-3.5 py-2 text-xs font-semibold text-gray-700 dark:text-gray-200 active:scale-95"
+                      >
+                        {formData.CompanyLogo ? "Change Logo" : "Upload Logo"}
+                      </button>
 
                       {/* Hidden file input */}
                       <input
@@ -1173,7 +1162,7 @@ const VendorApplicationPage = () => {
                           name="longitude"
                           disabled
                           value={formData.longitude}
-                          className={`form-input flex-1 ${errors.longitude ? "border-red-300" : "border-gray-300"}`}
+                          className={`form-input min-w-0 flex-1 ${errors.longitude ? "border-red-300" : "border-gray-300"}`}
                           placeholder="Enter longitude"
                         />
 
@@ -1453,14 +1442,14 @@ const VendorApplicationPage = () => {
                     {/* Input Box */}
                     <div
                       onClick={() => setShowTerms(!showTerms)}
-                      className={`flex items-center justify-between border rounded-md px-3 py-2 cursor-pointer bg-white
-        ${errors.yearsInBusiness ? "border-red-300" : "border-gray-300"}`}
+                      className={`flex items-center justify-between border rounded-md px-3 py-2 cursor-pointer bg-white dark:bg-gray-800
+        ${errors.PaymentTermId ? "border-red-300" : "border-gray-300 dark:border-gray-600"}`}
                     >
                       {/* Left side */}
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 min-w-0 flex-1">
                         {selectedTerm ? (
                           <>
-                            <span className="text-gray-800">
+                            <span className="text-gray-800 dark:text-gray-200 truncate">
                               {selectedTerm.termName}
                             </span>
                           </>
@@ -1513,7 +1502,7 @@ const VendorApplicationPage = () => {
 
                     {/* Dropdown */}
                     {showTerms && (
-                      <div className="absolute z-20 mt-1 w-full bg-white border border-gray-200 rounded-md shadow-lg max-h-56 overflow-auto">
+                      <div className="absolute z-20 mt-1 w-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md shadow-lg max-h-56 overflow-auto">
                         {terms?.map((term) => (
                           <div
                             key={term.id}
@@ -1525,7 +1514,7 @@ const VendorApplicationPage = () => {
                               });
                               setShowTerms(false);
                             }}
-                            className="px-3 py-2 hover:bg-blue-50 cursor-pointer"
+                            className="px-3 py-2 text-gray-800 dark:text-gray-200 hover:bg-blue-50 dark:hover:bg-gray-700 cursor-pointer"
                           >
                             {term.termName}
                           </div>
@@ -1534,9 +1523,9 @@ const VendorApplicationPage = () => {
                     )}
 
                     {/* Error */}
-                    {errors.yearsInBusiness && (
+                    {errors.PaymentTermId && (
                       <p className="mt-1 text-sm text-red-600">
-                        {errors.yearsInBusiness}
+                        {errors.PaymentTermId}
                       </p>
                     )}
                   </div>
@@ -1711,12 +1700,12 @@ const VendorApplicationPage = () => {
                       <div className="flex items-center space-x-2">
                         <span
                           className={
-                            certificate.sectoralCertifications
+                            certificate.sectoralCertifications?.file
                               ? "text-green-600 font-bold"
                               : "text-gray-400"
                           }
                         >
-                          {certificate.sectoralCertifications ? "✓" : "○"}
+                          {certificate.sectoralCertifications?.file ? "✓" : "○"}
                         </span>
                         <span>
                           Sectoral Certifications:{" "}
@@ -1803,19 +1792,19 @@ const VendorApplicationPage = () => {
                     className="ml-3 text-sm text-gray-700 leading-6"
                   >
                     I accept the{" "}
-                    <a
-                      href="#"
+                    <Link
+                      to="/terms-conditions"
                       className="text-blue-600 hover:text-blue-500 font-medium"
                     >
                       Terms and Conditions
-                    </a>{" "}
+                    </Link>{" "}
                     and{" "}
-                    <a
-                      href="#"
+                    <Link
+                      to="/privacy-policy"
                       className="text-blue-600 hover:text-blue-500 font-medium"
                     >
                       Privacy Policy
-                    </a>
+                    </Link>
                     <span className="text-red-500 ml-1">*</span>
                   </label>
                 </div>

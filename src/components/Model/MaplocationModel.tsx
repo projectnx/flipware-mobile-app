@@ -32,6 +32,14 @@ function ClickHandler({ setPosition }) {
   return null;
 }
 
+function MapRefBinder({ mapRef }) {
+  const map = useMap();
+  useEffect(() => {
+    mapRef.current = map;
+  }, [map, mapRef]);
+  return null;
+}
+
 export default function LocationPickerModal({
   isOpen,
   onClose,
@@ -213,13 +221,13 @@ const fetchAddress = async (lat, lng) => {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search for a place"
-              className="ml-2 flex-1 outline-none text-gray-700 text-sm sm:text-base dark:bg-gray-800"
+              className="ml-2 flex-1 bg-transparent outline-none text-gray-700 text-sm sm:text-base dark:text-white dark:placeholder:text-gray-400"
             />
           </div>
 
           {/* Search Results */}
           {results.length > 0 && (
-            <ul className="absolute mt-2 w-full bg-white rounded-lg shadow-lg max-h-60 overflow-y-auto text-sm sm:text-base">
+            <ul className="absolute mt-2 w-full bg-white dark:bg-gray-900 dark:text-gray-100 rounded-lg shadow-lg max-h-60 overflow-y-auto text-sm sm:text-base">
               {results.map((r, idx) => (
                 <li
                   key={idx}
@@ -246,9 +254,10 @@ const fetchAddress = async (lat, lng) => {
             center={position}
             zoom={11}
             style={{ height: "100%", width: "100%" }}
-            whenCreated={(map) => (mapRef.current = map)}
+
           >
             <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+            <MapRefBinder mapRef={mapRef} />
 
             <Marker
               position={position}
@@ -290,6 +299,13 @@ const fetchAddress = async (lat, lng) => {
             <LocateFixed className="h-5 w-5 text-blue-600" />
           </button>
         </div>
+
+        {/* Visible Address Pill for Touch Devices */}
+        {address && (
+          <div className="border-t border-gray-100 bg-blue-50/70 px-4 py-2 text-xs font-medium text-blue-900 dark:border-gray-800 dark:bg-blue-950/40 dark:text-blue-200 truncate">
+            {address}
+          </div>
+        )}
 
         {/* Footer */}
         <div className="flex gap-3 border-t border-gray-100 bg-white p-4 dark:border-gray-800 dark:bg-gray-950 sm:justify-end">
